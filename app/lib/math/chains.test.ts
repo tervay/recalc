@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { calculateCenterDistance, calculateCenters } from '~/lib/math/chains';
+import {
+  calculateCenterDistance,
+  calculateCenters,
+  isSmallerChainSuggested,
+} from '~/lib/math/chains';
 import Measurement from '~/lib/models/Measurement';
 
 describe('calculateCenterDistance', () => {
@@ -449,5 +453,73 @@ describe('calculateCenters', () => {
 
       expect(result.larger.distance.to('in').scalar).toBe(0);
     });
+  });
+
+  it('offers no smaller chain when its center would overlap the sprockets', () => {
+    const result = calculateCenters(
+      new Measurement(0.25, 'in'),
+      16,
+      16,
+      new Measurement(1.3, 'in'),
+      new Measurement(0, 'in'),
+      false,
+    );
+
+    expect([result.smaller.links, result.smaller.distance.scalar]).toEqual([
+      0, 0,
+    ]);
+  });
+
+  it('offers no chains when the target only clears the circular pitch approximation', () => {
+    const result = calculateCenters(
+      new Measurement(0.25, 'in'),
+      16,
+      16,
+      new Measurement(1.277, 'in'),
+      new Measurement(0, 'in'),
+      false,
+    );
+
+    expect([result.smaller.links, result.larger.links]).toEqual([0, 0]);
+  });
+
+  it('keeps the larger chain when only the smaller chain would overlap', () => {
+    const result = calculateCenters(
+      new Measurement(0.25, 'in'),
+      16,
+      16,
+      new Measurement(1.3, 'in'),
+      new Measurement(0, 'in'),
+      false,
+    );
+
+    expect([
+      result.larger.links,
+      result.larger.distance.to('in').scalar,
+    ]).toEqual([28, 1.5]);
+  });
+});
+
+describe('isSmallerChainSuggested', () => {
+  const resultsFor = (desiredCenterIn: number, teeth = 20) =>
+    calculateCenters(
+      new Measurement(0.25, 'in'),
+      teeth,
+      teeth,
+      new Measurement(desiredCenterIn, 'in'),
+      new Measurement(0, 'in'),
+      false,
+    );
+
+  it('suggests the smaller chain when it lands closer to the target', () => {
+    expect(isSmallerChainSuggested(resultsFor(10.05))).toBe(true);
+  });
+
+  it('suggests the larger chain when it lands closer to the target', () => {
+    expect(isSmallerChainSuggested(resultsFor(10.2))).toBe(false);
+  });
+
+  it('never suggests a smaller chain that would overlap the sprockets', () => {
+    expect(isSmallerChainSuggested(resultsFor(1.3, 16))).toBe(false);
   });
 });

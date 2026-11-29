@@ -362,3 +362,27 @@ test.describe('Belt Calculator Onshape import/export', () => {
     await expect(page.getByTestId('largerCopyOnshape')).toHaveCount(0);
   });
 });
+
+test.describe('Belt Calculator overlapping smaller belt', () => {
+  test.beforeEach(async ({ page }) => {
+    const params = new URLSearchParams({
+      pitch: JSON.stringify({ s: 5, u: 'mm' }),
+      toothIncrement: '1',
+      desiredCenter: JSON.stringify({ s: 35.5, u: 'mm' }),
+      p1Teeth: '22',
+      p2Teeth: '22',
+    });
+    await page.goto(`/belts?${params.toString()}`);
+    await page.waitForLoadState('networkidle');
+  });
+
+  test('offers no smaller belt', async ({ page }) => {
+    await expect(page.getByTestId('smallerBeltTeeth')).toHaveText('0');
+  });
+
+  test('suggests the larger belt', async ({ page }) => {
+    await expect(
+      page.locator('[data-slot="card-title"]', { hasText: 'Larger Belt' }),
+    ).toContainText('Suggested');
+  });
+});

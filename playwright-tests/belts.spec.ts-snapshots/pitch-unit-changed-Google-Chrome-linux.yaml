@@ -30,15 +30,15 @@
 - spinbutton "Teeth": "24"
 - text: Pitch Diameter 38.197
 - combobox: in
-- text: Smaller Belt
-- img
-- text: Suggested Belt Teeth 0 Center Distance 0.000
+- text: Smaller Belt Belt Teeth 0 Center Distance 0.000
 - combobox: in
 - text: P1 Teeth in Mesh 0 P2 Teeth in Mesh 0 Pulley Clearance 0.000
 - combobox: in
 - text: Error 0.000
 - combobox: in
-- text: Larger Belt Belt Teeth 0 Center Distance 0.000
+- text: Larger Belt
+- img
+- text: Suggested Belt Teeth 0 Center Distance 0.000
 - combobox: in
 - text: P1 Teeth in Mesh 0 P2 Teeth in Mesh 0 Pulley Clearance 0.000
 - combobox: in

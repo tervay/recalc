@@ -122,6 +122,12 @@ export function calculateClosestCenters(
   extraCenter: Measurement,
   multipleOf: number,
 ): ClosestCentersResult {
+  const minimumCenter = p1.pitchDiameter.add(p2.pitchDiameter).div(2);
+  const noBelt = (): Result => ({
+    ...zeroBeltResult(),
+    differenceFromTarget: new Measurement(0, 'mm'),
+  });
+
   if (
     [
       p1.pitch.scalar,
@@ -131,59 +137,50 @@ export function calculateClosestCenters(
       desiredCenter.scalar,
       multipleOf,
     ].includes(0.0) ||
-    desiredCenter.lt(p1.pitchDiameter.add(p2.pitchDiameter).div(2))
+    desiredCenter.lt(minimumCenter)
   ) {
-    const differenceFromTarget = new Measurement(0, 'mm');
-    return {
-      larger: { ...zeroBeltResult(), differenceFromTarget },
-      smaller: { ...zeroBeltResult(), differenceFromTarget },
-    };
+    return { larger: noBelt(), smaller: noBelt() };
   }
+
+  const solve = (belt: SimpleBelt): Result => {
+    const solvedDistance = calculateDistance(p1, p2, belt);
+    if (solvedDistance.lt(minimumCenter)) {
+      return noBelt();
+    }
+
+    const distance = solvedDistance.add(extraCenter);
+    return {
+      belt,
+      distance,
+      p1TeethInMesh: teethInMesh(p1, p2, distance, p1),
+      p2TeethInMesh: teethInMesh(p1, p2, distance, p2),
+      gapBetweenPulleys: calculateDistanceBetweenPulleys(p1, p2, distance),
+      // Extra center is a mounting allowance, not belt selection error, so it
+      // is excluded here to keep the suggested-belt comparison meaningful.
+      differenceFromTarget: solvedDistance.sub(desiredCenter),
+    };
+  };
 
   const pl = approximateBeltPitchLength(p1, p2, desiredCenter);
   const largerTeeth = roundToNearestMultiple(
     pl.div(p1.pitch).scalar,
     multipleOf,
   );
-  const largerBelt = new SimpleBelt(largerTeeth, p1.pitch);
-
-  const smallerTeeth = largerTeeth - multipleOf;
-  const smallerBelt = new SimpleBelt(smallerTeeth, p1.pitch);
-
-  const solvedSmallerDistance = calculateDistance(p1, p2, smallerBelt);
-  const solvedLargerDistance = calculateDistance(p1, p2, largerBelt);
-
-  const smallerDistance = solvedSmallerDistance.add(extraCenter);
-  const largerDistance = solvedLargerDistance.add(extraCenter);
 
   return {
-    larger: {
-      belt: largerBelt,
-      distance: largerDistance,
-      p1TeethInMesh: teethInMesh(p1, p2, largerDistance, p1),
-      p2TeethInMesh: teethInMesh(p1, p2, largerDistance, p2),
-      gapBetweenPulleys: calculateDistanceBetweenPulleys(
-        p1,
-        p2,
-        largerDistance,
-      ),
-      // Extra center is a mounting allowance, not belt selection error, so it
-      // is excluded here to keep the suggested-belt comparison meaningful.
-      differenceFromTarget: solvedLargerDistance.sub(desiredCenter),
-    },
-    smaller: {
-      belt: smallerBelt,
-      distance: smallerDistance,
-      p1TeethInMesh: teethInMesh(p1, p2, smallerDistance, p1),
-      p2TeethInMesh: teethInMesh(p1, p2, smallerDistance, p2),
-      gapBetweenPulleys: calculateDistanceBetweenPulleys(
-        p1,
-        p2,
-        smallerDistance,
-      ),
-      differenceFromTarget: solvedSmallerDistance.sub(desiredCenter),
-    },
+    larger: solve(new SimpleBelt(largerTeeth, p1.pitch)),
+    smaller: solve(new SimpleBelt(largerTeeth - multipleOf, p1.pitch)),
   };
+}
+
+export function isSmallerBeltSuggested({
+  smaller,
+  larger,
+}: ClosestCentersResult): boolean {
+  return (
+    smaller.belt.teeth > 0 &&
+    smaller.differenceFromTarget.abs().lte(larger.differenceFromTarget.abs())
+  );
 }
 
 export function teethInMesh(

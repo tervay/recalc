@@ -7,6 +7,7 @@ import {
   calculateDistance,
   calculateDistanceBetweenPulleys,
   getTIMFactor,
+  isSmallerBeltSuggested,
   teethInMesh,
 } from '~/lib/math/belts';
 import { SimpleBelt } from '~/lib/models/Belt';
@@ -259,6 +260,39 @@ describe('calculateClosestCenters', () => {
     ]);
   });
 
+  it('offers no smaller belt when its center would overlap the pulleys', () => {
+    const pulley = new SimplePulley(20, new Measurement(5, 'mm'));
+
+    const result = calculateClosestCenters(
+      pulley,
+      pulley,
+      new Measurement(32, 'mm'),
+      new Measurement(0, 'mm'),
+      5,
+    );
+
+    expect([result.smaller.belt.teeth, result.smaller.distance.scalar]).toEqual(
+      [0, 0],
+    );
+  });
+
+  it('keeps the larger belt when only the smaller belt would overlap', () => {
+    const pulley = new SimplePulley(20, new Measurement(5, 'mm'));
+
+    const result = calculateClosestCenters(
+      pulley,
+      pulley,
+      new Measurement(32, 'mm'),
+      new Measurement(0, 'mm'),
+      5,
+    );
+
+    expect([
+      result.larger.belt.teeth,
+      result.larger.distance.to('mm').scalar,
+    ]).toEqual([35, 37.5]);
+  });
+
   it('handles zero pitch for p1', () => {
     const p1 = new SimplePulley(20, new Measurement(0, 'mm'));
     const p2 = new SimplePulley(30, new Measurement(5, 'mm'));
@@ -456,6 +490,30 @@ describe('calculateClosestCenters', () => {
     expect(result.larger.belt.teeth).toBe(85);
     expect(result.smaller.p2TeethInMesh).toBe(37);
     expect(result.larger.p2TeethInMesh).toBe(36);
+  });
+});
+
+describe('isSmallerBeltSuggested', () => {
+  const pulley = new SimplePulley(22, new Measurement(5, 'mm'));
+  const resultsFor = (desiredCenterMm: number) =>
+    calculateClosestCenters(
+      pulley,
+      pulley,
+      new Measurement(desiredCenterMm, 'mm'),
+      new Measurement(0, 'mm'),
+      1,
+    );
+
+  it('suggests the smaller belt when it lands closer to the target', () => {
+    expect(isSmallerBeltSuggested(resultsFor(100.5))).toBe(true);
+  });
+
+  it('suggests the larger belt when it lands closer to the target', () => {
+    expect(isSmallerBeltSuggested(resultsFor(101.5))).toBe(false);
+  });
+
+  it('never suggests a smaller belt that would overlap the pulleys', () => {
+    expect(isSmallerBeltSuggested(resultsFor(35.5))).toBe(false);
   });
 });
 
