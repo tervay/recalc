@@ -52,11 +52,11 @@
 - button "LQR Tuning":
   - img
   - heading "LQR Tuning" [level=2]
-- text: Time to Goal 0.461
+- text: Time to Goal 0.451
 - combobox: s
 - text: Stall Load 107.307
 - combobox: lbs
-- text: End Error 0.058
+- text: End Error -0.021
 - combobox: in
 - heading "Simulation" [level=2]
 - list:
@@ -75,14 +75,14 @@
   - listitem:
     - img "Velocity (in/s) legend icon"
     - text: Velocity (in/s)
-- application: 0.0241 0.0821 0.13 0.17 0.212 0.262 0.312 0.362 0.412 0.463 0.513 0.561 Time (s) -160 -80 0 80 160 Velocity (in/s) / Current (A) 0 15 30 45 60 Position (in)
+- application: 0.0111 0.0651 0.11 0.153 0.202 0.251 0.302 0.352 0.401 0.451 0.502 0.551 Time (s) -150 -75 0 75 150 Velocity (in/s) / Current (A) 0 20 40 60 80 Position (in)
 - text: kA 0.009
 - combobox: V*s^2/m
 - text: kV 3.097
 - combobox: V*s/m
 - text: kG 0.091
 - combobox: V
-- text: Feedback kP 49.990
+- text: Feedback kP 67.847
 - combobox: V/m
-- text: Feedback kD 0.150
+- text: Feedback kD 0.582
 - combobox: V*s/m

@@ -105,7 +105,7 @@
 - combobox: V*s^2/rad
 - text: Effective MOI 0.875
 - combobox: in2*lbs
-- text: Feedback kP 0.0178
+- text: Feedback kP 0.0827
 - combobox: V*s/rad
 - heading "Shot Analysis" [level=2]
 - text: Ball Exit Velocity 14.544

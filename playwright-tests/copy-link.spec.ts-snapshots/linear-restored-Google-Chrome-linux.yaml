@@ -56,7 +56,7 @@
 - combobox: s
 - text: Stall Load 26.597
 - combobox: lbs
-- text: End Error -0.010
+- text: End Error -0.001
 - combobox: in
 - heading "Simulation" [level=2]
 - list:
@@ -82,7 +82,7 @@
 - combobox: V*s/m
 - text: kG 1.014
 - combobox: V
-- text: Feedback kP 110.758
+- text: Feedback kP 436.379
 - combobox: V/m
-- text: Feedback kD 6.336
+- text: Feedback kD 22.766
 - combobox: V*s/m

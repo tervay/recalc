@@ -156,7 +156,7 @@ const DEFAULT_PARAMS = {
   qVelocity: MeasurementParam.withDefault(new Measurement(0.4, 'm/s')),
   rVolts: MeasurementParam.withDefault(new Measurement(12, 'V')),
   sensorDelay: MeasurementParam.withDefault(new Measurement(1, 'ms')),
-  feedbackDt: MeasurementParam.withDefault(new Measurement(20, 'ms')),
+  feedbackDt: MeasurementParam.withDefault(new Measurement(1, 'ms')),
   kalmanFilterPositionStdDev: MeasurementParam.withDefault(
     new Measurement(2, 'in'),
   ),
