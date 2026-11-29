@@ -3,6 +3,13 @@ import Model from '~/lib/models/Model';
 import type { Bore } from '~/lib/types/common';
 import type { JSONSprocket } from '~/lib/types/sprockets';
 
+export function sprocketPitchDiameter(
+  pitch: Measurement,
+  teeth: number,
+): Measurement {
+  return teeth === 0 ? pitch.mul(0) : pitch.div(Math.sin(Math.PI / teeth));
+}
+
 export class SimpleSprocket extends Model {
   public readonly pitch: Measurement;
   public readonly pitchDiameter: Measurement;
@@ -19,7 +26,7 @@ export class SimpleSprocket extends Model {
         '#40': new Measurement(0.5, 'in'),
       }[chainType] ?? new Measurement(0, 'in');
 
-    this.pitchDiameter = this.pitch.mul(this.teeth).div(Math.PI);
+    this.pitchDiameter = sprocketPitchDiameter(this.pitch, this.teeth);
   }
 
   public toDict(): Record<string, unknown> {

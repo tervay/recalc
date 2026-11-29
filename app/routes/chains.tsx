@@ -23,6 +23,7 @@ import {
   isSmallerChainSuggested,
 } from '~/lib/math/chains';
 import Measurement from '~/lib/models/Measurement';
+import { sprocketPitchDiameter } from '~/lib/models/Sprocket';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
 import type { StateHook } from '~/lib/types/common';
 import {
@@ -109,13 +110,15 @@ export default function Chains() {
     return null;
   }, [pitch]);
 
-  const p1PitchDiameter = useMemo(() => {
-    return pitch.mul(p1Teeth).div(Math.PI);
-  }, [p1Teeth, pitch]);
+  const p1PitchDiameter = useMemo(
+    () => sprocketPitchDiameter(pitch, p1Teeth),
+    [p1Teeth, pitch],
+  );
 
-  const p2PitchDiameter = useMemo(() => {
-    return pitch.mul(p2Teeth).div(Math.PI);
-  }, [p2Teeth, pitch]);
+  const p2PitchDiameter = useMemo(
+    () => sprocketPitchDiameter(pitch, p2Teeth),
+    [p2Teeth, pitch],
+  );
 
   const results = useMemo(
     () =>

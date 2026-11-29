@@ -470,6 +470,19 @@ describe('calculateCenters', () => {
     ]);
   });
 
+  it('offers no chains when the target only clears the circular pitch approximation', () => {
+    const result = calculateCenters(
+      new Measurement(0.25, 'in'),
+      16,
+      16,
+      new Measurement(1.277, 'in'),
+      new Measurement(0, 'in'),
+      false,
+    );
+
+    expect([result.smaller.links, result.larger.links]).toEqual([0, 0]);
+  });
+
   it('keeps the larger chain when only the smaller chain would overlap', () => {
     const result = calculateCenters(
       new Measurement(0.25, 'in'),

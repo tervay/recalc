@@ -21,11 +21,11 @@
 - combobox: in
 - text: Sprocket 1 Teeth
 - spinbutton "Teeth": "16"
-- text: Pitch Diameter 1.910
+- text: Pitch Diameter 1.922
 - combobox: in
 - text: Sprocket 2 Teeth
 - spinbutton "Teeth": "36"
-- text: Pitch Diameter 4.297
+- text: Pitch Diameter 4.303
 - combobox: in
 - text: Smaller Chain Chain Links 52 Center Distance 4.724
 - combobox: in

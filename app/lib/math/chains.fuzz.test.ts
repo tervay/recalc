@@ -65,7 +65,8 @@ describe('chain calculator invariants', { timeout: 30_000 }, () => {
   it('never offers a chain whose sprockets would overlap', () => {
     const violations = cases.filter(([pitch, z1, z2, target, half]) => {
       const { smaller, larger } = centers([pitch, z1, z2, target, half]);
-      const minimumCenterIn = (pitch * (z1 + z2)) / Math.PI / 2;
+      const minimumCenterIn =
+        (pitch / Math.sin(Math.PI / z1) + pitch / Math.sin(Math.PI / z2)) / 2;
       return [smaller, larger].some(
         (r) => r.links > 0 && r.distance.to('in').scalar < minimumCenterIn,
       );

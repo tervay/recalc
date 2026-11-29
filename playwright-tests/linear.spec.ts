@@ -142,7 +142,7 @@ test.describe('Linear Mechanism Calculator', () => {
     await page.getByTestId('spoolType').click();
     await page.getByRole('option', { name: '#35 Chain' }).click();
     await page.getByTestId('spoolTeeth').fill('18');
-    await expect(page.getByTestId('spoolPitchDiameter')).toHaveValue('2.149');
+    await expect(page.getByTestId('spoolPitchDiameter')).toHaveValue('2.160');
   });
 
   test('should match snapshot with load magnitude changed', async ({

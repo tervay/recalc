@@ -1,4 +1,5 @@
 import Measurement from '~/lib/models/Measurement';
+import { sprocketPitchDiameter } from '~/lib/models/Sprocket';
 import { snapToInteger } from '~/lib/utils';
 
 export function calculateCenterDistance(
@@ -33,11 +34,9 @@ export function calculateCenters(
   extraCenter: Measurement,
   allowHalfLinks: boolean,
 ): ChainClosestCentersResult {
-  const minimumCenter = pitch
-    .mul(p1Teeth)
-    .div(Math.PI)
-    .div(2)
-    .add(pitch.mul(p2Teeth).div(Math.PI).div(2));
+  const minimumCenter = sprocketPitchDiameter(pitch, p1Teeth)
+    .add(sprocketPitchDiameter(pitch, p2Teeth))
+    .div(2);
   const noChain = (): Result => ({
     links: 0,
     distance: new Measurement(0, 'in'),

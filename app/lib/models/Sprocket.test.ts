@@ -1,9 +1,33 @@
 import { describe, expect, it } from 'vitest';
 
+import Measurement from '~/lib/models/Measurement';
 import Model from '~/lib/models/Model';
-import Sprocket, { SimpleSprocket } from '~/lib/models/Sprocket';
+import Sprocket, {
+  SimpleSprocket,
+  sprocketPitchDiameter,
+} from '~/lib/models/Sprocket';
 import type { Bore } from '~/lib/types/common';
 import type { JSONSprocket } from '~/lib/types/sprockets';
+
+describe('sprocketPitchDiameter', () => {
+  it('uses the chordal formula for any chain pitch', () => {
+    expect(
+      sprocketPitchDiameter(new Measurement(8, 'mm'), 16).to('mm').scalar,
+    ).toBeCloseTo(8 / Math.sin(Math.PI / 16), 10);
+  });
+
+  it('keeps the pitch unit', () => {
+    expect(sprocketPitchDiameter(new Measurement(8, 'mm'), 16).units()).toBe(
+      'mm',
+    );
+  });
+
+  it('returns zero diameter for zero teeth', () => {
+    expect(sprocketPitchDiameter(new Measurement(0.25, 'in'), 0).scalar).toBe(
+      0,
+    );
+  });
+});
 
 describe('SimpleSprocket', () => {
   describe('constructor', () => {
@@ -17,7 +41,9 @@ describe('SimpleSprocket', () => {
       const sprocket = new SimpleSprocket(-5, '#25');
       expect(sprocket.teeth).toBe(-5);
       expect(sprocket.pitch.scalar).toBe(0.25);
-      expect(sprocket.pitchDiameter.scalar).toBeCloseTo((-5 * 0.25) / Math.PI);
+      expect(sprocket.pitchDiameter.scalar).toBeCloseTo(
+        0.25 / Math.sin(Math.PI / -5),
+      );
     });
 
     it('handles #25 chain type', () => {
@@ -67,21 +93,26 @@ describe('SimpleSprocket', () => {
 
     it('calculates pitchDiameter correctly for #25', () => {
       const sprocket = new SimpleSprocket(100, '#25');
-      const expectedDiameter = (100 * 0.25) / Math.PI;
-      expect(sprocket.pitchDiameter.scalar).toBeCloseTo(expectedDiameter);
+      const expectedDiameter = 0.25 / Math.sin(Math.PI / 100);
+      expect(sprocket.pitchDiameter.scalar).toBeCloseTo(expectedDiameter, 10);
       expect(sprocket.pitchDiameter.units()).toBe('in');
     });
 
     it('calculates pitchDiameter correctly for #35', () => {
       const sprocket = new SimpleSprocket(100, '#35');
-      const expectedDiameter = (100 * 0.375) / Math.PI;
-      expect(sprocket.pitchDiameter.scalar).toBeCloseTo(expectedDiameter);
+      const expectedDiameter = 0.375 / Math.sin(Math.PI / 100);
+      expect(sprocket.pitchDiameter.scalar).toBeCloseTo(expectedDiameter, 10);
     });
 
     it('calculates pitchDiameter correctly for #40', () => {
       const sprocket = new SimpleSprocket(100, '#40');
-      const expectedDiameter = (100 * 0.5) / Math.PI;
-      expect(sprocket.pitchDiameter.scalar).toBeCloseTo(expectedDiameter);
+      const expectedDiameter = 0.5 / Math.sin(Math.PI / 100);
+      expect(sprocket.pitchDiameter.scalar).toBeCloseTo(expectedDiameter, 10);
+    });
+
+    it('uses the chordal pitch diameter for a small #25 sprocket', () => {
+      const sprocket = new SimpleSprocket(16, '#25');
+      expect(sprocket.pitchDiameter.to('in').scalar).toBeCloseTo(1.28146, 5);
     });
   });
 
@@ -178,7 +209,9 @@ describe('Sprocket', () => {
       );
       expect(sprocket.teeth).toBe(-5);
       expect(sprocket.pitch.scalar).toBe(0.25);
-      expect(sprocket.pitchDiameter.scalar).toBeCloseTo((-5 * 0.25) / Math.PI);
+      expect(sprocket.pitchDiameter.scalar).toBeCloseTo(
+        0.25 / Math.sin(Math.PI / -5),
+      );
     });
 
     it('handles null sku', () => {
@@ -333,7 +366,9 @@ describe('Sprocket', () => {
       };
       const sprocket = Sprocket.fromJson(json);
       expect(sprocket.teeth).toBe(-5);
-      expect(sprocket.pitchDiameter.scalar).toBeCloseTo((-5 * 0.25) / Math.PI);
+      expect(sprocket.pitchDiameter.scalar).toBeCloseTo(
+        0.25 / Math.sin(Math.PI / -5),
+      );
     });
 
     it('handles #25 chain type', () => {

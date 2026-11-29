@@ -26,14 +26,14 @@ describe('spoolPitchDiameter', () => {
 
   it('uses a 0.25in pitch for #25 chain', () => {
     expect(spoolPitchDiameter('#25', 16).to('in').scalar).toBeCloseTo(
-      4 / Math.PI,
+      0.25 / Math.sin(Math.PI / 16),
       10,
     );
   });
 
   it('uses a 0.375in pitch for #35 chain', () => {
     expect(spoolPitchDiameter('#35', 18).to('in').scalar).toBeCloseTo(
-      6.75 / Math.PI,
+      0.375 / Math.sin(Math.PI / 18),
       10,
     );
   });
