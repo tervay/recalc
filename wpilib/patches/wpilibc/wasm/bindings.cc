@@ -124,7 +124,6 @@ EMSCRIPTEN_BINDINGS(wpilibc) {
       .field("maxSimSeconds", &ElevatorSimParams::maxSimSeconds)
       .field("angleRadians", &ElevatorSimParams::angleRadians)
       .field("efficiency", &ElevatorSimParams::efficiency)
-      .field("cascade", &ElevatorSimParams::cascade)
       .field("batteryVoltageFilterTimeConstantSeconds",
              &ElevatorSimParams::batteryVoltageFilterTimeConstantSeconds)
       .field("maxVelocityMPS", &ElevatorSimParams::maxVelocityMPS)

@@ -89,7 +89,6 @@ const workloads = {
       maxSimSeconds: 3,
       angleRadians: Math.PI / 2,
       efficiency: 1,
-      cascade: false,
       batteryVoltageFilterTimeConstantSeconds: 0.1,
       maxVelocityMPS: 2,
       maxAccelerationMPS2: 10,

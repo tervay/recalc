@@ -29,7 +29,6 @@ export interface SimulateElevatorWpilibParams {
   batteryVoltage: MeasurementDict;
   angle: MeasurementDict;
   efficiency: number;
-  cascade: boolean;
   batteryVoltageFilterTimeConstantSeconds: number;
   maxVelocityDict: MeasurementDict;
   maxAccelerationDict: MeasurementDict;
@@ -53,7 +52,6 @@ export interface ComputeElevatorFeedbackGainsParams {
   rVolts: MeasurementDict;
   feedbackDt: MeasurementDict;
   sensorDelay: MeasurementDict;
-  cascade?: boolean;
 }
 
 export interface ComputeElevatorFeedforwardGainsParams {
@@ -63,12 +61,6 @@ export interface ComputeElevatorFeedforwardGainsParams {
   spoolDiameter: MeasurementDict;
   efficiency: number;
   angle: MeasurementDict;
-  cascade?: boolean;
-}
-
-function stageOneLoad(load: MeasurementDict, cascade: boolean): Measurement {
-  const measurement = Measurement.fromDict(load);
-  return cascade ? measurement.mul(2) : measurement;
 }
 
 export async function computeElevatorFeedforwardGains({
@@ -78,12 +70,11 @@ export async function computeElevatorFeedforwardGains({
   spoolDiameter,
   efficiency,
   angle,
-  cascade = false,
 }: ComputeElevatorFeedforwardGainsParams): Promise<FeedforwardGains> {
   const wpilibc = await initWpilibc();
   const motor = Motor.fromDict(motorDict);
   const ratioValue = Ratio.fromDict(ratio);
-  const loadMeasurement = stageOneLoad(load, cascade);
+  const loadMeasurement = Measurement.fromDict(load);
   const spoolRadius = Measurement.fromDict(spoolDiameter).div(2);
 
   if (
@@ -120,12 +111,11 @@ export async function computeElevatorFeedbackGains({
   rVolts,
   feedbackDt,
   sensorDelay,
-  cascade = false,
 }: ComputeElevatorFeedbackGainsParams): Promise<FeedbackGains> {
   const wpilibc = await initWpilibc();
   const motor = Motor.fromDict(motorDict);
   const ratioValue = Ratio.fromDict(ratio);
-  const loadMeasurement = stageOneLoad(load, cascade);
+  const loadMeasurement = Measurement.fromDict(load);
   const spoolRadius = Measurement.fromDict(spoolDiameter).div(2);
   const dt = Measurement.fromDict(feedbackDt);
   const r = Measurement.fromDict(rVolts);
@@ -171,7 +161,6 @@ export async function simulateElevatorWpilib({
   batteryVoltage,
   angle,
   efficiency,
-  cascade,
   batteryVoltageFilterTimeConstantSeconds,
   maxVelocityDict,
   maxAccelerationDict,
@@ -205,7 +194,6 @@ export async function simulateElevatorWpilib({
       maxSimSeconds: SIM_MAX_SECONDS,
       angleRadians: Measurement.fromDict(angle).to('rad').scalar,
       efficiency,
-      cascade,
       batteryVoltageFilterTimeConstantSeconds,
       maxVelocityMPS: Measurement.fromDict(maxVelocityDict).to('m/s').scalar,
       maxAccelerationMPS2:

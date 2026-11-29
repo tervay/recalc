@@ -29,7 +29,6 @@ function makeBaseParams(
     batteryVoltageDict: measurement(12, 'V').toDict(),
     angleDict: measurement(90, 'deg').toDict(),
     efficiency: 1,
-    cascade: false,
     batteryVoltageFilterTimeConstantSeconds: 0.1,
     statorInputAmps: 20,
     supplyInputAmps: 20,
@@ -188,13 +187,13 @@ describe('linear simulation optimizer fuzz cases', () => {
       maxVelocityMPS: null,
       maxAccelerationMPS2: null,
     });
-    const cases = cartesian([10, 20, 40], [10, 20, 60], [false, true]);
+    const cases = cartesian([10, 20, 40], [10, 20, 60], [1, 2]);
     const snapshot = [];
 
-    for (const [statorAmps, supplyAmps, cascade] of cases) {
+    for (const [statorAmps, supplyAmps, spoolDiameterIn] of cases) {
       const result = await optimizeConfigurationCell({
         ...params,
-        cascade,
+        spoolDiameterDict: measurement(spoolDiameterIn, 'in').toDict(),
         statorAmps,
         supplyAmps,
       });
@@ -216,7 +215,7 @@ describe('linear simulation optimizer fuzz cases', () => {
       snapshot.push({
         stator: statorAmps,
         supply: supplyAmps,
-        cascade,
+        spoolDiameterIn,
         optimalRatio: snapshotMetric(result.optimalRatio),
         time: snapshotMetric(result.timeToGoalSeconds),
         energy: snapshotMetric(result.energyJoules),

@@ -125,7 +125,6 @@ export type ElevatorSimParams = {
   maxSimSeconds: number;
   angleRadians: number;
   efficiency: number;
-  cascade: boolean;
   batteryVoltageFilterTimeConstantSeconds: number;
   maxVelocityMPS: number;
   maxAccelerationMPS2: number;

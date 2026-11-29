@@ -56,7 +56,6 @@ interface MechParams {
   batteryVoltageVolts: number;
   angleRadians: number;
   efficiency: number;
-  cascade: boolean;
   batteryVoltageFilterTimeConstantSeconds: number;
   kalmanFilterPositionStdDevM: number;
   kalmanFilterVelocityStdDevMPS: number;
@@ -74,7 +73,6 @@ function parseMech(
   batteryVoltageDict: MeasurementDict,
   angleDict: MeasurementDict,
   efficiency: number,
-  cascade: boolean,
   batteryVoltageFilterTimeConstantSeconds: number,
   kalmanFilterPositionStdDevDict?: MeasurementDict,
   kalmanFilterVelocityStdDevDict?: MeasurementDict,
@@ -107,18 +105,11 @@ function parseMech(
       Measurement.fromDict(batteryVoltageDict).to('V').scalar,
     angleRadians: Measurement.fromDict(angleDict).to('rad').scalar,
     efficiency,
-    cascade,
     batteryVoltageFilterTimeConstantSeconds,
     kalmanFilterPositionStdDevM: kalmanPositionStdDevM,
     kalmanFilterVelocityStdDevMPS: kalmanVelocityStdDevMPS,
     kalmanFilterEncoderPositionStdDevM: kalmanEncoderPositionStdDevM,
   };
-}
-
-// The elevator sim halves the travel for a cascade rig (elevator_sim.h), so the
-// motion profile the sim actually runs is over this distance.
-function simTravelMeters(p: MechParams): number {
-  return p.cascade ? p.travelDistanceMeters * 0.5 : p.travelDistanceMeters;
 }
 
 function guessLimitsFromMech(
@@ -144,7 +135,6 @@ function guessLimitsFromMech(
       new Measurement(p.batteryVoltageVolts, 'V'),
       new Measurement(p.angleRadians, 'rad'),
       p.efficiency * 100,
-      p.cascade,
       rVolts ? new Measurement(rVolts, 'V') : undefined,
       new Measurement(p.travelDistanceMeters, 'm'),
     );
@@ -257,7 +247,6 @@ function simulate({
     maxSimSeconds: timeoutSeconds,
     angleRadians: p.angleRadians,
     efficiency: p.efficiency,
-    cascade: p.cascade,
     batteryVoltageFilterTimeConstantSeconds:
       p.batteryVoltageFilterTimeConstantSeconds,
     maxVelocityMPS,
@@ -311,7 +300,7 @@ function findOptimalRatio(
           sensorDelaySeconds,
         },
         timeoutSeconds: adaptiveSimSeconds(
-          simTravelMeters(p),
+          p.travelDistanceMeters,
           profileLimits.velocity,
           profileLimits.acceleration,
           1.5,
@@ -338,7 +327,6 @@ interface BaseLinearParams {
   batteryVoltageDict: MeasurementDict;
   angleDict: MeasurementDict;
   efficiency: number;
-  cascade: boolean;
   batteryVoltageFilterTimeConstantSeconds: number;
   qPositionMeters: number;
   qVelocityMPS: number;
@@ -365,7 +353,6 @@ export async function optimizeRatio({
   statorLimitAmps,
   angleDict,
   efficiency,
-  cascade,
   batteryVoltageFilterTimeConstantSeconds,
   maxVelocityMPS,
   maxAccelerationMPS2,
@@ -385,7 +372,6 @@ export async function optimizeRatio({
     batteryVoltageDict,
     angleDict,
     efficiency,
-    cascade,
     batteryVoltageFilterTimeConstantSeconds,
   );
   const totalStatorAmps = statorLimitAmps * p.motorQuantity;
@@ -464,7 +450,6 @@ export async function simulateOnce({
   batteryVoltageDict,
   angleDict,
   efficiency,
-  cascade,
   batteryVoltageFilterTimeConstantSeconds,
   maxVelocityMPS,
   maxAccelerationMPS2,
@@ -484,7 +469,6 @@ export async function simulateOnce({
     batteryVoltageDict,
     angleDict,
     efficiency,
-    cascade,
     batteryVoltageFilterTimeConstantSeconds,
   );
 
@@ -565,7 +549,6 @@ async function prepareConfig(params: OptimizeConfigurationParams): Promise<{
     params.batteryVoltageDict,
     params.angleDict,
     params.efficiency,
-    params.cascade,
     params.batteryVoltageFilterTimeConstantSeconds,
     params.kalmanFilterPositionStdDevDict,
     params.kalmanFilterVelocityStdDevDict,

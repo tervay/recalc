@@ -36,7 +36,11 @@ import { useIsMobile } from '~/hooks/use-mobile';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
-import { calculateGuessedLimits, calculateStallLoad } from '~/lib/math/linear';
+import {
+  calculateGuessedLimits,
+  calculateStallLoad,
+  carriageSpoolDiameter,
+} from '~/lib/math/linear';
 import type * as LinearWorker from '~/lib/math/linear.worker';
 import { orchestrateConfigOptimization } from '~/lib/math/linearConfigOrchestrator';
 import type * as LinearOptimizerWorker from '~/lib/math/linearOptimizer.worker';
@@ -103,7 +107,6 @@ export function meta() {
   ];
 }
 
-const CASCADE_TRAVEL_FACTOR = 0.5;
 const BATTERY_VOLTAGE_FILTER_TC_S = 0.1;
 const MOTOR_ROTATION_TOOLTIP =
   'Rotation units are per motor shaft rotation, not per spool rotation.';
@@ -248,6 +251,10 @@ export default function Linear() {
     queryParams.batteryResistance,
   );
   const [cascade, setCascade] = useState(queryParams.cascade);
+  const drivenSpoolDiameter = useMemo(
+    () => carriageSpoolDiameter(spoolDiameter, cascade),
+    [spoolDiameter, cascade],
+  );
   const [optimizationEnabled, setOptimizationEnabled] = useState(true);
 
   const [enableCustomMaxVelocity, setEnableCustomMaxVelocity] = useState(
@@ -284,13 +291,12 @@ export default function Linear() {
           motor,
           ratio,
           load,
-          spoolDiameter,
+          drivenSpoolDiameter,
           statorLimit,
           supplyLimit,
           supplyVoltage,
           angle,
           efficiency,
-          cascade,
           rVolts,
           travelDistance,
         ),
@@ -298,21 +304,20 @@ export default function Linear() {
         motor,
         ratio,
         load,
-        spoolDiameter,
+        drivenSpoolDiameter,
         statorLimit,
         supplyLimit,
         supplyVoltage,
         angle,
         efficiency,
-        cascade,
         rVolts,
         travelDistance,
       ],
     );
 
   const rotationFactor = useMemo(
-    () => metersPerMotorRotation(spoolDiameter, ratio),
-    [spoolDiameter, ratio],
+    () => metersPerMotorRotation(drivenSpoolDiameter, ratio),
+    [drivenSpoolDiameter, ratio],
   );
 
   const effectiveMaxVelocity = useMemo(
@@ -351,12 +356,19 @@ export default function Linear() {
     return calculateStallLoad(
       motor,
       statorLimit,
-      spoolDiameter,
+      drivenSpoolDiameter,
       ratio,
       efficiency,
       supplyVoltage,
     );
-  }, [motor, statorLimit, spoolDiameter, ratio, efficiency, supplyVoltage]);
+  }, [
+    motor,
+    statorLimit,
+    drivenSpoolDiameter,
+    ratio,
+    efficiency,
+    supplyVoltage,
+  ]);
 
   const linearSimKey = useMemo(
     () =>
@@ -364,7 +376,7 @@ export default function Linear() {
         motor.toDict(),
         ratio.toDict(),
         load.toDict(),
-        spoolDiameter.toDict(),
+        drivenSpoolDiameter.toDict(),
         travelDistance.toDict(),
         statorLimit.toDict(),
         supplyLimit.toDict(),
@@ -372,7 +384,6 @@ export default function Linear() {
         supplyVoltage.toDict(),
         angle.toDict(),
         efficiency,
-        cascade,
         effectiveMaxVelocity.toDict(),
         effectiveMaxAcceleration.toDict(),
         qPosition.toDict(),
@@ -387,7 +398,7 @@ export default function Linear() {
       motor,
       ratio,
       load,
-      spoolDiameter,
+      drivenSpoolDiameter,
       travelDistance,
       statorLimit,
       supplyLimit,
@@ -395,7 +406,6 @@ export default function Linear() {
       supplyVoltage,
       angle,
       efficiency,
-      cascade,
       effectiveMaxVelocity,
       effectiveMaxAcceleration,
       qPosition,
@@ -415,7 +425,7 @@ export default function Linear() {
         motorDict: motor.toDict(),
         ratio: ratio.toDict(),
         load: load.toDict(),
-        spoolDiameter: spoolDiameter.toDict(),
+        spoolDiameter: drivenSpoolDiameter.toDict(),
         travelDistance: travelDistance.toDict(),
         statorLimitDict: statorLimit.toDict(),
         supplyLimitDict: supplyLimit.toDict(),
@@ -423,7 +433,6 @@ export default function Linear() {
         batteryVoltage: supplyVoltage.toDict(),
         angle: angle.toDict(),
         efficiency: efficiency / 100,
-        cascade,
         batteryVoltageFilterTimeConstantSeconds: BATTERY_VOLTAGE_FILTER_TC_S,
         maxVelocityDict: effectiveMaxVelocity.toDict(),
         maxAccelerationDict: effectiveMaxAcceleration.toDict(),
@@ -472,11 +481,8 @@ export default function Linear() {
       workerWpilibSimStates[workerWpilibSimStates.length - 1].positionMeters,
       'm',
     );
-    const targetPos = cascade
-      ? travelDistance.mul(CASCADE_TRAVEL_FACTOR)
-      : travelDistance;
-    return targetPos.sub(lastPos);
-  }, [workerWpilibSimStates, travelDistance, cascade]);
+    return travelDistance.sub(lastPos);
+  }, [workerWpilibSimStates, travelDistance]);
 
   const [feedforwardGains, setFeedforwardGains] = useState({
     kV: new Measurement(0, 'V*s/m'),
@@ -490,10 +496,9 @@ export default function Linear() {
         motorDict: motor.toDict(),
         ratio: ratio.toDict(),
         load: load.toDict(),
-        spoolDiameter: spoolDiameter.toDict(),
+        spoolDiameter: drivenSpoolDiameter.toDict(),
         efficiency: efficiency / 100,
         angle: angle.toDict(),
-        cascade,
       })
       .then(({ kV, kA, kG }) => {
         setFeedforwardGains({
@@ -505,7 +510,7 @@ export default function Linear() {
       .catch((error: unknown) => {
         console.error(error);
       });
-  }, [motor, ratio, load, spoolDiameter, efficiency, angle, cascade]);
+  }, [motor, ratio, load, drivenSpoolDiameter, efficiency, angle]);
 
   const { kV, kA, kG } = feedforwardGains;
 
@@ -520,14 +525,13 @@ export default function Linear() {
         motorDict: motor.toDict(),
         ratio: ratio.toDict(),
         load: load.toDict(),
-        spoolDiameter: spoolDiameter.toDict(),
+        spoolDiameter: drivenSpoolDiameter.toDict(),
         efficiency: efficiency / 100,
         qPosition: qPosition.toDict(),
         qVelocity: qVelocity.toDict(),
         rVolts: rVolts.toDict(),
         feedbackDt: feedbackDt.toDict(),
         sensorDelay: sensorDelay.toDict(),
-        cascade,
       })
       .then(({ kP, kD }) => {
         setFeedbackGains({
@@ -542,14 +546,13 @@ export default function Linear() {
     motor,
     ratio,
     load,
-    spoolDiameter,
+    drivenSpoolDiameter,
     efficiency,
     qPosition,
     qVelocity,
     rVolts,
     feedbackDt,
     sensorDelay,
-    cascade,
   ]);
 
   const userStatorAmps = statorLimit.to('A').scalar;
@@ -558,7 +561,7 @@ export default function Linear() {
   const configOptParams: OptimizeConfigurationParams = {
     motorDict: motor.toDict(),
     loadDict: load.toDict(),
-    spoolDiameterDict: spoolDiameter.toDict(),
+    spoolDiameterDict: drivenSpoolDiameter.toDict(),
     travelDistanceDict: travelDistance.toDict(),
     batteryResistanceDict: batteryResistance.toDict(),
     batteryVoltageDict: supplyVoltage.toDict(),
@@ -566,7 +569,6 @@ export default function Linear() {
     supplyInputAmps: userSupplyAmps,
     angleDict: angle.toDict(),
     efficiency: efficiency / 100,
-    cascade,
     batteryVoltageFilterTimeConstantSeconds: BATTERY_VOLTAGE_FILTER_TC_S,
     maxVelocityMPS: enableCustomMaxVelocity
       ? toLinear(maxVelocity, 'm/s', rotationFactor).scalar
@@ -674,7 +676,7 @@ export default function Linear() {
                     stateHook={[cascade, setCascade]}
                     label="Cascade"
                     testId="cascade"
-                    tooltip="Enable for a cascading elevator. The simulation applies first-stage mechanics: half the travel distance and double the load."
+                    tooltip="Enable for a two-stage cascade elevator, where the carriage moves twice as far and twice as fast as the driven first stage. Load and outputs are for the carriage. Stage weight, three-stage cascades, and continuous rigging are not modeled."
                   />
                 </div>
                 {/* Motor gets its own full-width row on mobile; pairs with

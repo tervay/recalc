@@ -90,7 +90,6 @@ struct Params {
   double maxSimSeconds = 3.0;
   double angleRadians = std::numbers::pi / 2.0;
   double efficiency = 1.0;
-  bool cascade = false;
   double batteryVoltageFilterTimeConstantSeconds = 0.1;
   double maxVelocityMPS = 0.0;       // 0 => derive from feedforward
   double maxAccelerationMPS2 = 0.0;  // 0 => derive from feedforward
@@ -140,7 +139,6 @@ emscripten::val RunRaw(const Params& p) {
           .maxSimSeconds = p.maxSimSeconds,
           .angleRadians = p.angleRadians,
           .efficiency = p.efficiency,
-          .cascade = p.cascade,
           .batteryVoltageFilterTimeConstantSeconds =
               p.batteryVoltageFilterTimeConstantSeconds,
           .maxVelocityMPS = p.maxVelocityMPS,
@@ -696,19 +694,6 @@ TEST_CASE(
         kGoalToleranceMeters);
 }
 
-// A cascade's first stage moves half as far as the carriage, so the half-inch
-// carriage tolerance is a quarter inch on the simulated stage.
-TEST_CASE("SimulateElevatorCascade: SettlesWithinAQuarterInchOnTheFirstStage",
-          "[SimulateElevatorCascade]") {
-  Params p;
-  p.cascade = true;
-  const auto rows = Simulate(p);
-  REQUIRE_FALSE(rows.empty());
-
-  CHECK(std::abs(rows.back().positionMeters - (kTravelMeters / 2.0)) <=
-        kGoalToleranceMeters / 2.0);
-}
-
 // success is only meaningful on the final element -- it is the one the
 // simulation overwrites after the loop. A run truncated long before the goal
 // must report failure.
@@ -793,47 +778,6 @@ TEST_CASE(
     CHECK_THAT(rows[i].motorRpm,
                WithinAbs(rows[i].velocityMetersPerSecond * toRpm, 1e-9));
   }
-}
-
-// ============================================================================
-// SimulateElevator: cascade rigging
-// ============================================================================
-
-// Cascade rigging halves the first stage's travel and doubles the effective
-// load. The reported trajectory is the first stage's, so the same requested
-// travel distance must end at half the height.
-TEST_CASE("SimulateElevatorCascade: HalvesReportedTravelDistance",
-          "[SimulateElevatorCascade]") {
-  const Params direct;
-  Params cascade;
-  cascade.cascade = true;
-
-  const auto directRows = Simulate(direct);
-  const auto cascadeRows = Simulate(cascade);
-  REQUIRE_FALSE(directRows.empty());
-  REQUIRE_FALSE(cascadeRows.empty());
-
-  CHECK_THAT(cascadeRows.back().positionMeters,
-             WithinAbs(kTravelMeters / 2.0, kSuccessThresholdMeters));
-  CHECK_THAT(directRows.back().positionMeters,
-             WithinAbs(kTravelMeters, kSuccessThresholdMeters));
-}
-
-// Doubling the load doubles kG, so a cascade elevator holds itself up with
-// roughly twice the gravity feedforward voltage.
-TEST_CASE("SimulateElevatorCascade: DoublesEffectiveLoad",
-          "[SimulateElevatorCascade]") {
-  const Params direct;
-  Params cascade;
-  cascade.cascade = true;
-
-  const auto directRows = Simulate(direct);
-  const auto cascadeRows = Simulate(cascade);
-  REQUIRE_FALSE(directRows.empty());
-  REQUIRE_FALSE(cascadeRows.empty());
-
-  CHECK(cascadeRows.front().motorAppliedVoltageVolts >
-        directRows.front().motorAppliedVoltageVolts);
 }
 
 // ============================================================================

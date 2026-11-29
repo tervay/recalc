@@ -497,6 +497,55 @@ test.describe('Linear spool type from URL', () => {
   });
 });
 
+test.describe('Linear cascade rigging', () => {
+  const doubledSpoolUrl = `/linear?spoolDiameter=${encodeURIComponent(
+    JSON.stringify({ s: 2, u: 'in' }),
+  )}`;
+
+  async function outputText(page: Page, url: string, testId: string) {
+    await page.goto(url);
+    await page.waitForLoadState('networkidle');
+    await waitForCalc(page);
+    return page.getByTestId(testId).textContent();
+  }
+
+  async function rotorKA(page: Page, url: string) {
+    await page.goto(url);
+    await page.waitForLoadState('networkidle');
+    await waitForCalc(page);
+    await page.getByTestId('selectkA').click();
+    await page.getByRole('option', { name: 'V*s^2/rotation' }).click();
+    return page.getByTestId('kA').textContent();
+  }
+
+  test('reports the rotor kA of a single-stage elevator with twice the spool diameter', async ({
+    page,
+  }) => {
+    const expected = await rotorKA(page, doubledSpoolUrl);
+    expect(await rotorKA(page, '/linear?cascade=true')).toBe(expected);
+  });
+
+  for (const testId of ['kV', 'stallLoad', 'timeToGoal']) {
+    test(`reports the ${testId} of a single-stage elevator with twice the spool diameter`, async ({
+      page,
+    }) => {
+      const expected = await outputText(page, doubledSpoolUrl, testId);
+      expect(await outputText(page, '/linear?cascade=true', testId)).toBe(
+        expected,
+      );
+    });
+  }
+
+  test('explains that only two-stage cascades are modeled', async ({
+    page,
+  }) => {
+    await page.goto('/linear');
+    await page.waitForLoadState('networkidle');
+    await page.getByText('Cascade', { exact: true }).hover();
+    await expect(page.getByText(/two-stage cascade/)).toBeVisible();
+  });
+});
+
 test.describe('Linear custom velocity limit', () => {
   const param = (value: unknown) => encodeURIComponent(JSON.stringify(value));
   const supplyLimitedUrl = (maxVelocityMPS: number) =>

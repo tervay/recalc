@@ -26,7 +26,6 @@ function makeParams(
     batteryVoltageDict: measurement(12, 'V').toDict(),
     angleDict: measurement(90, 'deg').toDict(),
     efficiency: 1,
-    cascade: false,
     batteryVoltageFilterTimeConstantSeconds: 0.1,
     statorInputAmps,
     supplyInputAmps,

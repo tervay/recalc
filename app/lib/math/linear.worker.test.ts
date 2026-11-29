@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { calculateGuessedLimits } from '~/lib/math/linear';
 import {
-  computeElevatorFeedbackGains,
   computeElevatorFeedforwardGains,
   simulateElevatorWpilib,
   type WpilibElevatorSimState,
@@ -95,7 +94,6 @@ describe('simulateElevatorWpilib', () => {
       batteryVoltage: batteryVoltage.toDict(),
       angle: angle.toDict(),
       efficiency: 1.0,
-      cascade: false,
       batteryVoltageFilterTimeConstantSeconds: 0.1,
       maxVelocityDict: maxVelocity.toDict(),
       maxAccelerationDict: maxAcceleration.toDict(),
@@ -148,7 +146,6 @@ describe('simulateElevatorWpilib', () => {
       batteryVoltage: batteryVoltage.toDict(),
       angle: angle.toDict(),
       efficiency: 1.0,
-      cascade: false,
       batteryVoltageFilterTimeConstantSeconds: 0.1,
       maxVelocityDict: maxVelocity.toDict(),
       maxAccelerationDict: maxAcceleration.toDict(),
@@ -186,74 +183,6 @@ describe('simulateElevatorWpilib', () => {
     expect(peakVel).toBeGreaterThan(firstVel);
     expect(peakVel).toBeGreaterThan(lastVel);
   });
-
-  it('cascade mode simulates first-stage mechanics: half travel, double load', async () => {
-    const motor = Motor.KrakenX60sFOC(1);
-    const ratio = new Ratio(4, RatioType.REDUCTION);
-    const load = new Measurement(10, 'lb');
-    const spoolDiameter = new Measurement(2, 'in');
-    const travelDistance = new Measurement(40, 'in');
-    const currentLimit = new Measurement(1000, 'A');
-    const supplyLimit = new Measurement(1000, 'A');
-    const batteryResistance = new Measurement(0.015, 'Ohm');
-    const batteryVoltage = new Measurement(12, 'V');
-    const angle = new Measurement(90, 'deg');
-
-    const { maxVelocity, maxAcceleration } = await makeFeedforward(
-      motor,
-      ratio,
-      spoolDiameter,
-      load,
-      angle,
-      1.0,
-      batteryVoltage,
-    );
-
-    const commonParams = {
-      motorDict: motor.toDict(),
-      ratio: ratio.toDict(),
-      load: load.toDict(),
-      spoolDiameter: spoolDiameter.toDict(),
-      travelDistance: travelDistance.toDict(),
-      statorLimitDict: currentLimit.toDict(),
-      supplyLimitDict: supplyLimit.toDict(),
-      batteryResistance: batteryResistance.toDict(),
-      batteryVoltage: batteryVoltage.toDict(),
-      angle: angle.toDict(),
-      efficiency: 1.0,
-      batteryVoltageFilterTimeConstantSeconds: 0.1,
-      maxVelocityDict: maxVelocity.toDict(),
-      maxAccelerationDict: maxAcceleration.toDict(),
-      qPositionMeters: 0.1,
-      qVelocityMPS: 0.1,
-      rVolts: 12,
-      sensorDelaySeconds: 0.001,
-      kalmanFilterPositionStdDev: KALMAN_FILTER_POSITION_STD_DEV.toDict(),
-      kalmanFilterVelocityStdDev: KALMAN_FILTER_VELOCITY_STD_DEV.toDict(),
-      kalmanFilterEncoderPositionStdDev:
-        KALMAN_FILTER_ENCODER_POSITION_STD_DEV.toDict(),
-    };
-
-    const [standard, cascade] = await Promise.all([
-      simulateElevatorWpilib({ ...commonParams, cascade: false }),
-      simulateElevatorWpilib({ ...commonParams, cascade: true }),
-    ]);
-
-    const travelDistanceMeters = travelDistance.to('m').scalar;
-
-    // Non-cascade should reach approximately the full travel distance
-    // (within 15 cm — discrete feedforward vs. RKDP integration leaves a small
-    // residual that accumulates over many timesteps)
-    const standardFinalPos = standard[standard.length - 1].positionMeters;
-    expect(standardFinalPos).toBeGreaterThan(travelDistanceMeters - 0.15);
-
-    // Cascade first-stage travel is approximately half the carriage travel
-    const cascadeFinalPos = cascade[cascade.length - 1].positionMeters;
-    expect(cascadeFinalPos).toBeGreaterThan(travelDistanceMeters / 2 - 0.15);
-    expect(cascadeFinalPos).toBeLessThan(travelDistanceMeters / 2 + 0.15);
-    // Cascade goal is half the full goal
-    expect(cascadeFinalPos).toBeLessThan(standardFinalPos * 0.75);
-  });
 });
 
 // Regression tests for the reported efficiency bug: End Error grew from 0.003 in
@@ -287,7 +216,6 @@ describe('simulateElevatorWpilib efficiency tracking', () => {
       supplyVoltage,
       angle,
       efficiencyPercent,
-      false,
     );
 
     const result = await simulateElevatorWpilib({
@@ -302,7 +230,6 @@ describe('simulateElevatorWpilib efficiency tracking', () => {
       batteryVoltage: supplyVoltage.toDict(),
       angle: angle.toDict(),
       efficiency: efficiencyPercent / 100,
-      cascade: false,
       batteryVoltageFilterTimeConstantSeconds: 0.1,
       maxVelocityDict: v_max_guessed.toDict(),
       maxAccelerationDict: a_max_guessed.toDict(),
@@ -356,7 +283,6 @@ describe('simulateElevatorWpilib stator limit monotonicity', () => {
       supplyVoltage,
       angle,
       95,
-      false,
       rVolts,
       travelDistance,
     );
@@ -373,7 +299,6 @@ describe('simulateElevatorWpilib stator limit monotonicity', () => {
       batteryVoltage: supplyVoltage.toDict(),
       angle: angle.toDict(),
       efficiency: 0.95,
-      cascade: false,
       batteryVoltageFilterTimeConstantSeconds: 0.1,
       maxVelocityDict: v_max_guessed.toDict(),
       maxAccelerationDict: a_max_guessed.toDict(),
@@ -409,54 +334,5 @@ describe('simulateElevatorWpilib stator limit monotonicity', () => {
     expect(Math.abs(travelDistance.sub(lastPos).to('in').scalar)).toBeLessThan(
       1,
     );
-  });
-});
-
-describe('cascade elevator gains', () => {
-  const feedforwardFor = (load: Measurement, cascade: boolean) =>
-    computeElevatorFeedforwardGains({
-      motorDict: Motor.KrakenX60sFOC(2).toDict(),
-      ratio: new Ratio(6, RatioType.REDUCTION).toDict(),
-      load: load.toDict(),
-      spoolDiameter: new Measurement(1.5, 'in').toDict(),
-      efficiency: 0.9,
-      angle: new Measurement(90, 'deg').toDict(),
-      cascade,
-    });
-
-  const feedbackFor = (load: Measurement, cascade: boolean) =>
-    computeElevatorFeedbackGains({
-      motorDict: Motor.KrakenX60sFOC(2).toDict(),
-      ratio: new Ratio(6, RatioType.REDUCTION).toDict(),
-      load: load.toDict(),
-      spoolDiameter: new Measurement(1.5, 'in').toDict(),
-      efficiency: 0.9,
-      qPosition: new Measurement(0.02, 'm').toDict(),
-      qVelocity: new Measurement(0.4, 'm/s').toDict(),
-      rVolts: new Measurement(12, 'V').toDict(),
-      feedbackDt: new Measurement(20, 'ms').toDict(),
-      sensorDelay: new Measurement(1, 'ms').toDict(),
-      cascade,
-    });
-
-  it('doubles kG for a cascade, matching the doubled load the sim holds', async () => {
-    const single = await feedforwardFor(new Measurement(15, 'lb'), false);
-    const cascade = await feedforwardFor(new Measurement(15, 'lb'), true);
-
-    expect(cascade.kG).toBeCloseTo(single.kG * 2, 9);
-  });
-
-  it('computes cascade feedforward gains for the doubled stage-one load', async () => {
-    const cascade = await feedforwardFor(new Measurement(15, 'lb'), true);
-    const doubled = await feedforwardFor(new Measurement(30, 'lb'), false);
-
-    expect(cascade).toEqual(doubled);
-  });
-
-  it('computes cascade feedback gains for the doubled stage-one load', async () => {
-    const cascade = await feedbackFor(new Measurement(15, 'lb'), true);
-    const doubled = await feedbackFor(new Measurement(30, 'lb'), false);
-
-    expect(cascade).toEqual(doubled);
   });
 });

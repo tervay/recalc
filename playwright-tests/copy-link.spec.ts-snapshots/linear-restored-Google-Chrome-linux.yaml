@@ -43,7 +43,7 @@
 - combobox: Ohm
 - text: Max Velocity
 - switch "Custom"
-- text: Custom Guessed 101.916
+- text: Custom Guessed 203.832
 - combobox: in/s
 - text: Max Acceleration
 - switch "Custom"
@@ -52,9 +52,9 @@
 - button "LQR Tuning":
   - img
   - heading "LQR Tuning" [level=2]
-- text: Time to Goal 0.477
+- text: Time to Goal 0.675
 - combobox: s
-- text: Stall Load 37.614
+- text: Stall Load 18.807
 - combobox: lbs
 - text: End Error 0.006
 - combobox: in
@@ -75,14 +75,14 @@
   - listitem:
     - img "Velocity (in/s) legend icon"
     - text: Velocity (in/s)
-- application: 0.0211 0.0791 0.133 0.182 0.231 0.281 0.331 0.382 0.43 0.482 0.53 0.577 Time (s) -35 0 35 70 105 Velocity (in/s) / Current (A) 0 6 12 18 24 Position (in)
+- application: 0.0411 0.1 0.15 0.211 0.27 0.33 0.39 0.45 0.5 0.55 0.6 0.65 0.711 0.775 Time (s) -45 0 45 90 135 Velocity (in/s) / Current (A) 0 15 30 45 60 Position (in)
 - text: kA 0.146
 - combobox: V*s^2/m
-- text: kV 3.788
+- text: kV 1.894
 - combobox: V*s/m
 - text: kG 1.014
 - combobox: V
-- text: Feedback kP 129.326
+- text: Feedback kP 110.758
 - combobox: V/m
-- text: Feedback kD 5.717
+- text: Feedback kD 6.336
 - combobox: V*s/m

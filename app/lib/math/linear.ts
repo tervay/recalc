@@ -3,12 +3,18 @@ import Motor from '~/lib/models/Motor';
 import type Ratio from '~/lib/models/Ratio';
 import { MotorRules } from '~/lib/rules';
 
-const CASCADE_LOAD_FACTOR = 2.0;
-const CASCADE_TRAVEL_FACTOR = 0.5;
+const CASCADE_SPOOL_FACTOR = 2;
 const ACCEL_GUESS_FACTOR = 0.8;
 const VELO_GUESS_FACTOR = 0.9;
 const PROFILE_TRACKING_MARGIN = 2.0;
 const GUESS_FLOOR = 0.1;
+
+export function carriageSpoolDiameter(
+  spoolDiameter: Measurement,
+  cascade: boolean,
+): Measurement {
+  return cascade ? spoolDiameter.mul(CASCADE_SPOOL_FACTOR) : spoolDiameter;
+}
 
 export function calculateStallLoad(
   motor: Motor,
@@ -48,7 +54,6 @@ export function calculateGuessedLimits(
   supplyVoltage: Measurement,
   angle: Measurement,
   efficiency: number,
-  cascade: boolean,
   rVolts: Measurement = new Measurement(12, 'V'),
   travelDistance: Measurement | null = null,
 ) {
@@ -71,13 +76,8 @@ export function calculateGuessedLimits(
 
   const G = ratio.asNumber();
   const r = spoolDiameter.div(2).to('m');
-  let m = load;
   const eta = efficiency / 100;
   const angleRad = angle.to('rad').scalar;
-
-  if (cascade) {
-    m = m.mul(CASCADE_LOAD_FACTOR);
-  }
 
   const stallCurrent = motor.stallCurrent;
   const voltage = motor.voltage;
@@ -108,14 +108,14 @@ export function calculateGuessedLimits(
     I_stator_max_from_voltage,
   );
 
-  const F_gravity = m.mul(Measurement.GRAVITY.abs()).mul(Math.sin(angleRad));
+  const F_gravity = load.mul(Measurement.GRAVITY.abs()).mul(Math.sin(angleRad));
   const F_max = I_eff_accel.sub(I_free)
     .forcePositive()
     .mul(Kt)
     .mul(G)
     .mul(eta)
     .div(r);
-  const a_max_theoretical = F_max.sub(F_gravity).div(m);
+  const a_max_theoretical = F_max.sub(F_gravity).div(load);
   const a_max_guessed = Measurement.max(
     new Measurement(GUESS_FLOOR, 'm/s^2'),
     a_max_theoretical.mul(ACCEL_GUESS_FACTOR),
@@ -156,11 +156,10 @@ export function calculateGuessedLimits(
   }
 
   const feasible = powerFeasibleProfile({
-    distanceMeters:
-      travelDistance.to('m').scalar * (cascade ? CASCADE_TRAVEL_FACTOR : 1),
+    distanceMeters: travelDistance.to('m').scalar,
     guessVelocityMPS: v_max_guessed.to('m/s').scalar,
     guessAccelMPS2: a_max_guessed.to('m/s^2').scalar,
-    massKg: m.to('kg').scalar,
+    massKg: load.to('kg').scalar,
     gravityForceN: F_gravity.to('N').scalar,
     equivalentResistanceOhms: R_equivalent.to('Ohm').scalar,
     statorLimitAmps: I_stator_limit.to('A').scalar,

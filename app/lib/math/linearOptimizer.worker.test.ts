@@ -24,7 +24,6 @@ const baseParams: OptimizeConfigurationParams = {
   batteryVoltageDict: new Measurement(12, 'V').toDict(),
   angleDict: new Measurement(90, 'deg').toDict(),
   efficiency: 1.0,
-  cascade: false,
   batteryVoltageFilterTimeConstantSeconds: 0.5,
   statorInputAmps: 20,
   supplyInputAmps: 20,

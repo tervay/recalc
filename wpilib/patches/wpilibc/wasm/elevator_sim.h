@@ -134,7 +134,6 @@ struct ElevatorSimParams {
   double maxSimSeconds;
   double angleRadians;
   double efficiency;
-  bool cascade;
   double batteryVoltageFilterTimeConstantSeconds;
   double maxVelocityMPS;
   double maxAccelerationMPS2;
@@ -168,26 +167,13 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
   // SimRoboRioData without lazy-init; see hal_init.h.
   EnsureHalInitialized();
 
-  // Cascade rigging: the first stage travels half the carriage distance, and
-  // the effective load is doubled (each side of the cascade belt carries the
-  // full carriage + object weight). Stage-2 frame weight is omitted here.
-  // kA and kG are computed from loadKg below, so doubling loadKg is sufficient.
-  // Reference: https://www.chiefdelphi.com/t/cascade-elevator-gearing/345099/12
-  constexpr double kCascadeTravelFraction = 0.5;
-  constexpr double kCascadeLoadMultiplier = 2.0;
-  const double travelDistanceMeters =
-      params.cascade ? params.travelDistanceMeters * kCascadeTravelFraction
-                     : params.travelDistanceMeters;
-  const double loadKg =
-      params.cascade ? params.loadKg * kCascadeLoadMultiplier : params.loadKg;
-
   AngledElevatorSim elevator(motor->getMotor(),
                              {
                                  .gearing = params.gearing,
-                                 .loadKg = loadKg,
+                                 .loadKg = params.loadKg,
                                  .spoolRadiusMeters = params.spoolRadiusMeters,
                                  .minHeightMeters = 0.0,
-                                 .maxHeightMeters = travelDistanceMeters,
+                                 .maxHeightMeters = params.travelDistanceMeters,
                                  .startingHeightMeters = 0.0,
                                  .angleRadians = params.angleRadians,
                                  .efficiency = params.efficiency,
@@ -199,7 +185,7 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
   // Build ideal plant from physical constants for deriving kG and feedforward.
   const auto idealPlantFull =
       wpi::math::Models::LinearPositionFromPhysicalConstants(
-          motor->getMotor(), wpi::units::kilogram_t(loadKg),
+          motor->getMotor(), wpi::units::kilogram_t(params.loadKg),
           wpi::units::meter_t(params.spoolRadiusMeters), params.gearing);
 
   // Derive kG volts from the plant's B matrix (voltage to acceleration gain).
@@ -269,7 +255,7 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
       .velocity = wpi::units::meters_per_second_t(0.0),
   };
   const wpi::math::TrapezoidProfile<Distance>::State goalState{
-      .position = wpi::units::meter_t(travelDistanceMeters),
+      .position = wpi::units::meter_t(params.travelDistanceMeters),
       .velocity = wpi::units::meters_per_second_t(0.0),
   };
 
@@ -279,8 +265,6 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
 
   std::vector<ElevatorSimStateInternal> states;
 
-  const double goalToleranceMeters =
-      params.cascade ? kGoalToleranceMeters / 2.0 : kGoalToleranceMeters;
   bool inGoalBand = false;
   double goalBandEnteredAt = 0.0;
   size_t goalBandEnteredIndex = 0;
@@ -361,8 +345,8 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
     });
 
     const bool nowInGoalBand =
-        std::abs(states.back().positionMeters - travelDistanceMeters) <=
-        goalToleranceMeters;
+        std::abs(states.back().positionMeters - params.travelDistanceMeters) <=
+        kGoalToleranceMeters;
     if (nowInGoalBand && !inGoalBand) {
       goalBandEnteredAt = timestamp;
       goalBandEnteredIndex = states.size() - 1;

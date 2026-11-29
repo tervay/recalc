@@ -25,7 +25,6 @@ function makeParams(
     supplyInputAmps: 20,
     angleDict: new Measurement(90, 'deg').toDict(),
     efficiency: 1.0,
-    cascade: false,
     batteryVoltageFilterTimeConstantSeconds: 0.1,
     maxVelocityMPS: null,
     maxAccelerationMPS2: null,
