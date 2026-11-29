@@ -466,6 +466,7 @@ test.describe('Linear Mechanism Calculator', () => {
     await page.waitForTimeout(300);
     await page.getByTestId('selectfeedbackDt').click();
     await page.getByRole('option', { name: 's', exact: true }).click();
+    await page.getByTestId('feedbackDt').fill('0.02');
     await waitForCalc(page);
     expect(
       await page.getByTestId('linear-main').ariaSnapshot(),

@@ -97,6 +97,7 @@ struct Params {
   double qVelocityMPS = 0.1;
   double rVolts = 12.0;
   double sensorDelaySeconds = 0.001;
+  double controlPeriodSeconds = 0.001;
   double kalmanFilterPositionStdDev = 0.0508;          // 2 in
   double kalmanFilterVelocityStdDev = 1.016;           // 40 in/s
   double kalmanFilterEncoderPositionStdDev = 2.54e-5;  // 0.001 in
@@ -147,6 +148,7 @@ emscripten::val RunRaw(const Params& p) {
           .qVelocityMPS = p.qVelocityMPS,
           .rVolts = p.rVolts,
           .sensorDelaySeconds = p.sensorDelaySeconds,
+          .controlPeriodSeconds = p.controlPeriodSeconds,
           .kalmanFilterPositionStdDev = p.kalmanFilterPositionStdDev,
           .kalmanFilterVelocityStdDev = p.kalmanFilterVelocityStdDev,
           .kalmanFilterEncoderPositionStdDev =
@@ -555,6 +557,20 @@ TEST_CASE("SimulateElevatorGuards: SolverFailureReturnsEmptyInsteadOfThrowing",
 // DecimateToJsArray computes `i % decimation`. Integer modulo by zero is a wasm
 // trap, not a C++ exception, so the try/catch in SimulateElevator cannot
 // intercept it -- an unguarded 0 would abort the whole worker.
+TEST_CASE("SimulateElevatorGuards: ZeroControlPeriodReturnsEmpty",
+          "[SimulateElevatorGuards]") {
+  Params p;
+  p.controlPeriodSeconds = 0.0;
+  CHECK(Simulate(p).empty());
+}
+
+TEST_CASE("SimulateElevatorGuards: NegativeControlPeriodReturnsEmpty",
+          "[SimulateElevatorGuards]") {
+  Params p;
+  p.controlPeriodSeconds = -0.02;
+  CHECK(Simulate(p).empty());
+}
+
 TEST_CASE("SimulateElevatorGuards: ZeroDecimationReturnsEmpty",
           "[SimulateElevatorGuards]") {
   Params p;
@@ -1014,4 +1030,121 @@ TEST_CASE("SimulateElevatorEnergy: RegenerationCreditsEnergyBack",
   }
   INFO("expected a regenerative phase while decelerating");
   CHECK(sawRegen);
+}
+
+namespace {
+
+std::vector<ElevatorSimStateInternal> RowsAt(
+    const std::vector<double>& positions) {
+  std::vector<ElevatorSimStateInternal> rows;
+  rows.reserve(positions.size());
+  for (const double position : positions) {
+    rows.push_back({.positionMeters = position});
+  }
+  return rows;
+}
+
+}  // namespace
+
+TEST_CASE("DelayedPositionMeters: ReturnsTheLatestPositionWithoutDelay",
+          "[DelayedPositionMeters]") {
+  CHECK(DelayedPositionMeters(RowsAt({0.1, 0.2, 0.3}), 0) == 0.3);
+}
+
+TEST_CASE("DelayedPositionMeters: ReturnsThePositionFromDelayStepsAgo",
+          "[DelayedPositionMeters]") {
+  CHECK(DelayedPositionMeters(RowsAt({0.1, 0.2, 0.3}), 2) == 0.1);
+}
+
+TEST_CASE("DelayedPositionMeters: ReturnsTheStartBeforeTheDelayElapses",
+          "[DelayedPositionMeters]") {
+  CHECK(DelayedPositionMeters(RowsAt({0.1, 0.2, 0.3}), 3) == 0.0);
+}
+
+TEST_CASE("DelayedPositionMeters: ReturnsTheStartBeforeAnyStep",
+          "[DelayedPositionMeters]") {
+  CHECK(DelayedPositionMeters({}, 0) == 0.0);
+}
+
+TEST_CASE("SimulateElevatorControl: TracksTheProfileAtEachControlUpdate",
+          "[SimulateElevatorControl]") {
+  Params p;
+  p.controlPeriodSeconds = 0.02;
+  p.sensorDelaySeconds = 0.0;
+  DeriveConstraints(p);
+  const auto rows = ToRows(RunRaw(p));
+  REQUIRE(rows.size() > 40);
+
+  using Distance = wpi::units::meters;
+  wpi::math::TrapezoidProfile<Distance> profile{
+      {wpi::units::meters_per_second_t(p.maxVelocityMPS),
+       wpi::units::meters_per_second_squared_t(p.maxAccelerationMPS2)}};
+  const wpi::math::TrapezoidProfile<Distance>::State start{
+      .position = wpi::units::meter_t(0.0),
+      .velocity = wpi::units::meters_per_second_t(0.0),
+  };
+  const wpi::math::TrapezoidProfile<Distance>::State goal{
+      .position = wpi::units::meter_t(p.travelDistanceMeters),
+      .velocity = wpi::units::meters_per_second_t(0.0),
+  };
+
+  double worstErrorMeters = 0.0;
+  for (size_t i = 19; i < rows.size(); i += 20) {
+    const double expected =
+        profile
+            .Calculate(wpi::units::second_t(rows.at(i).timeSeconds), start,
+                       goal)
+            .position.value();
+    worstErrorMeters = std::max(worstErrorMeters,
+                                std::abs(rows.at(i).positionMeters - expected));
+  }
+  const double cornerErrorMeters = p.maxAccelerationMPS2 *
+                                   p.controlPeriodSeconds *
+                                   p.controlPeriodSeconds / 4.0;
+  CHECK(worstErrorMeters < cornerErrorMeters);
+}
+
+TEST_CASE("SimulateElevatorControl: HoldsTheOutputForAWholeControlPeriod",
+          "[SimulateElevatorControl]") {
+  Params p;
+  p.controlPeriodSeconds = 0.02;
+  const auto rows = Simulate(p);
+  REQUIRE(rows.size() > 40);
+
+  int changesWithinPeriod = 0;
+  for (size_t i = 1; i + 1 < rows.size(); ++i) {
+    if (i % 20 != 0 && rows[i].motorAppliedVoltageVolts !=
+                           rows[i - 1].motorAppliedVoltageVolts) {
+      ++changesWithinPeriod;
+    }
+  }
+  CHECK(changesWithinPeriod == 0);
+}
+
+TEST_CASE("SimulateElevatorControl: UpdatesTheOutputOnPeriodBoundaries",
+          "[SimulateElevatorControl]") {
+  Params p;
+  p.controlPeriodSeconds = 0.02;
+  const auto rows = Simulate(p);
+  REQUIRE(rows.size() > 40);
+
+  int changesOnBoundaries = 0;
+  for (size_t i = 20; i + 1 < rows.size(); i += 20) {
+    if (rows[i].motorAppliedVoltageVolts !=
+        rows[i - 1].motorAppliedVoltageVolts) {
+      ++changesOnBoundaries;
+    }
+  }
+  CHECK(changesOnBoundaries > 0);
+}
+
+TEST_CASE("SimulateElevatorControl: SettlesWithATwentyMillisecondLoop",
+          "[SimulateElevatorControl]") {
+  Params p;
+  p.controlPeriodSeconds = 0.02;
+  p.sensorDelaySeconds = 0.005;
+  const auto rows = Simulate(p);
+  REQUIRE_FALSE(rows.empty());
+
+  CHECK(rows.back().success);
 }

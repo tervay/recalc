@@ -2,7 +2,10 @@
 
 #include <emscripten/val.h>
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <numbers>
 #include <stdexcept>
 #include <vector>
@@ -11,11 +14,11 @@
 #include "hal_init.h"
 #include "sim_util.h"
 #include "wasm_console.h"
+#include "wpi/math/controller/LinearPlantInversionFeedforward.hpp"
 #include "wpi/math/controller/LinearQuadraticRegulator.hpp"
 #include "wpi/math/estimator/KalmanFilter.hpp"
 #include "wpi/math/filter/LinearFilter.hpp"
 #include "wpi/math/system/LinearSystem.hpp"
-#include "wpi/math/system/LinearSystemLoop.hpp"
 #include "wpi/math/system/Models.hpp"
 #include "wpi/math/system/NumericalIntegration.hpp"
 #include "wpi/math/trajectory/TrapezoidProfile.hpp"
@@ -120,6 +123,13 @@ struct ElevatorSimStateInternal {
   double timeToGoalSeconds;
 };
 
+inline double DelayedPositionMeters(
+    const std::vector<ElevatorSimStateInternal>& states, size_t delaySteps) {
+  return states.size() > delaySteps
+             ? states.at(states.size() - 1 - delaySteps).positionMeters
+             : 0.0;
+}
+
 struct ElevatorSimParams {
   double gearing;
   double loadKg;
@@ -141,6 +151,7 @@ struct ElevatorSimParams {
   double qVelocityMPS;
   double rVolts;
   double sensorDelaySeconds;
+  double controlPeriodSeconds;
   double kalmanFilterPositionStdDev;
   double kalmanFilterVelocityStdDev;
   double kalmanFilterEncoderPositionStdDev;
@@ -159,9 +170,17 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
   // try/catch in SimulateElevator below cannot intercept.
   if (params.maxVelocityMPS <= 0.0 || params.maxAccelerationMPS2 <= 0.0 ||
       params.gearing <= 0.0 || params.spoolRadiusMeters <= 0.0 ||
-      params.efficiency <= 0.0 || params.decimation <= 0) {
+      params.efficiency <= 0.0 || params.decimation <= 0 ||
+      params.controlPeriodSeconds <= 0.0) {
     return emscripten::val::array();
   }
+
+  const int64_t controlSteps = std::max<int64_t>(
+      1, std::llround(params.controlPeriodSeconds / params.simTimestep));
+  const wpi::units::second_t controlDt{static_cast<double>(controlSteps) *
+                                       params.simTimestep};
+  const auto delaySteps = static_cast<size_t>(std::max<int64_t>(
+      0, std::llround(params.sensorDelaySeconds / params.simTimestep)));
 
   // RoboRioSim / RobotController / ElevatorSim::SetInputVoltage all touch
   // SimRoboRioData without lazy-init; see hal_init.h.
@@ -214,23 +233,22 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
       plant,
       {params.kalmanFilterPositionStdDev, params.kalmanFilterVelocityStdDev},
       {params.kalmanFilterEncoderPositionStdDev},
-      wpi::units::second_t(params.simTimestep)};
+      controlDt};
 
   // LQR with user-tunable Q/R (Bryson's rule)
   wpi::math::LinearQuadraticRegulator<2, 1> controller{
       plant,
       {params.qPositionMeters, params.qVelocityMPS},
       {params.rVolts},
-      wpi::units::second_t(params.simTimestep)};
+      controlDt};
 
-  controller.LatencyCompensate(plant, wpi::units::second_t(params.simTimestep),
+  controller.LatencyCompensate(plant, controlDt,
                                wpi::units::second_t(params.sensorDelaySeconds));
 
-  // LinearSystemLoop: plant + LQR + Kalman + voltage clamp at rVolts
-  wpi::math::LinearSystemLoop<2, 1, 1> loop{
-      plant, controller, observer, wpi::units::volt_t(params.rVolts),
-      wpi::units::second_t(params.simTimestep)};
-  loop.Reset(wpi::math::Vectord<2>{0.0, 0.0});
+  wpi::math::LinearPlantInversionFeedforward<2, 1> feedforward{plant,
+                                                               controlDt};
+  wpi::math::Vectord<2> reference{0.0, 0.0};
+  wpi::math::Vectord<1> controlInput{0.0};
 
   const double kvRadPerSecPerVolt = motor->getKvRadPerSecPerVolt();
   const double rOhms = motor->getROhms();
@@ -268,20 +286,30 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
   bool inGoalBand = false;
   double goalBandEnteredAt = 0.0;
   size_t goalBandEnteredIndex = 0;
+  int64_t step = 0;
+  double controllerVolts = 0.0;
 
   while (timestamp < params.maxSimSeconds &&
          (timestamp < totalProfileTime || !inGoalBand ||
           timestamp - goalBandEnteredAt < kGoalHoldSeconds)) {
-    const auto nextProfileState = profile.Calculate(
-        wpi::units::second_t(params.simTimestep), profileState, goalState);
+    if (step % controlSteps == 0) {
+      observer.Correct(
+          controlInput,
+          wpi::math::Vectord<1>{DelayedPositionMeters(states, delaySteps)});
+      profileState = profile.Calculate(controlDt, profileState, goalState);
+      const wpi::math::Vectord<2> nextReference{profileState.position.value(),
+                                                profileState.velocity.value()};
+      controlInput(0) =
+          std::clamp(controller.Calculate(observer.Xhat(), reference)(0) +
+                         feedforward.Calculate(reference, nextReference)(0),
+                     -params.rVolts, params.rVolts);
+      observer.Predict(controlInput, controlDt);
+      reference = nextReference;
+      controllerVolts = controlInput(0) + kGVolts;
+    }
+    ++step;
 
-    loop.SetNextR(wpi::math::Vectord<2>{nextProfileState.position.value(),
-                                        nextProfileState.velocity.value()});
-
-    loop.Correct(wpi::math::Vectord<1>{elevator.GetPosition().value()});
-    loop.Predict(wpi::units::second_t(params.simTimestep));
-
-    double vApplied = loop.U(0) + kGVolts;
+    double vApplied = controllerVolts;
 
     // Motor shaft angular velocity (rad/s) from carriage velocity
     const auto velocityMPS = elevator.GetVelocity().to<double>();
@@ -303,7 +331,6 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
     elevator.SetInputVoltage(wpi::units::volt_t(vApplied));
     elevator.Update(wpi::units::second_t(params.simTimestep));
 
-    profileState = nextProfileState;
     timestamp += params.simTimestep;
 
     const auto statorCurrent = elevator.GetCurrentDraw().to<double>();

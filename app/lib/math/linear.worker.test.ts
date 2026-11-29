@@ -101,6 +101,7 @@ describe('simulateElevatorWpilib', () => {
       qVelocityMPS: 0.1,
       rVolts: 12,
       sensorDelaySeconds: 0.001,
+      controlPeriodSeconds: 0.02,
       kalmanFilterPositionStdDev: KALMAN_FILTER_POSITION_STD_DEV.toDict(),
       kalmanFilterVelocityStdDev: KALMAN_FILTER_VELOCITY_STD_DEV.toDict(),
       kalmanFilterEncoderPositionStdDev:
@@ -110,6 +111,59 @@ describe('simulateElevatorWpilib', () => {
     expect(result.length).toBeGreaterThan(0);
     const last = result[result.length - 1];
     expect(last.positionMeters).toBeCloseTo(travelDistance.to('m').scalar, 1);
+  });
+
+  it('holds the applied voltage for a whole control loop period', async () => {
+    const motor = Motor.KrakenX60sFOC(1);
+    const ratio = new Ratio(2, RatioType.REDUCTION);
+    const load = new Measurement(10, 'lb');
+    const spoolDiameter = new Measurement(2, 'in');
+    const angle = new Measurement(90, 'deg');
+    const batteryVoltage = new Measurement(12, 'V');
+    const { maxVelocity, maxAcceleration } = await makeFeedforward(
+      motor,
+      ratio,
+      spoolDiameter,
+      load,
+      angle,
+      1.0,
+      batteryVoltage,
+    );
+
+    const rows = await simulateElevatorWpilib({
+      motorDict: motor.toDict(),
+      ratio: ratio.toDict(),
+      load: load.toDict(),
+      spoolDiameter: spoolDiameter.toDict(),
+      travelDistance: new Measurement(40, 'in').toDict(),
+      statorLimitDict: new Measurement(1000, 'A').toDict(),
+      supplyLimitDict: new Measurement(1000, 'A').toDict(),
+      batteryResistance: new Measurement(0, 'Ohm').toDict(),
+      batteryVoltage: batteryVoltage.toDict(),
+      angle: angle.toDict(),
+      efficiency: 1.0,
+      batteryVoltageFilterTimeConstantSeconds: 0.1,
+      maxVelocityDict: maxVelocity.toDict(),
+      maxAccelerationDict: maxAcceleration.toDict(),
+      qPositionMeters: 0.1,
+      qVelocityMPS: 0.1,
+      rVolts: 12,
+      sensorDelaySeconds: 0.001,
+      controlPeriodSeconds: 0.02,
+      kalmanFilterPositionStdDev: KALMAN_FILTER_POSITION_STD_DEV.toDict(),
+      kalmanFilterVelocityStdDev: KALMAN_FILTER_VELOCITY_STD_DEV.toDict(),
+      kalmanFilterEncoderPositionStdDev:
+        KALMAN_FILTER_ENCODER_POSITION_STD_DEV.toDict(),
+    });
+
+    const changesWithinPeriod = rows
+      .slice(1, -1)
+      .filter(
+        (row, index) =>
+          (index + 1) % 20 !== 0 &&
+          row.motorAppliedVoltageVolts !== rows[index].motorAppliedVoltageVolts,
+      ).length;
+    expect(changesWithinPeriod).toBe(0);
   });
 
   it('velocity profile is trapezoidal: rises then falls', async () => {
@@ -153,6 +207,7 @@ describe('simulateElevatorWpilib', () => {
       qVelocityMPS: 0.1,
       rVolts: 12,
       sensorDelaySeconds: 0.001,
+      controlPeriodSeconds: 0.02,
       kalmanFilterPositionStdDev: KALMAN_FILTER_POSITION_STD_DEV.toDict(),
       kalmanFilterVelocityStdDev: KALMAN_FILTER_VELOCITY_STD_DEV.toDict(),
       kalmanFilterEncoderPositionStdDev:
@@ -237,6 +292,7 @@ describe('simulateElevatorWpilib efficiency tracking', () => {
       qVelocityMPS: 0.4,
       rVolts: 12,
       sensorDelaySeconds: 0.001,
+      controlPeriodSeconds: 0.02,
       kalmanFilterPositionStdDev: KALMAN_FILTER_POSITION_STD_DEV.toDict(),
       kalmanFilterVelocityStdDev: KALMAN_FILTER_VELOCITY_STD_DEV.toDict(),
       kalmanFilterEncoderPositionStdDev:
@@ -306,6 +362,7 @@ describe('simulateElevatorWpilib stator limit monotonicity', () => {
       qVelocityMPS: 0.4,
       rVolts: rVolts.to('V').scalar,
       sensorDelaySeconds: 0.001,
+      controlPeriodSeconds: 0.02,
       kalmanFilterPositionStdDev: KALMAN_FILTER_POSITION_STD_DEV.toDict(),
       kalmanFilterVelocityStdDev: KALMAN_FILTER_VELOCITY_STD_DEV.toDict(),
       kalmanFilterEncoderPositionStdDev:

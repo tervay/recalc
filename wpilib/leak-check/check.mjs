@@ -96,6 +96,7 @@ const workloads = {
       qVelocityMPS: 0.1,
       rVolts: 12,
       sensorDelaySeconds: 0.001,
+      controlPeriodSeconds: 0.001,
       kalmanFilterPositionStdDev: 0.0508,
       kalmanFilterVelocityStdDev: 1.016,
       kalmanFilterEncoderPositionStdDev: 2.54e-5,

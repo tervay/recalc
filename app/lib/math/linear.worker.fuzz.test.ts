@@ -128,6 +128,7 @@ function simulationParams(testCase: SimulationCase) {
     qVelocityMPS: 0.4,
     rVolts: 12,
     sensorDelaySeconds: 0.001,
+    controlPeriodSeconds: 0.001,
     kalmanFilterPositionStdDev: KALMAN_POSITION.toDict(),
     kalmanFilterVelocityStdDev: KALMAN_VELOCITY.toDict(),
     kalmanFilterEncoderPositionStdDev: KALMAN_ENCODER_POSITION.toDict(),

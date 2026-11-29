@@ -132,6 +132,7 @@ export type ElevatorSimParams = {
   qVelocityMPS: number;
   rVolts: number;
   sensorDelaySeconds: number;
+  controlPeriodSeconds: number;
   kalmanFilterPositionStdDev: number;
   kalmanFilterVelocityStdDev: number;
   kalmanFilterEncoderPositionStdDev: number;

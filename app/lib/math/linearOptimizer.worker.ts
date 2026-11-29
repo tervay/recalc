@@ -43,6 +43,7 @@ interface SimControlParams {
   qVelocityMPS: number;
   rVolts: number;
   sensorDelaySeconds: number;
+  controlPeriodSeconds: number;
 }
 
 interface MechParams {
@@ -255,6 +256,7 @@ function simulate({
     qVelocityMPS: control.qVelocityMPS,
     rVolts: control.rVolts,
     sensorDelaySeconds: control.sensorDelaySeconds,
+    controlPeriodSeconds: control.controlPeriodSeconds,
     kalmanFilterPositionStdDev: p.kalmanFilterPositionStdDevM,
     kalmanFilterVelocityStdDev: p.kalmanFilterVelocityStdDevMPS,
     kalmanFilterEncoderPositionStdDev: p.kalmanFilterEncoderPositionStdDevM,
@@ -270,8 +272,6 @@ function findOptimalRatio(
   maxAccelerationMPS2: number | null,
   control: SimControlParams,
 ): RatioSearchResult<MetricSource> | null {
-  const { qPositionMeters, qVelocityMPS, rVolts, sensorDelaySeconds } = control;
-
   return searchOptimalRatio(
     (ratioMagnitude) => {
       const profileLimits = profileLimitsForRatio(
@@ -281,7 +281,7 @@ function findOptimalRatio(
         supplyAmps,
         maxVelocityMPS,
         maxAccelerationMPS2,
-        rVolts,
+        control.rVolts,
       );
       if (profileLimits === null) return null;
 
@@ -293,12 +293,7 @@ function findOptimalRatio(
         supplyAmps,
         maxVelocityMPS: profileLimits.velocity,
         maxAccelerationMPS2: profileLimits.acceleration,
-        control: {
-          qPositionMeters,
-          qVelocityMPS,
-          rVolts,
-          sensorDelaySeconds,
-        },
+        control,
         timeoutSeconds: adaptiveSimSeconds(
           p.travelDistanceMeters,
           profileLimits.velocity,
@@ -332,6 +327,7 @@ interface BaseLinearParams {
   qVelocityMPS: number;
   rVolts: number;
   sensorDelaySeconds: number;
+  controlPeriodSeconds: number;
 }
 
 export interface OptimizeRatioParams extends BaseLinearParams {
@@ -360,6 +356,7 @@ export async function optimizeRatio({
   qVelocityMPS,
   rVolts,
   sensorDelaySeconds,
+  controlPeriodSeconds,
 }: OptimizeRatioParams): Promise<OptimizerResult> {
   const wpilibc = await initWpilibc();
   const motor = Motor.fromDict(motorDict);
@@ -382,6 +379,7 @@ export async function optimizeRatio({
     qVelocityMPS,
     rVolts,
     sensorDelaySeconds,
+    controlPeriodSeconds,
   };
 
   try {
@@ -457,6 +455,7 @@ export async function simulateOnce({
   qVelocityMPS,
   rVolts,
   sensorDelaySeconds,
+  controlPeriodSeconds,
 }: SimulateOnceParams): Promise<SingleSimResult> {
   const wpilibc = await initWpilibc();
   const motor = Motor.fromDict(motorDict);
@@ -486,6 +485,7 @@ export async function simulateOnce({
         qVelocityMPS,
         rVolts,
         sensorDelaySeconds,
+        controlPeriodSeconds,
       },
     });
 
@@ -559,6 +559,7 @@ async function prepareConfig(params: OptimizeConfigurationParams): Promise<{
     qVelocityMPS: params.qVelocityMPS,
     rVolts: params.rVolts,
     sensorDelaySeconds: params.sensorDelaySeconds,
+    controlPeriodSeconds: params.controlPeriodSeconds,
   };
   return { wpilibc, p, control };
 }

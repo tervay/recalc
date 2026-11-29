@@ -36,6 +36,7 @@ export interface SimulateElevatorWpilibParams {
   qVelocityMPS: number;
   rVolts: number;
   sensorDelaySeconds: number;
+  controlPeriodSeconds: number;
   kalmanFilterPositionStdDev: MeasurementDict;
   kalmanFilterVelocityStdDev: MeasurementDict;
   kalmanFilterEncoderPositionStdDev: MeasurementDict;
@@ -168,6 +169,7 @@ export async function simulateElevatorWpilib({
   qVelocityMPS,
   rVolts,
   sensorDelaySeconds,
+  controlPeriodSeconds,
   kalmanFilterPositionStdDev,
   kalmanFilterVelocityStdDev,
   kalmanFilterEncoderPositionStdDev,
@@ -202,6 +204,7 @@ export async function simulateElevatorWpilib({
       qVelocityMPS,
       rVolts,
       sensorDelaySeconds,
+      controlPeriodSeconds,
       kalmanFilterPositionStdDev: Measurement.fromDict(
         kalmanFilterPositionStdDev,
       ).to('m').scalar,

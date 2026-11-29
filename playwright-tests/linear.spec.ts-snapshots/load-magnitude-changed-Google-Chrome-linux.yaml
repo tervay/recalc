@@ -56,7 +56,7 @@
 - combobox: s
 - text: Stall Load 53.653
 - combobox: lbs
-- text: End Error 0.768
+- text: End Error 0.763
 - combobox: in
 - heading "Simulation" [level=2]
 - list:

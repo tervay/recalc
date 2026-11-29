@@ -395,6 +395,7 @@ export default function Linear() {
         qVelocity.toDict(),
         rVolts.toDict(),
         sensorDelay.toDict(),
+        feedbackDt.toDict(),
         kalmanFilterPositionStdDev.toDict(),
         kalmanFilterVelocityStdDev.toDict(),
         kalmanFilterEncoderPositionStdDev.toDict(),
@@ -417,6 +418,7 @@ export default function Linear() {
       qVelocity,
       rVolts,
       sensorDelay,
+      feedbackDt,
       kalmanFilterPositionStdDev,
       kalmanFilterVelocityStdDev,
       kalmanFilterEncoderPositionStdDev,
@@ -445,6 +447,7 @@ export default function Linear() {
         qVelocityMPS: qVelocity.to('m/s').scalar,
         rVolts: rVolts.to('V').scalar,
         sensorDelaySeconds: sensorDelay.to('s').scalar,
+        controlPeriodSeconds: feedbackDt.to('s').scalar,
         kalmanFilterPositionStdDev: kalmanFilterPositionStdDev.toDict(),
         kalmanFilterVelocityStdDev: kalmanFilterVelocityStdDev.toDict(),
         kalmanFilterEncoderPositionStdDev:
@@ -585,6 +588,7 @@ export default function Linear() {
     qVelocityMPS: qVelocity.to('m/s').scalar,
     rVolts: rVolts.to('V').scalar,
     sensorDelaySeconds: sensorDelay.to('s').scalar,
+    controlPeriodSeconds: feedbackDt.to('s').scalar,
     kalmanFilterPositionStdDevDict: kalmanFilterPositionStdDev.toDict(),
     kalmanFilterVelocityStdDevDict: kalmanFilterVelocityStdDev.toDict(),
     kalmanFilterEncoderPositionStdDevDict:

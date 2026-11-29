@@ -35,6 +35,7 @@ function makeParams(
     qVelocityMPS: 0.4,
     rVolts: 12,
     sensorDelaySeconds: 0.001,
+    controlPeriodSeconds: 0.001,
     kalmanFilterPositionStdDevDict: measurement(2, 'in').toDict(),
     kalmanFilterVelocityStdDevDict: measurement(40, 'in/s').toDict(),
     kalmanFilterEncoderPositionStdDevDict: measurement(0.001, 'in').toDict(),

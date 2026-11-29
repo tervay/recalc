@@ -33,6 +33,7 @@ const baseParams: OptimizeConfigurationParams = {
   qVelocityMPS: 0.4,
   rVolts: 12,
   sensorDelaySeconds: 0.001,
+  controlPeriodSeconds: 0.02,
   kalmanFilterPositionStdDevDict: new Measurement(2, 'in').toDict(),
   kalmanFilterVelocityStdDevDict: new Measurement(40, 'in/s').toDict(),
   kalmanFilterEncoderPositionStdDevDict: new Measurement(0.001, 'in').toDict(),
