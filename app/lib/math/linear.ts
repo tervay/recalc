@@ -8,6 +8,7 @@ const ACCEL_GUESS_FACTOR = 0.8;
 const VELO_GUESS_FACTOR = 0.9;
 const PROFILE_TRACKING_MARGIN = 2.0;
 const GUESS_FLOOR = 0.1;
+const MIN_GRAVITY_SHARE = 1e-9;
 
 export function carriageSpoolDiameter(
   spoolDiameter: Measurement,
@@ -42,6 +43,16 @@ export function calculateStallLoad(
     .div(spoolDiameter.div(2))
     .div(Measurement.GRAVITY)
     .negate();
+}
+
+export function inclinedStallLoad(
+  verticalLoad: Measurement,
+  angle: Measurement,
+): Measurement | null {
+  const gravityShare = Math.abs(Math.sin(angle.to('rad').scalar));
+  return gravityShare < MIN_GRAVITY_SHARE
+    ? null
+    : verticalLoad.div(gravityShare);
 }
 
 export function calculateGuessedLimits(

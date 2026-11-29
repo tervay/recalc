@@ -4,6 +4,7 @@ import {
   calculateGuessedLimits,
   calculateStallLoad,
   carriageSpoolDiameter,
+  inclinedStallLoad,
 } from '~/lib/math/linear';
 import { trapezoidProfileDurationSeconds } from '~/lib/math/optimizerUtils';
 import Measurement from '~/lib/models/Measurement';
@@ -21,6 +22,29 @@ describe('carriageSpoolDiameter', () => {
     expect(
       carriageSpoolDiameter(new Measurement(1.5, 'in'), false).to('in').scalar,
     ).toBe(1.5);
+  });
+});
+
+describe('inclinedStallLoad', () => {
+  const vertical = new Measurement(40, 'lb');
+  const poundsAt = (degrees: number) =>
+    inclinedStallLoad(vertical, new Measurement(degrees, 'deg'))?.to('lb')
+      .scalar;
+
+  it('keeps the vertical stall load when vertical', () => {
+    expect(poundsAt(90)).toBeCloseTo(40, 9);
+  });
+
+  it('holds twice the vertical stall load on a 30 degree incline', () => {
+    expect(poundsAt(30)).toBeCloseTo(80, 9);
+  });
+
+  it('holds the same load downhill as on the matching uphill incline', () => {
+    expect(poundsAt(-30)).toBeCloseTo(80, 9);
+  });
+
+  it('reports no stall load when horizontal', () => {
+    expect(inclinedStallLoad(vertical, new Measurement(0, 'deg'))).toBeNull();
   });
 });
 

@@ -54,7 +54,7 @@
   - heading "LQR Tuning" [level=2]
 - text: Time to Goal 0.472
 - combobox: s
-- text: Stall Load 53.653
+- text: Stall Load 60.015
 - combobox: lbs
 - text: End Error 0.006
 - combobox: in

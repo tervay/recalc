@@ -546,6 +546,32 @@ test.describe('Linear cascade rigging', () => {
   });
 });
 
+test.describe('Linear stall load on an incline', () => {
+  const angleUrl = (degrees: number) =>
+    `/linear?angle=${encodeURIComponent(JSON.stringify({ s: degrees, u: 'deg' }))}`;
+
+  async function stallLoadPounds(page: Page, degrees: number) {
+    await page.goto(angleUrl(degrees));
+    await page.waitForLoadState('networkidle');
+    await waitForCalc(page);
+    return Number(await page.getByTestId('stallLoad').textContent());
+  }
+
+  test('holds twice the vertical stall load on a 30 degree incline', async ({
+    page,
+  }) => {
+    const vertical = await stallLoadPounds(page, 90);
+    expect(await stallLoadPounds(page, 30)).toBeCloseTo(2 * vertical, 1);
+  });
+
+  test('hides the stall load for a horizontal mechanism', async ({ page }) => {
+    await page.goto(angleUrl(0));
+    await page.waitForLoadState('networkidle');
+    await waitForCalc(page);
+    await expect(page.getByTestId('stallLoad')).toHaveCount(0);
+  });
+});
+
 test.describe('Linear custom velocity limit', () => {
   const param = (value: unknown) => encodeURIComponent(JSON.stringify(value));
   const supplyLimitedUrl = (maxVelocityMPS: number) =>

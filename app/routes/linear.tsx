@@ -40,6 +40,7 @@ import {
   calculateGuessedLimits,
   calculateStallLoad,
   carriageSpoolDiameter,
+  inclinedStallLoad,
 } from '~/lib/math/linear';
 import type * as LinearWorker from '~/lib/math/linear.worker';
 import { orchestrateConfigOptimization } from '~/lib/math/linearConfigOrchestrator';
@@ -353,13 +354,16 @@ export default function Linear() {
       : undefined;
 
   const stallLoad = useMemo(() => {
-    return calculateStallLoad(
-      motor,
-      statorLimit,
-      drivenSpoolDiameter,
-      ratio,
-      efficiency,
-      supplyVoltage,
+    return inclinedStallLoad(
+      calculateStallLoad(
+        motor,
+        statorLimit,
+        drivenSpoolDiameter,
+        ratio,
+        efficiency,
+        supplyVoltage,
+      ),
+      angle,
     );
   }, [
     motor,
@@ -368,6 +372,7 @@ export default function Linear() {
     ratio,
     efficiency,
     supplyVoltage,
+    angle,
   ]);
 
   const linearSimKey = useMemo(
@@ -997,12 +1002,14 @@ export default function Linear() {
                       defaultUnit="s"
                       testId="timeToGoal"
                     />
-                    <MeasurementDisplayOutput
-                      state={stallLoad}
-                      label="Stall Load"
-                      defaultUnit="lbs"
-                      testId="stallLoad"
-                    />
+                    {stallLoad && (
+                      <MeasurementDisplayOutput
+                        state={stallLoad}
+                        label="Stall Load"
+                        defaultUnit="lbs"
+                        testId="stallLoad"
+                      />
+                    )}
                     <MeasurementDisplayOutput
                       state={endError}
                       label="End Error"
