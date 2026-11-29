@@ -43,6 +43,7 @@ interface SimControlParams {
   qVelocityMPS: number;
   rVolts: number;
   sensorDelaySeconds: number;
+  controlPeriodSeconds: number;
 }
 
 interface MechParams {
@@ -56,7 +57,6 @@ interface MechParams {
   batteryVoltageVolts: number;
   angleRadians: number;
   efficiency: number;
-  cascade: boolean;
   batteryVoltageFilterTimeConstantSeconds: number;
   kalmanFilterPositionStdDevM: number;
   kalmanFilterVelocityStdDevMPS: number;
@@ -74,7 +74,6 @@ function parseMech(
   batteryVoltageDict: MeasurementDict,
   angleDict: MeasurementDict,
   efficiency: number,
-  cascade: boolean,
   batteryVoltageFilterTimeConstantSeconds: number,
   kalmanFilterPositionStdDevDict?: MeasurementDict,
   kalmanFilterVelocityStdDevDict?: MeasurementDict,
@@ -107,18 +106,11 @@ function parseMech(
       Measurement.fromDict(batteryVoltageDict).to('V').scalar,
     angleRadians: Measurement.fromDict(angleDict).to('rad').scalar,
     efficiency,
-    cascade,
     batteryVoltageFilterTimeConstantSeconds,
     kalmanFilterPositionStdDevM: kalmanPositionStdDevM,
     kalmanFilterVelocityStdDevMPS: kalmanVelocityStdDevMPS,
     kalmanFilterEncoderPositionStdDevM: kalmanEncoderPositionStdDevM,
   };
-}
-
-// The elevator sim halves the travel for a cascade rig (elevator_sim.h), so the
-// motion profile the sim actually runs is over this distance.
-function simTravelMeters(p: MechParams): number {
-  return p.cascade ? p.travelDistanceMeters * 0.5 : p.travelDistanceMeters;
 }
 
 function guessLimitsFromMech(
@@ -144,7 +136,6 @@ function guessLimitsFromMech(
       new Measurement(p.batteryVoltageVolts, 'V'),
       new Measurement(p.angleRadians, 'rad'),
       p.efficiency * 100,
-      p.cascade,
       rVolts ? new Measurement(rVolts, 'V') : undefined,
       new Measurement(p.travelDistanceMeters, 'm'),
     );
@@ -257,7 +248,6 @@ function simulate({
     maxSimSeconds: timeoutSeconds,
     angleRadians: p.angleRadians,
     efficiency: p.efficiency,
-    cascade: p.cascade,
     batteryVoltageFilterTimeConstantSeconds:
       p.batteryVoltageFilterTimeConstantSeconds,
     maxVelocityMPS,
@@ -266,6 +256,7 @@ function simulate({
     qVelocityMPS: control.qVelocityMPS,
     rVolts: control.rVolts,
     sensorDelaySeconds: control.sensorDelaySeconds,
+    controlPeriodSeconds: control.controlPeriodSeconds,
     kalmanFilterPositionStdDev: p.kalmanFilterPositionStdDevM,
     kalmanFilterVelocityStdDev: p.kalmanFilterVelocityStdDevMPS,
     kalmanFilterEncoderPositionStdDev: p.kalmanFilterEncoderPositionStdDevM,
@@ -281,8 +272,6 @@ function findOptimalRatio(
   maxAccelerationMPS2: number | null,
   control: SimControlParams,
 ): RatioSearchResult<MetricSource> | null {
-  const { qPositionMeters, qVelocityMPS, rVolts, sensorDelaySeconds } = control;
-
   return searchOptimalRatio(
     (ratioMagnitude) => {
       const profileLimits = profileLimitsForRatio(
@@ -292,7 +281,7 @@ function findOptimalRatio(
         supplyAmps,
         maxVelocityMPS,
         maxAccelerationMPS2,
-        rVolts,
+        control.rVolts,
       );
       if (profileLimits === null) return null;
 
@@ -304,14 +293,9 @@ function findOptimalRatio(
         supplyAmps,
         maxVelocityMPS: profileLimits.velocity,
         maxAccelerationMPS2: profileLimits.acceleration,
-        control: {
-          qPositionMeters,
-          qVelocityMPS,
-          rVolts,
-          sensorDelaySeconds,
-        },
+        control,
         timeoutSeconds: adaptiveSimSeconds(
-          simTravelMeters(p),
+          p.travelDistanceMeters,
           profileLimits.velocity,
           profileLimits.acceleration,
           1.5,
@@ -338,12 +322,12 @@ interface BaseLinearParams {
   batteryVoltageDict: MeasurementDict;
   angleDict: MeasurementDict;
   efficiency: number;
-  cascade: boolean;
   batteryVoltageFilterTimeConstantSeconds: number;
   qPositionMeters: number;
   qVelocityMPS: number;
   rVolts: number;
   sensorDelaySeconds: number;
+  controlPeriodSeconds: number;
 }
 
 export interface OptimizeRatioParams extends BaseLinearParams {
@@ -365,7 +349,6 @@ export async function optimizeRatio({
   statorLimitAmps,
   angleDict,
   efficiency,
-  cascade,
   batteryVoltageFilterTimeConstantSeconds,
   maxVelocityMPS,
   maxAccelerationMPS2,
@@ -373,6 +356,7 @@ export async function optimizeRatio({
   qVelocityMPS,
   rVolts,
   sensorDelaySeconds,
+  controlPeriodSeconds,
 }: OptimizeRatioParams): Promise<OptimizerResult> {
   const wpilibc = await initWpilibc();
   const motor = Motor.fromDict(motorDict);
@@ -385,7 +369,6 @@ export async function optimizeRatio({
     batteryVoltageDict,
     angleDict,
     efficiency,
-    cascade,
     batteryVoltageFilterTimeConstantSeconds,
   );
   const totalStatorAmps = statorLimitAmps * p.motorQuantity;
@@ -396,6 +379,7 @@ export async function optimizeRatio({
     qVelocityMPS,
     rVolts,
     sensorDelaySeconds,
+    controlPeriodSeconds,
   };
 
   try {
@@ -464,7 +448,6 @@ export async function simulateOnce({
   batteryVoltageDict,
   angleDict,
   efficiency,
-  cascade,
   batteryVoltageFilterTimeConstantSeconds,
   maxVelocityMPS,
   maxAccelerationMPS2,
@@ -472,6 +455,7 @@ export async function simulateOnce({
   qVelocityMPS,
   rVolts,
   sensorDelaySeconds,
+  controlPeriodSeconds,
 }: SimulateOnceParams): Promise<SingleSimResult> {
   const wpilibc = await initWpilibc();
   const motor = Motor.fromDict(motorDict);
@@ -484,7 +468,6 @@ export async function simulateOnce({
     batteryVoltageDict,
     angleDict,
     efficiency,
-    cascade,
     batteryVoltageFilterTimeConstantSeconds,
   );
 
@@ -502,6 +485,7 @@ export async function simulateOnce({
         qVelocityMPS,
         rVolts,
         sensorDelaySeconds,
+        controlPeriodSeconds,
       },
     });
 
@@ -565,7 +549,6 @@ async function prepareConfig(params: OptimizeConfigurationParams): Promise<{
     params.batteryVoltageDict,
     params.angleDict,
     params.efficiency,
-    params.cascade,
     params.batteryVoltageFilterTimeConstantSeconds,
     params.kalmanFilterPositionStdDevDict,
     params.kalmanFilterVelocityStdDevDict,
@@ -576,6 +559,7 @@ async function prepareConfig(params: OptimizeConfigurationParams): Promise<{
     qVelocityMPS: params.qVelocityMPS,
     rVolts: params.rVolts,
     sensorDelaySeconds: params.sensorDelaySeconds,
+    controlPeriodSeconds: params.controlPeriodSeconds,
   };
   return { wpilibc, p, control };
 }

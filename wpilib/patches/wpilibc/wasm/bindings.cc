@@ -124,7 +124,6 @@ EMSCRIPTEN_BINDINGS(wpilibc) {
       .field("maxSimSeconds", &ElevatorSimParams::maxSimSeconds)
       .field("angleRadians", &ElevatorSimParams::angleRadians)
       .field("efficiency", &ElevatorSimParams::efficiency)
-      .field("cascade", &ElevatorSimParams::cascade)
       .field("batteryVoltageFilterTimeConstantSeconds",
              &ElevatorSimParams::batteryVoltageFilterTimeConstantSeconds)
       .field("maxVelocityMPS", &ElevatorSimParams::maxVelocityMPS)
@@ -133,6 +132,7 @@ EMSCRIPTEN_BINDINGS(wpilibc) {
       .field("qVelocityMPS", &ElevatorSimParams::qVelocityMPS)
       .field("rVolts", &ElevatorSimParams::rVolts)
       .field("sensorDelaySeconds", &ElevatorSimParams::sensorDelaySeconds)
+      .field("controlPeriodSeconds", &ElevatorSimParams::controlPeriodSeconds)
       .field("kalmanFilterPositionStdDev",
              &ElevatorSimParams::kalmanFilterPositionStdDev)
       .field("kalmanFilterVelocityStdDev",

@@ -1,10 +1,52 @@
 import { describe, expect, it } from 'vitest';
 
-import { calculateGuessedLimits, calculateStallLoad } from '~/lib/math/linear';
+import {
+  calculateGuessedLimits,
+  calculateStallLoad,
+  carriageSpoolDiameter,
+  inclinedStallLoad,
+} from '~/lib/math/linear';
 import { trapezoidProfileDurationSeconds } from '~/lib/math/optimizerUtils';
 import Measurement from '~/lib/models/Measurement';
 import Motor from '~/lib/models/Motor';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
+
+describe('carriageSpoolDiameter', () => {
+  it('doubles the spool diameter for a two-stage cascade', () => {
+    expect(
+      carriageSpoolDiameter(new Measurement(1.5, 'in'), true).to('in').scalar,
+    ).toBe(3);
+  });
+
+  it('keeps the spool diameter for a single-stage elevator', () => {
+    expect(
+      carriageSpoolDiameter(new Measurement(1.5, 'in'), false).to('in').scalar,
+    ).toBe(1.5);
+  });
+});
+
+describe('inclinedStallLoad', () => {
+  const vertical = new Measurement(40, 'lb');
+  const poundsAt = (degrees: number) =>
+    inclinedStallLoad(vertical, new Measurement(degrees, 'deg'))?.to('lb')
+      .scalar;
+
+  it('keeps the vertical stall load when vertical', () => {
+    expect(poundsAt(90)).toBeCloseTo(40, 9);
+  });
+
+  it('holds twice the vertical stall load on a 30 degree incline', () => {
+    expect(poundsAt(30)).toBeCloseTo(80, 9);
+  });
+
+  it('holds the same load downhill as on the matching uphill incline', () => {
+    expect(poundsAt(-30)).toBeCloseTo(80, 9);
+  });
+
+  it('reports no stall load when horizontal', () => {
+    expect(inclinedStallLoad(vertical, new Measurement(0, 'deg'))).toBeNull();
+  });
+});
 
 describe('calculateStallLoad', () => {
   it('calculates stall load correctly', () => {
@@ -290,7 +332,6 @@ describe('calculateGuessedLimits', () => {
       supplyVoltage,
       angle,
       efficiency,
-      false,
     );
 
     expect(v_max_guessed.to('m/s').scalar).toBeGreaterThan(0.5);
@@ -309,7 +350,6 @@ describe('calculateGuessedLimits', () => {
         new Measurement(12, 'V'),
         new Measurement(90, 'deg'),
         100,
-        false,
       ).v_max_guessed.to('m/s').scalar;
 
     expect(guessedVelocityFor(4)).toBeGreaterThan(guessedVelocityFor(1));
@@ -326,7 +366,6 @@ describe('calculateGuessedLimits', () => {
       new Measurement(12, 'V'),
       new Measurement(90, 'deg'),
       100,
-      false,
     );
 
     expect(v_max_guessed.to('m/s').scalar).toBe(0);
@@ -353,7 +392,6 @@ describe('calculateGuessedLimits', () => {
       supplyVoltage,
       angle,
       efficiency,
-      false,
     );
 
     expect(v_max_guessed.to('m/s').scalar).toBeGreaterThan(0.1);
@@ -380,7 +418,6 @@ describe('calculateGuessedLimits', () => {
       supplyVoltage,
       angle,
       100,
-      false,
     );
 
     const withDecimal = calculateGuessedLimits(
@@ -393,7 +430,6 @@ describe('calculateGuessedLimits', () => {
       supplyVoltage,
       angle,
       1,
-      false,
     );
 
     expect(withPercentage.a_max_guessed.to('m/s^2').scalar).toBeGreaterThan(1);
@@ -420,7 +456,6 @@ describe('calculateGuessedLimits', () => {
       supplyVoltage,
       angle,
       efficiency,
-      false,
     );
 
     const withRadius = calculateGuessedLimits(
@@ -433,7 +468,6 @@ describe('calculateGuessedLimits', () => {
       supplyVoltage,
       angle,
       efficiency,
-      false,
     );
 
     expect(withDiameter.v_max_guessed.to('m/s').scalar).toBeGreaterThan(
@@ -460,7 +494,6 @@ describe('calculateGuessedLimits', () => {
       supplyVoltage,
       angle,
       efficiency,
-      false,
     );
 
     const doubled = calculateGuessedLimits(
@@ -473,7 +506,6 @@ describe('calculateGuessedLimits', () => {
       supplyVoltage,
       angle,
       efficiency,
-      false,
     );
 
     expect(doubled.a_max_guessed.to('m/s^2').scalar).toBeGreaterThan(
@@ -502,7 +534,6 @@ describe('calculateGuessedLimits', () => {
       supplyVoltage,
       angle,
       efficiency,
-      false,
       new Measurement(12, 'V'),
     );
 
@@ -516,7 +547,6 @@ describe('calculateGuessedLimits', () => {
       supplyVoltage,
       angle,
       efficiency,
-      false,
       new Measurement(6, 'V'),
     );
 
@@ -546,7 +576,6 @@ describe('calculateGuessedLimits', () => {
       supplyVoltage,
       angle,
       efficiency,
-      false,
       new Measurement(12, 'V'),
     );
 
@@ -560,7 +589,6 @@ describe('calculateGuessedLimits', () => {
       supplyVoltage,
       angle,
       efficiency,
-      false,
       new Measurement(3, 'V'),
     );
 
@@ -581,7 +609,6 @@ describe('calculateGuessedLimits', () => {
         new Measurement(12, 'V'),
         new Measurement(0, 'deg'),
         100,
-        false,
       ).a_max_guessed.to('m/s^2').scalar;
 
     expect(guessedAccelerationFor(4)).toBeCloseTo(guessedAccelerationFor(1), 6);
@@ -613,7 +640,6 @@ describe('calculateGuessedLimits', () => {
       new Measurement(12, 'V'),
       new Measurement(90, 'deg'),
       100,
-      false,
       new Measurement(12, 'V'),
     ] as const;
 
@@ -655,7 +681,6 @@ describe('calculateGuessedLimits', () => {
         new Measurement(12, 'V'),
         new Measurement(90, 'deg'),
         100,
-        false,
         new Measurement(12, 'V'),
         new Measurement(60, 'in'),
       );
@@ -693,7 +718,6 @@ describe('calculateGuessedLimits', () => {
         new Measurement(12, 'V'),
         new Measurement(90, 'deg'),
         100,
-        false,
         new Measurement(12, 'V'),
       ] as const;
 
@@ -725,7 +749,6 @@ describe('calculateGuessedLimits', () => {
       new Measurement(12, 'V'),
       new Measurement(90, 'deg'),
       100,
-      false,
       new Measurement(12, 'V'),
       new Measurement(60, 'in'),
     );
@@ -750,7 +773,6 @@ describe('calculateGuessedLimits', () => {
       new Measurement(12, 'V'),
       new Measurement(90, 'deg'),
       95,
-      false,
       new Measurement(12, 'V'),
       new Measurement(60, 'in'),
     );
@@ -805,7 +827,6 @@ describe('calculateGuessedLimits', () => {
       supplyVoltage,
       angle,
       efficiency,
-      false,
       new Measurement(12, 'V'),
     );
 
@@ -819,7 +840,6 @@ describe('calculateGuessedLimits', () => {
       supplyVoltage,
       angle,
       efficiency,
-      false,
       new Measurement(24, 'V'),
     );
 
@@ -847,7 +867,6 @@ describe('calculateGuessedLimits', () => {
       new Measurement(12, 'V'),
       new Measurement(90, 'deg'),
       100,
-      false,
       new Measurement(rVolts, 'V'),
       travelDistance,
     ).a_max_guessed.to('m/s^2').scalar;
@@ -893,7 +912,6 @@ describe('calculateGuessedLimits', () => {
       new Measurement(12, 'V'),
       new Measurement(90, 'deg'),
       90,
-      false,
     );
 
     expect(a_max_guessed.to('m/s^2').scalar).toBeCloseTo(0.1, 9);
@@ -912,7 +930,6 @@ describe('calculateGuessedLimits', () => {
         new Measurement(11.04, 'V'),
         new Measurement(78.13, 'deg'),
         80.82,
-        false,
         new Measurement(9.666, 'V'),
         travel,
       );
@@ -939,7 +956,6 @@ describe('calculateGuessedLimits', () => {
       new Measurement(12, 'V'),
       new Measurement(90, 'deg'),
       90,
-      false,
       new Measurement(12, 'V'),
     ] as const;
     const unconstrained = calculateGuessedLimits(...args, null);
@@ -975,7 +991,6 @@ describe('calculateGuessedLimits', () => {
       new Measurement(12, 'V'),
       new Measurement(90, 'deg'),
       90,
-      false,
     );
 
     expect([

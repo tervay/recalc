@@ -57,7 +57,7 @@
 - spinbutton "Sensor Delay": "1"
 - combobox: ms
 - button "Control Loop Period"
-- spinbutton "Control Loop Period": "20"
+- spinbutton "Control Loop Period": "1"
 - combobox: s
 - text: Time to Goal (Up) 0.282
 - combobox: s
@@ -99,7 +99,7 @@
 - combobox: V*s^2/rad
 - text: kG 0.174
 - combobox: V
-- text: Feedback kP 0.098
+- text: Feedback kP 1.961
 - combobox: V/rad
-- text: Feedback kD 0.001
+- text: Feedback kD 0.011
 - combobox: V*s/rad

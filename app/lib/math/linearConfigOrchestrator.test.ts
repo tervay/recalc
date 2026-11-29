@@ -25,7 +25,6 @@ function makeParams(
     supplyInputAmps: 20,
     angleDict: new Measurement(90, 'deg').toDict(),
     efficiency: 1.0,
-    cascade: false,
     batteryVoltageFilterTimeConstantSeconds: 0.1,
     maxVelocityMPS: null,
     maxAccelerationMPS2: null,
@@ -33,6 +32,7 @@ function makeParams(
     qVelocityMPS: new Measurement(0.4, 'm/s').to('m/s').scalar,
     rVolts: new Measurement(12, 'V').to('V').scalar,
     sensorDelaySeconds: new Measurement(1, 'ms').to('s').scalar,
+    controlPeriodSeconds: 0.02,
     kalmanFilterPositionStdDevDict: new Measurement(2, 'in').toDict(),
     kalmanFilterVelocityStdDevDict: new Measurement(40, 'in/s').toDict(),
     kalmanFilterEncoderPositionStdDevDict: new Measurement(

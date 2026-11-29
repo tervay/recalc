@@ -100,7 +100,7 @@ const DEFAULT_PARAMS = {
   qVelocity: MeasurementParam.withDefault(new Measurement(40, 'deg/s')),
   rVolts: MeasurementParam.withDefault(new Measurement(12, 'V')),
   sensorDelay: MeasurementParam.withDefault(new Measurement(1, 'ms')),
-  feedbackDt: MeasurementParam.withDefault(new Measurement(20, 'ms')),
+  feedbackDt: MeasurementParam.withDefault(new Measurement(1, 'ms')),
 };
 
 const CHART_CONFIG = {} as const;

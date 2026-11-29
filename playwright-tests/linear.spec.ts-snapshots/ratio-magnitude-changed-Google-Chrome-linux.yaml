@@ -56,7 +56,7 @@
 - combobox: s
 - text: Stall Load 134.133
 - combobox: lbs
-- text: End Error 0.001
+- text: End Error -0.009
 - combobox: in
 - heading "Simulation" [level=2]
 - list:
@@ -75,14 +75,14 @@
   - listitem:
     - img "Velocity (in/s) legend icon"
     - text: Velocity (in/s)
-- application: 0.0511 0.15 0.24 0.33 0.42 0.5 0.58 0.67 0.76 0.85 0.94 1 1.06 1.14 1.2 Time (s) -60 -30 0 30 60 Velocity (in/s) / Current (A) 0 15 30 45 60 Position (in)
+- application: 0.0511 0.15 0.24 0.33 0.42 0.5 0.58 0.67 0.76 0.85 0.94 1 1.06 1.13 1.2 Time (s) -80 -40 0 40 80 Velocity (in/s) / Current (A) 0 20 40 60 80 Position (in)
 - text: kA 0.007
 - combobox: V*s^2/m
 - text: kV 7.743
 - combobox: V*s/m
 - text: kG 0.072
 - combobox: V
-- text: Feedback kP 121.659
+- text: Feedback kP 147.591
 - combobox: V/m
-- text: Feedback kD 0.116
+- text: Feedback kD 0.239
 - combobox: V*s/m

@@ -10,6 +10,7 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <memory>
 #include <numbers>
 #include <vector>
@@ -90,7 +91,6 @@ struct Params {
   double maxSimSeconds = 3.0;
   double angleRadians = std::numbers::pi / 2.0;
   double efficiency = 1.0;
-  bool cascade = false;
   double batteryVoltageFilterTimeConstantSeconds = 0.1;
   double maxVelocityMPS = 0.0;       // 0 => derive from feedforward
   double maxAccelerationMPS2 = 0.0;  // 0 => derive from feedforward
@@ -98,6 +98,7 @@ struct Params {
   double qVelocityMPS = 0.1;
   double rVolts = 12.0;
   double sensorDelaySeconds = 0.001;
+  double controlPeriodSeconds = 0.001;
   double kalmanFilterPositionStdDev = 0.0508;          // 2 in
   double kalmanFilterVelocityStdDev = 1.016;           // 40 in/s
   double kalmanFilterEncoderPositionStdDev = 2.54e-5;  // 0.001 in
@@ -140,7 +141,6 @@ emscripten::val RunRaw(const Params& p) {
           .maxSimSeconds = p.maxSimSeconds,
           .angleRadians = p.angleRadians,
           .efficiency = p.efficiency,
-          .cascade = p.cascade,
           .batteryVoltageFilterTimeConstantSeconds =
               p.batteryVoltageFilterTimeConstantSeconds,
           .maxVelocityMPS = p.maxVelocityMPS,
@@ -149,6 +149,7 @@ emscripten::val RunRaw(const Params& p) {
           .qVelocityMPS = p.qVelocityMPS,
           .rVolts = p.rVolts,
           .sensorDelaySeconds = p.sensorDelaySeconds,
+          .controlPeriodSeconds = p.controlPeriodSeconds,
           .kalmanFilterPositionStdDev = p.kalmanFilterPositionStdDev,
           .kalmanFilterVelocityStdDev = p.kalmanFilterVelocityStdDev,
           .kalmanFilterEncoderPositionStdDev =
@@ -557,6 +558,20 @@ TEST_CASE("SimulateElevatorGuards: SolverFailureReturnsEmptyInsteadOfThrowing",
 // DecimateToJsArray computes `i % decimation`. Integer modulo by zero is a wasm
 // trap, not a C++ exception, so the try/catch in SimulateElevator cannot
 // intercept it -- an unguarded 0 would abort the whole worker.
+TEST_CASE("SimulateElevatorGuards: ZeroControlPeriodReturnsEmpty",
+          "[SimulateElevatorGuards]") {
+  Params p;
+  p.controlPeriodSeconds = 0.0;
+  CHECK(Simulate(p).empty());
+}
+
+TEST_CASE("SimulateElevatorGuards: NegativeControlPeriodReturnsEmpty",
+          "[SimulateElevatorGuards]") {
+  Params p;
+  p.controlPeriodSeconds = -0.02;
+  CHECK(Simulate(p).empty());
+}
+
 TEST_CASE("SimulateElevatorGuards: ZeroDecimationReturnsEmpty",
           "[SimulateElevatorGuards]") {
   Params p;
@@ -696,19 +711,6 @@ TEST_CASE(
         kGoalToleranceMeters);
 }
 
-// A cascade's first stage moves half as far as the carriage, so the half-inch
-// carriage tolerance is a quarter inch on the simulated stage.
-TEST_CASE("SimulateElevatorCascade: SettlesWithinAQuarterInchOnTheFirstStage",
-          "[SimulateElevatorCascade]") {
-  Params p;
-  p.cascade = true;
-  const auto rows = Simulate(p);
-  REQUIRE_FALSE(rows.empty());
-
-  CHECK(std::abs(rows.back().positionMeters - (kTravelMeters / 2.0)) <=
-        kGoalToleranceMeters / 2.0);
-}
-
 // success is only meaningful on the final element -- it is the one the
 // simulation overwrites after the loop. A run truncated long before the goal
 // must report failure.
@@ -796,47 +798,6 @@ TEST_CASE(
 }
 
 // ============================================================================
-// SimulateElevator: cascade rigging
-// ============================================================================
-
-// Cascade rigging halves the first stage's travel and doubles the effective
-// load. The reported trajectory is the first stage's, so the same requested
-// travel distance must end at half the height.
-TEST_CASE("SimulateElevatorCascade: HalvesReportedTravelDistance",
-          "[SimulateElevatorCascade]") {
-  const Params direct;
-  Params cascade;
-  cascade.cascade = true;
-
-  const auto directRows = Simulate(direct);
-  const auto cascadeRows = Simulate(cascade);
-  REQUIRE_FALSE(directRows.empty());
-  REQUIRE_FALSE(cascadeRows.empty());
-
-  CHECK_THAT(cascadeRows.back().positionMeters,
-             WithinAbs(kTravelMeters / 2.0, kSuccessThresholdMeters));
-  CHECK_THAT(directRows.back().positionMeters,
-             WithinAbs(kTravelMeters, kSuccessThresholdMeters));
-}
-
-// Doubling the load doubles kG, so a cascade elevator holds itself up with
-// roughly twice the gravity feedforward voltage.
-TEST_CASE("SimulateElevatorCascade: DoublesEffectiveLoad",
-          "[SimulateElevatorCascade]") {
-  const Params direct;
-  Params cascade;
-  cascade.cascade = true;
-
-  const auto directRows = Simulate(direct);
-  const auto cascadeRows = Simulate(cascade);
-  REQUIRE_FALSE(directRows.empty());
-  REQUIRE_FALSE(cascadeRows.empty());
-
-  CHECK(cascadeRows.front().motorAppliedVoltageVolts >
-        directRows.front().motorAppliedVoltageVolts);
-}
-
-// ============================================================================
 // SimulateElevator: gravity feedforward
 // ============================================================================
 
@@ -897,6 +858,89 @@ TEST_CASE("SimulateElevatorDecimation: EmitsEveryNthRowPlusTheLast",
              WithinAbs(fullRows.back().timeSeconds, 1e-12));
   CHECK_THAT(decimatedRows.front().timeSeconds,
              WithinAbs(fullRows.front().timeSeconds, 1e-12));
+}
+
+namespace {
+
+constexpr int kChartDecimation = 10;
+
+Params TwoMillisecondLoopParams(int decimation) {
+  Params p;
+  p.simTimestep = 0.0001;
+  p.controlPeriodSeconds = 0.002;
+  p.decimation = decimation;
+  return p;
+}
+
+std::vector<double> WindowMeans(
+    const std::vector<ElevatorSimStateInternal>& rows, int decimation,
+    double ElevatorSimStateInternal::* field) {
+  std::vector<double> means;
+  double sum = 0.0;
+  int count = 0;
+  for (size_t i = 0; i < rows.size(); ++i) {
+    sum += rows.at(i).*field;
+    ++count;
+    if (i % decimation == 0 || i == rows.size() - 1) {
+      means.push_back(sum / count);
+      sum = 0.0;
+      count = 0;
+    }
+  }
+  return means;
+}
+
+double MaxAbsDifference(const std::vector<double>& expected,
+                        const std::vector<ElevatorSimStateInternal>& rows,
+                        double ElevatorSimStateInternal::* field) {
+  if (expected.size() != rows.size()) {
+    return std::numeric_limits<double>::infinity();
+  }
+  double worst = 0.0;
+  for (size_t i = 0; i < rows.size(); ++i) {
+    worst = std::max(worst, std::abs(expected.at(i) - rows.at(i).*field));
+  }
+  return worst;
+}
+
+}  // namespace
+
+TEST_CASE(
+    "SimulateElevatorDecimation: StatorCurrentIsTheMeanOfEachDecimatedWindow",
+    "[SimulateElevatorDecimation]") {
+  const auto fullRows = Simulate(TwoMillisecondLoopParams(1));
+  const auto chartRows = Simulate(TwoMillisecondLoopParams(kChartDecimation));
+  const auto expected =
+      WindowMeans(fullRows, kChartDecimation,
+                  &ElevatorSimStateInternal::statorCurrentDrawAmps);
+
+  CHECK(MaxAbsDifference(expected, chartRows,
+                         &ElevatorSimStateInternal::statorCurrentDrawAmps) <
+        1e-9);
+}
+
+TEST_CASE(
+    "SimulateElevatorDecimation: SupplyCurrentIsTheMeanOfEachDecimatedWindow",
+    "[SimulateElevatorDecimation]") {
+  const auto fullRows = Simulate(TwoMillisecondLoopParams(1));
+  const auto chartRows = Simulate(TwoMillisecondLoopParams(kChartDecimation));
+  const auto expected =
+      WindowMeans(fullRows, kChartDecimation,
+                  &ElevatorSimStateInternal::supplyCurrentDrawAmps);
+
+  CHECK(MaxAbsDifference(expected, chartRows,
+                         &ElevatorSimStateInternal::supplyCurrentDrawAmps) <
+        1e-9);
+}
+
+TEST_CASE("SimulateElevatorDecimation: PositionIsSampledNotAveraged",
+          "[SimulateElevatorDecimation]") {
+  const auto fullRows = Simulate(TwoMillisecondLoopParams(1));
+  const auto chartRows = Simulate(TwoMillisecondLoopParams(kChartDecimation));
+  REQUIRE(chartRows.size() > 1U);
+
+  CHECK(chartRows.at(1).positionMeters ==
+        fullRows.at(kChartDecimation).positionMeters);
 }
 
 // ============================================================================
@@ -1070,4 +1114,166 @@ TEST_CASE("SimulateElevatorEnergy: RegenerationCreditsEnergyBack",
   }
   INFO("expected a regenerative phase while decelerating");
   CHECK(sawRegen);
+}
+
+namespace {
+
+std::vector<ElevatorSimStateInternal> RowsAt(
+    const std::vector<double>& positions) {
+  std::vector<ElevatorSimStateInternal> rows;
+  rows.reserve(positions.size());
+  for (const double position : positions) {
+    rows.push_back({.positionMeters = position});
+  }
+  return rows;
+}
+
+}  // namespace
+
+TEST_CASE("DelayedPositionMeters: ReturnsTheLatestPositionWithoutDelay",
+          "[DelayedPositionMeters]") {
+  CHECK(DelayedPositionMeters(RowsAt({0.1, 0.2, 0.3}), 0) == 0.3);
+}
+
+TEST_CASE("DelayedPositionMeters: ReturnsThePositionFromDelayStepsAgo",
+          "[DelayedPositionMeters]") {
+  CHECK(DelayedPositionMeters(RowsAt({0.1, 0.2, 0.3}), 2) == 0.1);
+}
+
+TEST_CASE("DelayedPositionMeters: ReturnsTheStartBeforeTheDelayElapses",
+          "[DelayedPositionMeters]") {
+  CHECK(DelayedPositionMeters(RowsAt({0.1, 0.2, 0.3}), 3) == 0.0);
+}
+
+TEST_CASE("DelayedPositionMeters: ReturnsTheStartBeforeAnyStep",
+          "[DelayedPositionMeters]") {
+  CHECK(DelayedPositionMeters({}, 0) == 0.0);
+}
+
+TEST_CASE("SimulateElevatorControl: TracksTheProfileAtEachControlUpdate",
+          "[SimulateElevatorControl]") {
+  Params p;
+  p.controlPeriodSeconds = 0.02;
+  p.sensorDelaySeconds = 0.0;
+  DeriveConstraints(p);
+  const auto rows = ToRows(RunRaw(p));
+  REQUIRE(rows.size() > 40);
+
+  using Distance = wpi::units::meters;
+  wpi::math::TrapezoidProfile<Distance> profile{
+      {wpi::units::meters_per_second_t(p.maxVelocityMPS),
+       wpi::units::meters_per_second_squared_t(p.maxAccelerationMPS2)}};
+  const wpi::math::TrapezoidProfile<Distance>::State start{
+      .position = wpi::units::meter_t(0.0),
+      .velocity = wpi::units::meters_per_second_t(0.0),
+  };
+  const wpi::math::TrapezoidProfile<Distance>::State goal{
+      .position = wpi::units::meter_t(p.travelDistanceMeters),
+      .velocity = wpi::units::meters_per_second_t(0.0),
+  };
+
+  double worstErrorMeters = 0.0;
+  for (size_t i = 19; i < rows.size(); i += 20) {
+    const double expected =
+        profile
+            .Calculate(wpi::units::second_t(rows.at(i).timeSeconds), start,
+                       goal)
+            .position.value();
+    worstErrorMeters = std::max(worstErrorMeters,
+                                std::abs(rows.at(i).positionMeters - expected));
+  }
+  const double cornerErrorMeters = p.maxAccelerationMPS2 *
+                                   p.controlPeriodSeconds *
+                                   p.controlPeriodSeconds / 4.0;
+  CHECK(worstErrorMeters < cornerErrorMeters);
+}
+
+TEST_CASE("SimulateElevatorControl: HoldsTheOutputForAWholeControlPeriod",
+          "[SimulateElevatorControl]") {
+  Params p;
+  p.controlPeriodSeconds = 0.02;
+  const auto rows = Simulate(p);
+  REQUIRE(rows.size() > 40);
+
+  int changesWithinPeriod = 0;
+  for (size_t i = 1; i + 1 < rows.size(); ++i) {
+    if (i % 20 != 0 && rows[i].motorAppliedVoltageVolts !=
+                           rows[i - 1].motorAppliedVoltageVolts) {
+      ++changesWithinPeriod;
+    }
+  }
+  CHECK(changesWithinPeriod == 0);
+}
+
+TEST_CASE("SimulateElevatorControl: UpdatesTheOutputOnPeriodBoundaries",
+          "[SimulateElevatorControl]") {
+  Params p;
+  p.controlPeriodSeconds = 0.02;
+  const auto rows = Simulate(p);
+  REQUIRE(rows.size() > 40);
+
+  int changesOnBoundaries = 0;
+  for (size_t i = 20; i + 1 < rows.size(); i += 20) {
+    if (rows[i].motorAppliedVoltageVolts !=
+        rows[i - 1].motorAppliedVoltageVolts) {
+      ++changesOnBoundaries;
+    }
+  }
+  CHECK(changesOnBoundaries > 0);
+}
+
+TEST_CASE("SimulateElevatorControl: SettlesWithATwentyMillisecondLoop",
+          "[SimulateElevatorControl]") {
+  Params p;
+  p.controlPeriodSeconds = 0.02;
+  p.sensorDelaySeconds = 0.005;
+  const auto rows = Simulate(p);
+  REQUIRE_FALSE(rows.empty());
+
+  CHECK(rows.back().success);
+}
+
+namespace {
+
+Params BrakingBeyondTheStatorLimitParams() {
+  Params p;
+  p.loadKg = 2.2679619;
+  p.spoolRadiusMeters = 0.0127;
+  p.travelDistanceMeters = 1.524;
+  p.statorLimitAmps = 20.0;
+  p.supplyLimitAmps = 60.0;
+  p.batteryResistanceOhms = 0.015;
+  p.simTimestep = 0.0001;
+  p.maxVelocityMPS = 3.4;
+  p.maxAccelerationMPS2 = 200.0;
+  p.qPositionMeters = 0.02;
+  p.qVelocityMPS = 0.4;
+  p.controlPeriodSeconds = 0.001;
+  return p;
+}
+
+}  // namespace
+
+TEST_CASE("SimulateElevatorGoal: ShowsOvershootPastTheGoal",
+          "[SimulateElevatorGoal]") {
+  const Params p = BrakingBeyondTheStatorLimitParams();
+  const auto rows = Simulate(p);
+  REQUIRE_FALSE(rows.empty());
+
+  const auto highest = std::ranges::max_element(
+      rows, {}, &ElevatorSimStateInternal::positionMeters);
+  CHECK(highest->positionMeters > p.travelDistanceMeters);
+}
+
+TEST_CASE("SimulateElevatorGoal: NeverStallsAgainstTheGoal",
+          "[SimulateElevatorGoal]") {
+  const Params p = BrakingBeyondTheStatorLimitParams();
+  const auto rows = Simulate(p);
+  REQUIRE_FALSE(rows.empty());
+
+  const auto stalledAtGoal = std::ranges::count_if(rows, [&](const auto& row) {
+    return row.positionMeters == p.travelDistanceMeters &&
+           row.velocityMetersPerSecond == 0.0;
+  });
+  CHECK(stalledAtGoal == 0);
 }

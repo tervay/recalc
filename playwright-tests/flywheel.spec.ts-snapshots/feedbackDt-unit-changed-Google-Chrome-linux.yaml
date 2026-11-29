@@ -37,7 +37,7 @@
 - spinbutton "Sensor Delay": "1"
 - combobox: ms
 - button "Control Loop Period"
-- spinbutton "Control Loop Period": "20"
+- spinbutton "Control Loop Period": "1"
 - combobox: s
 - heading "Shooter Wheel" [level=2]
 - text: Type

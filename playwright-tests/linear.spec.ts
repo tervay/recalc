@@ -466,6 +466,7 @@ test.describe('Linear Mechanism Calculator', () => {
     await page.waitForTimeout(300);
     await page.getByTestId('selectfeedbackDt').click();
     await page.getByRole('option', { name: 's', exact: true }).click();
+    await page.getByTestId('feedbackDt').fill('0.02');
     await waitForCalc(page);
     expect(
       await page.getByTestId('linear-main').ariaSnapshot(),
@@ -494,6 +495,81 @@ test.describe('Linear spool type from URL', () => {
     await page.goto('/linear?spoolType=bogus');
     await page.waitForLoadState('networkidle');
     await expect(page.getByTestId('spoolDiameter')).toBeVisible();
+  });
+});
+
+test.describe('Linear cascade rigging', () => {
+  const doubledSpoolUrl = `/linear?spoolDiameter=${encodeURIComponent(
+    JSON.stringify({ s: 2, u: 'in' }),
+  )}`;
+
+  async function outputText(page: Page, url: string, testId: string) {
+    await page.goto(url);
+    await page.waitForLoadState('networkidle');
+    await waitForCalc(page);
+    return page.getByTestId(testId).textContent();
+  }
+
+  async function rotorKA(page: Page, url: string) {
+    await page.goto(url);
+    await page.waitForLoadState('networkidle');
+    await waitForCalc(page);
+    await page.getByTestId('selectkA').click();
+    await page.getByRole('option', { name: 'V*s^2/rotation' }).click();
+    return page.getByTestId('kA').textContent();
+  }
+
+  test('reports the rotor kA of a single-stage elevator with twice the spool diameter', async ({
+    page,
+  }) => {
+    const expected = await rotorKA(page, doubledSpoolUrl);
+    expect(await rotorKA(page, '/linear?cascade=true')).toBe(expected);
+  });
+
+  for (const testId of ['kV', 'stallLoad', 'timeToGoal']) {
+    test(`reports the ${testId} of a single-stage elevator with twice the spool diameter`, async ({
+      page,
+    }) => {
+      const expected = await outputText(page, doubledSpoolUrl, testId);
+      expect(await outputText(page, '/linear?cascade=true', testId)).toBe(
+        expected,
+      );
+    });
+  }
+
+  test('explains that only two-stage cascades are modeled', async ({
+    page,
+  }) => {
+    await page.goto('/linear');
+    await page.waitForLoadState('networkidle');
+    await page.getByText('Cascade', { exact: true }).hover();
+    await expect(page.getByText(/two-stage cascade/)).toBeVisible();
+  });
+});
+
+test.describe('Linear stall load on an incline', () => {
+  const angleUrl = (degrees: number) =>
+    `/linear?angle=${encodeURIComponent(JSON.stringify({ s: degrees, u: 'deg' }))}`;
+
+  async function stallLoadPounds(page: Page, degrees: number) {
+    await page.goto(angleUrl(degrees));
+    await page.waitForLoadState('networkidle');
+    await waitForCalc(page);
+    return Number(await page.getByTestId('stallLoad').textContent());
+  }
+
+  test('holds twice the vertical stall load on a 30 degree incline', async ({
+    page,
+  }) => {
+    const vertical = await stallLoadPounds(page, 90);
+    expect(await stallLoadPounds(page, 30)).toBeCloseTo(2 * vertical, 1);
+  });
+
+  test('hides the stall load for a horizontal mechanism', async ({ page }) => {
+    await page.goto(angleUrl(0));
+    await page.waitForLoadState('networkidle');
+    await waitForCalc(page);
+    await expect(page.getByTestId('stallLoad')).toHaveCount(0);
   });
 });
 

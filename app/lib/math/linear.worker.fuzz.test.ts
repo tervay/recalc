@@ -46,7 +46,6 @@ type SimulationCase = {
   travelDistance: number;
   angle: number;
   efficiency: number;
-  cascade: boolean;
   statorLimit: number;
   supplyLimit: number;
   batteryResistance: number;
@@ -62,7 +61,6 @@ const simulationCases: SimulationCase[] = [
     travelDistance: 20,
     angle: 90,
     efficiency: 1,
-    cascade: false,
     statorLimit: 1_000,
     supplyLimit: 1_000,
     batteryResistance: 0,
@@ -76,21 +74,19 @@ const simulationCases: SimulationCase[] = [
     travelDistance: 12,
     angle: 0,
     efficiency: 0.9,
-    cascade: false,
     statorLimit: 500,
     supplyLimit: 500,
     batteryResistance: 0.005,
   },
   {
-    name: 'negative-angle cascade elevator',
+    name: 'negative-angle wide-spool elevator',
     motor: Motor.NEO(1),
     ratio: 5,
     load: 8,
-    spoolDiameter: 2,
+    spoolDiameter: 4,
     travelDistance: 16,
     angle: -45,
     efficiency: 0.75,
-    cascade: true,
     statorLimit: 500,
     supplyLimit: 500,
     batteryResistance: 0.005,
@@ -104,7 +100,6 @@ const simulationCases: SimulationCase[] = [
     travelDistance: 10,
     angle: 90,
     efficiency: 0.5,
-    cascade: false,
     statorLimit: 80,
     supplyLimit: 60,
     batteryResistance: 0.015,
@@ -126,7 +121,6 @@ function simulationParams(testCase: SimulationCase) {
     batteryVoltage: measurement(12, 'V').toDict(),
     angle: measurement(testCase.angle, 'deg').toDict(),
     efficiency: testCase.efficiency,
-    cascade: testCase.cascade,
     batteryVoltageFilterTimeConstantSeconds: 0.1,
     maxVelocityDict: maxVelocity.toDict(),
     maxAccelerationDict: maxAcceleration.toDict(),
@@ -134,6 +128,7 @@ function simulationParams(testCase: SimulationCase) {
     qVelocityMPS: 0.4,
     rVolts: 12,
     sensorDelaySeconds: 0.001,
+    controlPeriodSeconds: 0.001,
     kalmanFilterPositionStdDev: KALMAN_POSITION.toDict(),
     kalmanFilterVelocityStdDev: KALMAN_VELOCITY.toDict(),
     kalmanFilterEncoderPositionStdDev: KALMAN_ENCODER_POSITION.toDict(),
@@ -390,7 +385,7 @@ describe('linear elevator simulation fuzz cases', () => {
     expect(snapshot).toMatchSnapshot();
   }, 120_000);
 
-  it('keeps successful endpoints near the effective target distance', async () => {
+  it('keeps successful endpoints near the target distance', async () => {
     for (const testCase of simulationCases.slice(0, 3)) {
       const states = await simulateElevatorWpilib(simulationParams(testCase));
       const last = states.at(-1);
@@ -400,26 +395,8 @@ describe('linear elevator simulation fuzz cases', () => {
       const targetMeters = measurement(testCase.travelDistance, 'in').to(
         'm',
       ).scalar;
-      const effectiveTarget = testCase.cascade
-        ? targetMeters / 2
-        : targetMeters;
-      expect(last.positionMeters).toBeCloseTo(effectiveTarget, 1);
+      expect(last.positionMeters).toBeCloseTo(targetMeters, 1);
       expect(last.velocityMetersPerSecond).toBeCloseTo(0, 1);
     }
-  }, 120_000);
-
-  it('keeps cascade travel below the equivalent non-cascade target', async () => {
-    const testCase = simulationCases[0];
-    const [standard, cascade] = await Promise.all([
-      simulateElevatorWpilib(simulationParams({ ...testCase, cascade: false })),
-      simulateElevatorWpilib(simulationParams({ ...testCase, cascade: true })),
-    ]);
-    const standardLast = standard.at(-1);
-    const cascadeLast = cascade.at(-1);
-    expect(standardLast).toBeDefined();
-    expect(cascadeLast).toBeDefined();
-    expect(cascadeLast?.positionMeters).toBeLessThan(
-      (standardLast?.positionMeters ?? 0) * 0.75,
-    );
   }, 120_000);
 });

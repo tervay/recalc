@@ -139,7 +139,7 @@ const DEFAULT_PARAMS = {
   qVelocity: MeasurementParam.withDefault(new Measurement(50, 'rpm')),
   rVolts: MeasurementParam.withDefault(new Measurement(12, 'V')),
   sensorDelay: MeasurementParam.withDefault(new Measurement(1, 'ms')),
-  feedbackDt: MeasurementParam.withDefault(new Measurement(20, 'ms')),
+  feedbackDt: MeasurementParam.withDefault(new Measurement(1, 'ms')),
 };
 
 const ShooterModeSchema = z.enum(['single-hooded', 'dual-shooter', 'compound']);

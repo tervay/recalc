@@ -41,7 +41,6 @@ const guessedLimitCases = cartesian(
   [20, 60],
   angles,
   efficiencies,
-  [false, true],
 ).map(
   ([
     motor,
@@ -52,9 +51,8 @@ const guessedLimitCases = cartesian(
     supplyLimit,
     angle,
     efficiency,
-    cascade,
   ]) => ({
-    name: `${motor[0]} load=${load} spool=${spoolDiameter} ratio=${ratio} stator=${statorLimit} supply=${supplyLimit} angle=${angle} efficiency=${efficiency} cascade=${cascade}`,
+    name: `${motor[0]} load=${load} spool=${spoolDiameter} ratio=${ratio} stator=${statorLimit} supply=${supplyLimit} angle=${angle} efficiency=${efficiency}`,
     motor: motor[1],
     load,
     spoolDiameter,
@@ -63,7 +61,6 @@ const guessedLimitCases = cartesian(
     supplyLimit,
     angle,
     efficiency,
-    cascade,
   }),
 );
 
@@ -148,7 +145,6 @@ describe('linear formula fuzz cases', () => {
         measurement(12, 'V'),
         measurement(testCase.angle, 'deg'),
         testCase.efficiency,
-        testCase.cascade,
         measurement(12, 'V'),
         measurement(60, 'in'),
       );
@@ -186,7 +182,6 @@ describe('linear formula fuzz cases', () => {
           measurement(12, 'V'),
           measurement(angle, 'deg'),
           90,
-          false,
         ] as const;
         const fullVoltage = calculateGuessedLimits(
           ...args,
@@ -218,7 +213,6 @@ describe('linear formula fuzz cases', () => {
       measurement(12, 'V'),
       measurement(90, 'deg'),
       90,
-      false,
       measurement(12, 'V'),
       measurement(60, 'in'),
     );
@@ -232,7 +226,6 @@ describe('linear formula fuzz cases', () => {
       measurement(12, 'V'),
       measurement(Math.PI / 2, 'rad'),
       90,
-      false,
       measurement(12, 'V'),
       measurement(60 * 0.0254, 'm'),
     );
@@ -290,7 +283,6 @@ describe('linear formula fuzz cases', () => {
         measurement(12, 'V'),
         measurement(90, 'deg'),
         testCase.efficiency,
-        false,
       );
 
       expect(guarded.v_max_guessed.to('m/s').scalar).toBe(0);
@@ -309,7 +301,6 @@ type ProfileCase = {
   supplyV: number;
   angleDeg: number;
   efficiency: number;
-  cascade: boolean;
   rVolts: number;
   travelIn: number;
 };
@@ -325,7 +316,6 @@ function guessedLimits(c: ProfileCase, travel: boolean, ratio?: Ratio) {
     measurement(c.supplyV, 'V'),
     measurement(c.angleDeg, 'deg'),
     c.efficiency,
-    c.cascade,
     measurement(c.rVolts, 'V'),
     travel ? measurement(c.travelIn, 'in') : null,
   );
@@ -334,7 +324,7 @@ function guessedLimits(c: ProfileCase, travel: boolean, ratio?: Ratio) {
 function profileSeconds(c: ProfileCase): number {
   const { v_max_guessed, a_max_guessed } = guessedLimits(c, true);
   return trapezoidProfileDurationSeconds(
-    c.travelIn * 0.0254 * (c.cascade ? 0.5 : 1),
+    c.travelIn * 0.0254,
     v_max_guessed.to('m/s').scalar,
     a_max_guessed.to('m/s^2').scalar,
   );
@@ -359,7 +349,6 @@ const profileCases: ProfileCase[] = cartesian(
   [30, 60],
   [0, 90],
   [80],
-  [false, true],
   [12, 40],
 ).map(
   ([
@@ -371,7 +360,6 @@ const profileCases: ProfileCase[] = cartesian(
     supplyA,
     angleDeg,
     efficiency,
-    cascade,
     travelIn,
   ]) => ({
     motor,
@@ -383,7 +371,6 @@ const profileCases: ProfileCase[] = cartesian(
     supplyV: 12,
     angleDeg,
     efficiency,
-    cascade,
     rVolts: 11,
     travelIn,
   }),

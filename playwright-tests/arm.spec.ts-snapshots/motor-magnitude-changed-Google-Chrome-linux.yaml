@@ -84,7 +84,7 @@
 - combobox: V*s^2/rad
 - text: kG 0.087
 - combobox: V
-- text: Feedback kP 31.690
+- text: Feedback kP 42.731
 - combobox: V/rad
-- text: Feedback kD 0.087
+- text: Feedback kD 0.346
 - combobox: V*s/rad
