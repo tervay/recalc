@@ -1148,3 +1148,48 @@ TEST_CASE("SimulateElevatorControl: SettlesWithATwentyMillisecondLoop",
 
   CHECK(rows.back().success);
 }
+
+namespace {
+
+Params BrakingBeyondTheStatorLimitParams() {
+  Params p;
+  p.loadKg = 2.2679619;
+  p.spoolRadiusMeters = 0.0127;
+  p.travelDistanceMeters = 1.524;
+  p.statorLimitAmps = 20.0;
+  p.supplyLimitAmps = 60.0;
+  p.batteryResistanceOhms = 0.015;
+  p.simTimestep = 0.0001;
+  p.maxVelocityMPS = 3.4;
+  p.maxAccelerationMPS2 = 200.0;
+  p.qPositionMeters = 0.02;
+  p.qVelocityMPS = 0.4;
+  p.controlPeriodSeconds = 0.001;
+  return p;
+}
+
+}  // namespace
+
+TEST_CASE("SimulateElevatorGoal: ShowsOvershootPastTheGoal",
+          "[SimulateElevatorGoal]") {
+  const Params p = BrakingBeyondTheStatorLimitParams();
+  const auto rows = Simulate(p);
+  REQUIRE_FALSE(rows.empty());
+
+  const auto highest = std::ranges::max_element(
+      rows, {}, &ElevatorSimStateInternal::positionMeters);
+  CHECK(highest->positionMeters > p.travelDistanceMeters);
+}
+
+TEST_CASE("SimulateElevatorGoal: NeverStallsAgainstTheGoal",
+          "[SimulateElevatorGoal]") {
+  const Params p = BrakingBeyondTheStatorLimitParams();
+  const auto rows = Simulate(p);
+  REQUIRE_FALSE(rows.empty());
+
+  const auto stalledAtGoal = std::ranges::count_if(rows, [&](const auto& row) {
+    return row.positionMeters == p.travelDistanceMeters &&
+           row.velocityMetersPerSecond == 0.0;
+  });
+  CHECK(stalledAtGoal == 0);
+}

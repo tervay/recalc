@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <numbers>
 #include <stdexcept>
 #include <vector>
@@ -186,17 +187,18 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
   // SimRoboRioData without lazy-init; see hal_init.h.
   EnsureHalInitialized();
 
-  AngledElevatorSim elevator(motor->getMotor(),
-                             {
-                                 .gearing = params.gearing,
-                                 .loadKg = params.loadKg,
-                                 .spoolRadiusMeters = params.spoolRadiusMeters,
-                                 .minHeightMeters = 0.0,
-                                 .maxHeightMeters = params.travelDistanceMeters,
-                                 .startingHeightMeters = 0.0,
-                                 .angleRadians = params.angleRadians,
-                                 .efficiency = params.efficiency,
-                             });
+  AngledElevatorSim elevator(
+      motor->getMotor(),
+      {
+          .gearing = params.gearing,
+          .loadKg = params.loadKg,
+          .spoolRadiusMeters = params.spoolRadiusMeters,
+          .minHeightMeters = 0.0,
+          .maxHeightMeters = std::numeric_limits<double>::infinity(),
+          .startingHeightMeters = 0.0,
+          .angleRadians = params.angleRadians,
+          .efficiency = params.efficiency,
+      });
 
   wpi::sim::RoboRioSim::SetVInVoltage(
       wpi::units::volt_t(params.batteryVoltageVolts));

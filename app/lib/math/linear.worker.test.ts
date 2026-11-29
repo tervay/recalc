@@ -393,3 +393,67 @@ describe('simulateElevatorWpilib stator limit monotonicity', () => {
     );
   });
 });
+
+describe('simulateElevatorWpilib at the goal', () => {
+  const motor = Motor.KrakenX60sFOC(1);
+  const ratio = new Ratio(2, RatioType.REDUCTION);
+  const load = new Measurement(5, 'lb');
+  const spoolDiameter = new Measurement(1, 'in');
+  const travelDistance = new Measurement(60, 'in');
+  const statorLimit = new Measurement(80, 'A');
+  const supplyLimit = new Measurement(60, 'A');
+  const supplyVoltage = new Measurement(12, 'V');
+  const angle = new Measurement(90, 'deg');
+
+  async function simulateDefaults() {
+    const { v_max_guessed, a_max_guessed } = calculateGuessedLimits(
+      motor,
+      ratio,
+      load,
+      spoolDiameter,
+      statorLimit,
+      supplyLimit,
+      supplyVoltage,
+      angle,
+      100,
+      new Measurement(12, 'V'),
+      travelDistance,
+    );
+    return simulateElevatorWpilib({
+      motorDict: motor.toDict(),
+      ratio: ratio.toDict(),
+      load: load.toDict(),
+      spoolDiameter: spoolDiameter.toDict(),
+      travelDistance: travelDistance.toDict(),
+      statorLimitDict: statorLimit.toDict(),
+      supplyLimitDict: supplyLimit.toDict(),
+      batteryResistance: new Measurement(0.015, 'Ohm').toDict(),
+      batteryVoltage: supplyVoltage.toDict(),
+      angle: angle.toDict(),
+      efficiency: 1,
+      batteryVoltageFilterTimeConstantSeconds: 0.1,
+      maxVelocityDict: v_max_guessed.toDict(),
+      maxAccelerationDict: a_max_guessed.toDict(),
+      qPositionMeters: 0.02,
+      qVelocityMPS: 0.4,
+      rVolts: 12,
+      sensorDelaySeconds: 0.001,
+      controlPeriodSeconds: 0.02,
+      kalmanFilterPositionStdDev: KALMAN_FILTER_POSITION_STD_DEV.toDict(),
+      kalmanFilterVelocityStdDev: KALMAN_FILTER_VELOCITY_STD_DEV.toDict(),
+      kalmanFilterEncoderPositionStdDev:
+        KALMAN_FILTER_ENCODER_POSITION_STD_DEV.toDict(),
+    });
+  }
+
+  it('never holds the stator limit while the carriage is stationary', async () => {
+    const rows = await simulateDefaults();
+    const peakWhileStationary = Math.max(
+      ...rows
+        .filter((row) => Math.abs(row.velocityMetersPerSecond) < 0.01)
+        .map((row) => Math.abs(row.statorCurrentDrawAmps)),
+    );
+
+    expect(peakWhileStationary).toBeLessThan(statorLimit.to('A').scalar);
+  });
+});
