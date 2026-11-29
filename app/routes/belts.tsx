@@ -28,6 +28,7 @@ import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
   calculateClosestCenters,
   calculateCustomBeltCenter,
+  isSmallerBeltSuggested,
 } from '~/lib/math/belts';
 import { Belt } from '~/lib/models/Belt';
 import Measurement from '~/lib/models/Measurement';
@@ -287,12 +288,9 @@ export default function Belts() {
     [p2Teeth, pitch],
   );
 
-  const isSmallerBeltSuggested = useMemo(
-    () =>
-      results.smaller.differenceFromTarget
-        .abs()
-        .lte(results.larger.differenceFromTarget.abs()),
-    [results.smaller.differenceFromTarget, results.larger.differenceFromTarget],
+  const smallerBeltSuggested = useMemo(
+    () => isSmallerBeltSuggested(results),
+    [results],
   );
 
   const pulleyFilter = useCallback(
@@ -519,7 +517,7 @@ export default function Belts() {
             <>
               <BeltResultCard
                 title="Smaller Belt"
-                isSuggested={isSmallerBeltSuggested}
+                isSuggested={smallerBeltSuggested}
                 beltTeeth={results.smaller.belt.teeth}
                 centerDistance={results.smaller.distance}
                 p1TeethInMesh={results.smaller.p1TeethInMesh}
@@ -534,7 +532,7 @@ export default function Belts() {
 
               <BeltResultCard
                 title="Larger Belt"
-                isSuggested={!isSmallerBeltSuggested}
+                isSuggested={!smallerBeltSuggested}
                 beltTeeth={results.larger.belt.teeth}
                 centerDistance={results.larger.distance}
                 p1TeethInMesh={results.larger.p1TeethInMesh}

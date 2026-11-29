@@ -178,3 +178,26 @@ test.describe('Chain Calculator', () => {
     );
   });
 });
+
+test.describe('Chain Calculator overlapping smaller chain', () => {
+  test.beforeEach(async ({ page }) => {
+    const params = new URLSearchParams({
+      pitch: JSON.stringify({ s: 0.25, u: 'in' }),
+      p1Teeth: '16',
+      p2Teeth: '16',
+      desiredCenter: JSON.stringify({ s: 1.3, u: 'in' }),
+    });
+    await page.goto(`/chains?${params.toString()}`);
+    await page.waitForLoadState('networkidle');
+  });
+
+  test('offers no smaller chain', async ({ page }) => {
+    await expect(page.getByTestId('smallerCenter')).toHaveText('0');
+  });
+
+  test('suggests the larger chain', async ({ page }) => {
+    await expect(
+      page.locator('[data-slot="card-title"]', { hasText: 'Larger Chain' }),
+    ).toContainText('Suggested');
+  });
+});

@@ -69,7 +69,21 @@ describe('belt calculator invariants', { timeout: 30_000 }, () => {
   it('offers belts exactly one tooth increment apart', () => {
     const violations = feasibleCases.filter((c) => {
       const result = closest(c);
-      return result.larger.belt.teeth - result.smaller.belt.teeth !== c[4];
+      return (
+        result.smaller.belt.teeth > 0 &&
+        result.larger.belt.teeth - result.smaller.belt.teeth !== c[4]
+      );
+    });
+
+    expect(violations).toEqual([]);
+  });
+
+  it('never offers a belt whose pulleys would overlap', () => {
+    const violations = feasibleCases.filter((c) => {
+      const { smaller, larger } = closest(c);
+      return [smaller, larger].some(
+        (r) => r.belt.teeth > 0 && r.gapBetweenPulleys.to('mm').scalar < -1e-9,
+      );
     });
 
     expect(violations).toEqual([]);

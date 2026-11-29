@@ -20,6 +20,7 @@ import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
   calculateCenters,
   type ChainClosestCentersResult,
+  isSmallerChainSuggested,
 } from '~/lib/math/chains';
 import Measurement from '~/lib/models/Measurement';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
@@ -129,12 +130,9 @@ export default function Chains() {
     [pitch, p1Teeth, p2Teeth, desiredCenter, extraCenter, allowHalfLinks],
   );
 
-  const isSmallerChainSuggested = useMemo(
-    () =>
-      results.smaller.differenceFromTarget
-        .abs()
-        .lte(results.larger.differenceFromTarget.abs()),
-    [results.smaller.differenceFromTarget, results.larger.differenceFromTarget],
+  const smallerChainSuggested = useMemo(
+    () => isSmallerChainSuggested(results),
+    [results],
   );
 
   const serializedState = useSerializedState(DEFAULT_PARAMS, {
@@ -228,13 +226,13 @@ export default function Chains() {
 
           <ChainResultCard
             title="Smaller Chain"
-            isSuggested={isSmallerChainSuggested}
+            isSuggested={smallerChainSuggested}
             result={results.smaller}
             testPrefix="smaller"
           />
           <ChainResultCard
             title="Larger Chain"
-            isSuggested={!isSmallerChainSuggested}
+            isSuggested={!smallerChainSuggested}
             result={results.larger}
             testPrefix="larger"
           />

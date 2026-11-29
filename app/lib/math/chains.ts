@@ -33,27 +33,22 @@ export function calculateCenters(
   extraCenter: Measurement,
   allowHalfLinks: boolean,
 ): ChainClosestCentersResult {
+  const minimumCenter = pitch
+    .mul(p1Teeth)
+    .div(Math.PI)
+    .div(2)
+    .add(pitch.mul(p2Teeth).div(Math.PI).div(2));
+  const noChain = (): Result => ({
+    links: 0,
+    distance: new Measurement(0, 'in'),
+    differenceFromTarget: new Measurement(0, 'in'),
+  });
+
   if (
     [desiredCenter.scalar, p1Teeth, p2Teeth, pitch.scalar].includes(0) ||
-    pitch
-      .mul(p1Teeth)
-      .div(Math.PI)
-      .div(2)
-      .add(pitch.mul(p2Teeth).div(Math.PI).div(2))
-      .gt(desiredCenter)
+    minimumCenter.gt(desiredCenter)
   ) {
-    return {
-      smaller: {
-        links: 0,
-        distance: new Measurement(0, 'in'),
-        differenceFromTarget: new Measurement(0, 'in'),
-      },
-      larger: {
-        links: 0,
-        distance: new Measurement(0, 'in'),
-        differenceFromTarget: new Measurement(0, 'in'),
-      },
-    };
+    return { smaller: noChain(), larger: noChain() };
   }
 
   const z1 = p1Teeth;
@@ -69,29 +64,31 @@ export function calculateCenters(
   const smallerLinks = Math.floor(snapToInteger(x0 / linkStep)) * linkStep;
   const largerLinks = smallerLinks + linkStep;
 
-  const solvedSmallerDistance = calculateCenterDistance(
-    pitch,
-    z1,
-    z2,
-    smallerLinks,
-  );
-  const solvedLargerDistance = calculateCenterDistance(
-    pitch,
-    z1,
-    z2,
-    largerLinks,
-  );
+  const solve = (links: number): Result => {
+    const solvedDistance = calculateCenterDistance(pitch, z1, z2, links);
+    if (solvedDistance.lt(minimumCenter)) {
+      return noChain();
+    }
+
+    return {
+      links,
+      distance: solvedDistance.add(extraCenter),
+      differenceFromTarget: solvedDistance.sub(desiredCenter),
+    };
+  };
 
   return {
-    smaller: {
-      links: smallerLinks,
-      distance: solvedSmallerDistance.add(extraCenter),
-      differenceFromTarget: solvedSmallerDistance.sub(desiredCenter),
-    },
-    larger: {
-      links: largerLinks,
-      distance: solvedLargerDistance.add(extraCenter),
-      differenceFromTarget: solvedLargerDistance.sub(desiredCenter),
-    },
+    smaller: solve(smallerLinks),
+    larger: solve(largerLinks),
   };
+}
+
+export function isSmallerChainSuggested({
+  smaller,
+  larger,
+}: ChainClosestCentersResult): boolean {
+  return (
+    smaller.links > 0 &&
+    smaller.differenceFromTarget.abs().lte(larger.differenceFromTarget.abs())
+  );
 }
