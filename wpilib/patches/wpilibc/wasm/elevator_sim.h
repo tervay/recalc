@@ -131,6 +131,27 @@ inline double DelayedPositionMeters(
              : 0.0;
 }
 
+inline void AverageCurrentsOverDecimationWindows(
+    std::vector<ElevatorSimStateInternal>& states, int decimation) {
+  const auto stride = static_cast<size_t>(decimation);
+  double statorSum = 0.0;
+  double supplySum = 0.0;
+  size_t count = 0;
+  for (size_t i = 0; i < states.size(); ++i) {
+    auto& state = states.at(i);
+    statorSum += state.statorCurrentDrawAmps;
+    supplySum += state.supplyCurrentDrawAmps;
+    ++count;
+    if (i % stride == 0 || i == states.size() - 1) {
+      state.statorCurrentDrawAmps = statorSum / static_cast<double>(count);
+      state.supplyCurrentDrawAmps = supplySum / static_cast<double>(count);
+      statorSum = 0.0;
+      supplySum = 0.0;
+      count = 0;
+    }
+  }
+}
+
 struct ElevatorSimParams {
   double gearing;
   double loadKg;
@@ -400,6 +421,7 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
     }
   }
 
+  AverageCurrentsOverDecimationWindows(states, params.decimation);
   return DecimateToJsArray<ElevatorSimStateInternal>(
       states, params.decimation, [](const ElevatorSimStateInternal& s) {
         emscripten::val state = emscripten::val::object();

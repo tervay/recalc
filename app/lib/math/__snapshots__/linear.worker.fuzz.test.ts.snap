@@ -15,7 +15,7 @@ exports[`linear elevator simulation fuzz cases > returns coherent finite traject
       "time": 0.7317,
       "velocity": -0.002717419,
     },
-    "maxSupplyCurrent": 10.9056,
+    "maxSupplyCurrent": 10.85702,
     "maxVelocity": 1.427888,
     "middle": {
       "position": 0.2689783,
@@ -38,7 +38,7 @@ exports[`linear elevator simulation fuzz cases > returns coherent finite traject
       "time": 0.5709,
       "velocity": -0.002834273,
     },
-    "maxSupplyCurrent": 1.069021,
+    "maxSupplyCurrent": 0.8992365,
     "maxVelocity": 1.10742,
     "middle": {
       "position": 0.1642328,
@@ -61,7 +61,7 @@ exports[`linear elevator simulation fuzz cases > returns coherent finite traject
       "time": 0.6565,
       "velocity": -0.002756362,
     },
-    "maxSupplyCurrent": 3.550201,
+    "maxSupplyCurrent": 3.526586,
     "maxVelocity": 1.27758,
     "middle": {
       "position": 0.2173644,
@@ -84,7 +84,7 @@ exports[`linear elevator simulation fuzz cases > returns coherent finite traject
       "time": 0.523,
       "velocity": -0.002487749,
     },
-    "maxSupplyCurrent": 16.85321,
+    "maxSupplyCurrent": 14.91718,
     "maxVelocity": 0.9463348,
     "middle": {
       "position": 0.1368239,

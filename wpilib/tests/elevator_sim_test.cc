@@ -10,6 +10,7 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <memory>
 #include <numbers>
 #include <vector>
@@ -857,6 +858,89 @@ TEST_CASE("SimulateElevatorDecimation: EmitsEveryNthRowPlusTheLast",
              WithinAbs(fullRows.back().timeSeconds, 1e-12));
   CHECK_THAT(decimatedRows.front().timeSeconds,
              WithinAbs(fullRows.front().timeSeconds, 1e-12));
+}
+
+namespace {
+
+constexpr int kChartDecimation = 10;
+
+Params TwoMillisecondLoopParams(int decimation) {
+  Params p;
+  p.simTimestep = 0.0001;
+  p.controlPeriodSeconds = 0.002;
+  p.decimation = decimation;
+  return p;
+}
+
+std::vector<double> WindowMeans(
+    const std::vector<ElevatorSimStateInternal>& rows, int decimation,
+    double ElevatorSimStateInternal::* field) {
+  std::vector<double> means;
+  double sum = 0.0;
+  int count = 0;
+  for (size_t i = 0; i < rows.size(); ++i) {
+    sum += rows.at(i).*field;
+    ++count;
+    if (i % decimation == 0 || i == rows.size() - 1) {
+      means.push_back(sum / count);
+      sum = 0.0;
+      count = 0;
+    }
+  }
+  return means;
+}
+
+double MaxAbsDifference(const std::vector<double>& expected,
+                        const std::vector<ElevatorSimStateInternal>& rows,
+                        double ElevatorSimStateInternal::* field) {
+  if (expected.size() != rows.size()) {
+    return std::numeric_limits<double>::infinity();
+  }
+  double worst = 0.0;
+  for (size_t i = 0; i < rows.size(); ++i) {
+    worst = std::max(worst, std::abs(expected.at(i) - rows.at(i).*field));
+  }
+  return worst;
+}
+
+}  // namespace
+
+TEST_CASE(
+    "SimulateElevatorDecimation: StatorCurrentIsTheMeanOfEachDecimatedWindow",
+    "[SimulateElevatorDecimation]") {
+  const auto fullRows = Simulate(TwoMillisecondLoopParams(1));
+  const auto chartRows = Simulate(TwoMillisecondLoopParams(kChartDecimation));
+  const auto expected =
+      WindowMeans(fullRows, kChartDecimation,
+                  &ElevatorSimStateInternal::statorCurrentDrawAmps);
+
+  CHECK(MaxAbsDifference(expected, chartRows,
+                         &ElevatorSimStateInternal::statorCurrentDrawAmps) <
+        1e-9);
+}
+
+TEST_CASE(
+    "SimulateElevatorDecimation: SupplyCurrentIsTheMeanOfEachDecimatedWindow",
+    "[SimulateElevatorDecimation]") {
+  const auto fullRows = Simulate(TwoMillisecondLoopParams(1));
+  const auto chartRows = Simulate(TwoMillisecondLoopParams(kChartDecimation));
+  const auto expected =
+      WindowMeans(fullRows, kChartDecimation,
+                  &ElevatorSimStateInternal::supplyCurrentDrawAmps);
+
+  CHECK(MaxAbsDifference(expected, chartRows,
+                         &ElevatorSimStateInternal::supplyCurrentDrawAmps) <
+        1e-9);
+}
+
+TEST_CASE("SimulateElevatorDecimation: PositionIsSampledNotAveraged",
+          "[SimulateElevatorDecimation]") {
+  const auto fullRows = Simulate(TwoMillisecondLoopParams(1));
+  const auto chartRows = Simulate(TwoMillisecondLoopParams(kChartDecimation));
+  REQUIRE(chartRows.size() > 1U);
+
+  CHECK(chartRows.at(1).positionMeters ==
+        fullRows.at(kChartDecimation).positionMeters);
 }
 
 // ============================================================================
