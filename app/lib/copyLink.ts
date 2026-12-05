@@ -1,9 +1,9 @@
+import type { Analytics } from '@tervay/analytics';
+
+import type { Events } from '~/lib/analytics';
 import { MotorParam } from '~/lib/types/queryParams';
 
-export type TrackFn = (
-  event: string,
-  data?: Record<string, string | number | boolean>,
-) => void;
+export type TrackFn = Analytics<Events>['track'];
 
 /**
  * Build the analytics payload for a copy-link event. Includes the motor
@@ -15,7 +15,7 @@ export type TrackFn = (
 export function buildCopyLinkData(
   title: string,
   serializedState: string,
-): Record<string, string> {
+): Events['copy-link'] {
   const motorRaw = new URLSearchParams(serializedState).get('motor');
   const motor = motorRaw !== null ? MotorParam.parse(motorRaw) : null;
   return {
