@@ -105,7 +105,7 @@
       "matchPackageNames": ["emscripten/emsdk"]
     },
     {
-      "description": "Pinned in .mise.toml, wpilib/.mise.toml and package.json engines",
+      "description": "Pinned in .node-version, .mise.toml, wpilib/.mise.toml and package.json engines. It must stay in .mise.toml [tools] because the mise manager only refreshes mise.lock for versions declared there, not for .node-version alone.",
       "groupName": "node",
       "matchPackageNames": ["node"]
     },
