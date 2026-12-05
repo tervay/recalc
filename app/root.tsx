@@ -13,12 +13,10 @@ import { Warning } from '~/components/ui/warning';
 
 import type { Route } from '.react-router/types/app/+types/root';
 
-function OpenPanelScript() {
+function AnalyticsScript() {
   useEffect(() => {
-    // Dynamically imported so the SDK is excluded from the initial bundle.
-    // Environment gating (dev, bots, missing client id) lives in initOpenPanel.
-    void import('~/lib/openpanel').then(({ initOpenPanel }) => {
-      initOpenPanel();
+    void import('~/lib/analytics').then(({ initAnalytics }) => {
+      initAnalytics();
     });
   }, []);
 
@@ -45,7 +43,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <OpenPanelScript />
+        <AnalyticsScript />
         <Meta />
         <Links />
       </head>

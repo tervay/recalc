@@ -49,7 +49,7 @@ export default function Privacy() {
             </h1>
           </div>
           <p className="text-sm text-muted-foreground">
-            Last updated: June 16, 2026
+            Last updated: December 5, 2026
           </p>
         </div>
 
@@ -65,30 +65,36 @@ export default function Privacy() {
             </div>
 
             <div className="space-y-4">
-              {/* OpenPanel Analytics Section */}
               <div className="rounded-lg border bg-muted/30 p-4">
                 <div className="mb-2 flex items-center gap-2">
                   <BarChart3 className="h-4 w-4 text-primary" />
                   <h3 className="text-lg font-semibold">
-                    1. Analytics (OpenPanel)
+                    1. Analytics (self-hosted)
                   </h3>
                 </div>
-                <p className="leading-relaxed text-muted-foreground">
-                  We also use{' '}
-                  <a
-                    href="https://openpanel.dev"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
-                  >
-                    OpenPanel
-                    <ExternalLink className="h-3 w-3" />
-                  </a>{' '}
-                  to collect privacy-friendly, aggregated usage statistics such
-                  as page views, referrers, device / browser type, and general
-                  (anonymized) location. OpenPanel does not use cookies and does
-                  not identify individual users.
-                </p>
+                <div className="space-y-2 leading-relaxed text-muted-foreground">
+                  <p>
+                    We run our own cookieless analytics on Cloudflare. It stores
+                    nothing on your device. For each page view we record the
+                    page path (never the query string or your calculator
+                    inputs), the referring website, UTM campaign tags,
+                    approximate location (country, region, and city derived by
+                    Cloudflare), browser and operating system names with major
+                    versions, device type, screen size, language, color-scheme
+                    preference, connection type, time spent and scroll depth,
+                    page-load performance, the domains of outbound links you
+                    click, and feature usage such as which calculator a copied
+                    link belongs to.
+                  </p>
+                  <p>
+                    We never store your IP address, your full browser user-agent
+                    string, or any persistent identifier. To count unique
+                    visitors, we combine your IP address and user agent with a
+                    random value that is deleted every day and keep only a
+                    one-way hash, so visits cannot be linked across days or
+                    traced back to you.
+                  </p>
+                </div>
               </div>
 
               {/* Error Reporting Section */}
@@ -150,9 +156,9 @@ export default function Privacy() {
               <h2 className="text-xl font-semibold">Cookies</h2>
             </div>
             <p className="leading-relaxed text-muted-foreground">
-              ReCalc does not set any tracking cookies. OpenPanel uses no
-              cookies. Sentry may store a lightweight session ID only for error
-              grouping.
+              ReCalc does not set any tracking cookies, and our analytics stores
+              nothing on your device. Sentry may store a lightweight session ID
+              only for error grouping.
             </p>
           </div>
 
@@ -191,8 +197,10 @@ export default function Privacy() {
               <div className="flex items-start gap-3 rounded-lg bg-muted/50 p-3 transition-colors hover:bg-muted">
                 <div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  <span className="font-medium text-foreground">OpenPanel</span>{' '}
-                  — anonymous usage data
+                  <span className="font-medium text-foreground">
+                    Cloudflare
+                  </span>{' '}
+                  — hosting and analytics infrastructure
                 </p>
               </div>
               <div className="flex items-start gap-3 rounded-lg bg-muted/50 p-3 transition-colors hover:bg-muted">

@@ -30,10 +30,10 @@
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
-    "@openpanel/web": "1.4.4",
     "@react-router/node": "8.5.3",
     "@react-router/serve": "8.5.3",
     "@tanstack/react-table": "9.3.1",
+    "@tervay/analytics": "github:tervay/analytics#3b1d9c829d85f19dcf45f794b86b40b473879ab8&path:/packages/client",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
     "comlink": "4.4.2",

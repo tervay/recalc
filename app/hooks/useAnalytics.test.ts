@@ -1,82 +1,52 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// Mock ~/lib/openpanel before any import of the hook so the hook uses our mock.
-vi.mock('~/lib/openpanel', () => ({
-  getOpenPanel: vi.fn<() => null>(),
+import { useAnalytics } from '~/hooks/useAnalytics';
+import { getAnalytics } from '~/lib/analytics';
+import type { TrackFn } from '~/lib/copyLink';
+
+vi.mock('~/lib/analytics', () => ({
+  getAnalytics: vi.fn<typeof getAnalytics>(),
 }));
 
+const getAnalyticsMock = vi.mocked(getAnalytics);
+
+afterEach(() => {
+  vi.resetAllMocks();
+});
+
 describe('useAnalytics', () => {
-  let getOpenPanelMock: ReturnType<typeof vi.fn>;
-
-  beforeEach(async () => {
-    const openpanel = await import('~/lib/openpanel');
-    getOpenPanelMock = openpanel.getOpenPanel as ReturnType<typeof vi.fn>;
-    getOpenPanelMock.mockReset();
-  });
-
-  afterEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('returns an object with a track function', async () => {
-    const { useAnalytics } = await import('~/hooks/useAnalytics');
-    getOpenPanelMock.mockReturnValue(null);
+  it('forwards typed events to the analytics client', () => {
+    const track = vi.fn<TrackFn>();
+    getAnalyticsMock.mockReturnValue({ track, destroy: vi.fn<() => void>() });
 
     const { result } = renderHook(() => useAnalytics());
-    expect(typeof result.current.track).toBe('function');
-  });
+    result.current.track('copy-link', { calculator: 'Belt', motor: 'NEO' });
 
-  describe('when OpenPanel is present', () => {
-    it('forwards the event and data to the OpenPanel track function', async () => {
-      const { useAnalytics } = await import('~/hooks/useAnalytics');
-
-      const opTrack =
-        vi.fn<
-          (
-            event: string,
-            data?: Record<string, string | number | boolean>,
-          ) => void
-        >();
-      getOpenPanelMock.mockReturnValue({ track: opTrack });
-
-      const { result } = renderHook(() => useAnalytics());
-      result.current.track('button_click', { label: 'submit' });
-
-      expect(opTrack).toHaveBeenCalledWith('button_click', { label: 'submit' });
-      expect(opTrack).toHaveBeenCalledTimes(1);
-    });
-
-    it('passes undefined as data when called with no data argument', async () => {
-      const { useAnalytics } = await import('~/hooks/useAnalytics');
-
-      const opTrack =
-        vi.fn<
-          (
-            event: string,
-            data?: Record<string, string | number | boolean>,
-          ) => void
-        >();
-      getOpenPanelMock.mockReturnValue({ track: opTrack });
-
-      const { result } = renderHook(() => useAnalytics());
-      result.current.track('no_data_event');
-
-      expect(opTrack).toHaveBeenCalledWith('no_data_event', undefined);
+    expect(track).toHaveBeenCalledWith('copy-link', {
+      calculator: 'Belt',
+      motor: 'NEO',
     });
   });
 
-  describe('when getOpenPanel returns null', () => {
-    it('does not throw', async () => {
-      const { useAnalytics } = await import('~/hooks/useAnalytics');
+  it('does nothing when analytics is disabled', () => {
+    getAnalyticsMock.mockReturnValue(null);
 
-      getOpenPanelMock.mockReturnValue(null);
+    const { result } = renderHook(() => useAnalytics());
+    expect(() =>
+      result.current.track('copy-link', { calculator: 'Belt' }),
+    ).not.toThrow();
+  });
 
-      const { result } = renderHook(() => useAnalytics());
-      expect(() =>
-        result.current.track('silent_event', { x: 1 }),
-      ).not.toThrow();
-    });
+  it('rejects unknown events and malformed props at compile time', () => {
+    getAnalyticsMock.mockReturnValue(null);
+    const { result } = renderHook(() => useAnalytics());
+
+    // @ts-expect-error unknown event name
+    result.current.track('nope');
+    // @ts-expect-error missing required calculator prop
+    result.current.track('copy-link', { motor: 'NEO' });
+    expect(getAnalyticsMock).toHaveBeenCalled();
   });
 });
