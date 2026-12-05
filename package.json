@@ -33,7 +33,7 @@
     "@react-router/node": "8.5.3",
     "@react-router/serve": "8.5.3",
     "@tanstack/react-table": "9.3.1",
-    "@tervay/analytics": "github:tervay/analytics#3b1d9c829d85f19dcf45f794b86b40b473879ab8&path:/packages/client",
+    "@tervay/analytics": "github:tervay/analytics#9a269c9b3601d38905bfb59afb83170dd3367a45&path:/packages/client",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
     "comlink": "4.4.2",
