@@ -12,7 +12,7 @@ const boreBadgeStyles: Record<Bore | WheelOnlyBore, string> = {
   '5mm Hex':
     'border-cyan-500/20 bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 rounded',
   '1.125" Round':
-    'border-green-500/20 bg-green-500/10 text-green-700 dark:text-green-400 rounded',
+    'border-green-500/20 bg-green-500/10 text-green-800 dark:text-green-400 rounded',
   '1/4" Round':
     'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 rounded',
   '1/2" Hex':

@@ -38,9 +38,28 @@ test.describe('Idle animation', () => {
 });
 
 test.describe('Color scheme', () => {
-  test('stays light when the light theme is active on a dark OS', async ({
+  test('follows a dark OS on the first visit', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  });
+
+  test('follows a light OS on the first visit', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveClass(/\blight\b/);
+
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+  });
+
+  test('stays light when the light theme is stored on a dark OS', async ({
     page,
   }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem('vite-ui-theme', 'light'),
+    );
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     await expect(page.locator('html')).toHaveClass(/\blight\b/);

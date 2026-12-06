@@ -141,7 +141,7 @@ export function NumberOutput({
         disabled
         placeholder={label}
         value={stringified}
-        className="disabled:bg-gray-100 disabled:text-gray-900"
+        className="disabled:bg-muted disabled:text-foreground"
         data-testid={testId}
       />
     </div>

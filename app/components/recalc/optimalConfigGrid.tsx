@@ -23,7 +23,7 @@ interface OptimalConfigGridProps {
 
 function getTimeBgClass(normalized: number): string {
   if (normalized < 0.2) return 'bg-primary text-primary-foreground';
-  if (normalized < 0.4) return 'bg-primary/70 text-primary-foreground';
+  if (normalized < 0.4) return 'bg-primary/55 text-foreground';
   if (normalized < 0.6) return 'bg-primary/40 text-foreground';
   if (normalized < 0.8) return 'bg-primary/20 text-foreground';
   return 'bg-muted text-muted-foreground';
@@ -68,12 +68,12 @@ function GridCell({
         <div className="text-lg leading-tight font-bold tabular-nums">
           {cell.timeToGoalSeconds.toFixed(2)}s
         </div>
-        <div className="text-[11px] tabular-nums opacity-80">
+        <div className="text-[11px] tabular-nums">
           {cell.optimalRatio.toFixed(2)}:1
         </div>
       </div>
       {expanded && (
-        <div className="flex flex-col gap-0.5 px-2 pt-1 pb-2 text-[10px] tabular-nums opacity-80">
+        <div className="flex flex-col gap-0.5 px-2 pt-1 pb-2 text-[10px] tabular-nums">
           <div>{cell.peakCurrentAmps.toFixed(1)}A peak</div>
           <div>{cell.energyJoules.toFixed(1)}J</div>
           <div>{avgPower.toFixed(1)}W avg</div>
@@ -103,11 +103,14 @@ export function OptimalConfigGrid({
             <h2 className="text-sm font-semibold">
               Optimal Configuration Grid
             </h2>
-            <p className="animate-pulse text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground motion-safe:animate-pulse">
               Simulating configurations&hellip;
             </p>
           </div>
-          <Badge variant="outline" className="gap-1 text-xs opacity-40">
+          <Badge
+            variant="outline"
+            className="gap-1 text-xs text-muted-foreground"
+          >
             <TrendingUpIcon className="size-3" />
             &mdash; configs
           </Badge>
@@ -246,7 +249,7 @@ export function OptimalConfigGrid({
                   >
                     {supply}A
                   </span>
-                  <p className="text-[10px] text-muted-foreground/70">Supply</p>
+                  <p className="text-[10px] text-muted-foreground">Supply</p>
                 </div>
               ))}
             </div>
@@ -272,9 +275,7 @@ export function OptimalConfigGrid({
                     >
                       {stator}A
                     </span>
-                    <p className="text-[10px] text-muted-foreground/70">
-                      Stator
-                    </p>
+                    <p className="text-[10px] text-muted-foreground">Stator</p>
                   </div>
                 </div>
 

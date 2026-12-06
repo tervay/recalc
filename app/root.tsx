@@ -7,9 +7,9 @@ import motorIcon from '~/assets/motor.svg';
 import { AppSidebar } from '~/components/recalc/appSidebar';
 import { ErrorDisplay } from '~/components/recalc/errorDisplay';
 import Nav from '~/components/recalc/nav';
-import { ThemeProvider } from '~/components/recalc/themeProvider';
 import { SidebarInset, SidebarProvider } from '~/components/ui/sidebar';
 import { Warning } from '~/components/ui/warning';
+import { THEME_COLORS, themeInitScript } from '~/lib/theme';
 
 import type { Route } from '.react-router/types/app/+types/root';
 
@@ -39,34 +39,34 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content={THEME_COLORS.light} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <AnalyticsScript />
         <Meta />
         <Links />
       </head>
       <body>
-        <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
-          <SidebarProvider defaultOpen={false}>
-            <AppSidebar />
-            <SidebarInset>
-              <Nav />
-              <div
-                className="mx-auto w-[min(100%-2rem,96rem)]"
-                data-testid="entrypoint"
-              >
-                {children}
-                <footer className="mt-16 border-t py-8">
-                  <Warning />
-                </footer>
-              </div>
-            </SidebarInset>
-            <ScrollRestoration />
-            <Scripts />
-          </SidebarProvider>
-        </ThemeProvider>
+        <SidebarProvider defaultOpen={false}>
+          <AppSidebar />
+          <SidebarInset>
+            <Nav />
+            <div
+              className="mx-auto w-[min(100%-2rem,96rem)]"
+              data-testid="entrypoint"
+            >
+              {children}
+              <footer className="mt-16 border-t py-8">
+                <Warning />
+              </footer>
+            </div>
+          </SidebarInset>
+          <ScrollRestoration />
+          <Scripts />
+        </SidebarProvider>
       </body>
     </html>
   );

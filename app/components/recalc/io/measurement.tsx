@@ -166,7 +166,7 @@ export function MeasurementInput({
                 setProxyValue('');
               }
             }}
-            className="rounded-r-none disabled:bg-gray-100 disabled:text-gray-900"
+            className="rounded-r-none disabled:bg-muted disabled:text-foreground"
             disabled={disabled?.()}
             aria-invalid={error === undefined ? undefined : true}
             data-testid={testId}
@@ -311,7 +311,7 @@ export function MeasurementOutput({
           disabled
           placeholder={label}
           value={stringified}
-          className="rounded-r-none disabled:bg-gray-100 disabled:text-gray-900"
+          className="rounded-r-none disabled:bg-muted disabled:text-foreground"
           data-testid={testId}
         />
         <Select
@@ -404,7 +404,7 @@ export function MeasurementDisplayOutput({
         >
           <SelectTrigger
             className={cn(
-              'h-auto w-auto border-none bg-transparent p-0 text-muted-foreground shadow-none focus-visible:ring-0',
+              'h-auto w-auto border-none bg-transparent p-0 text-muted-foreground shadow-none focus-visible:ring-0 dark:bg-transparent dark:hover:bg-transparent',
               compact ? 'text-xs' : 'text-sm',
             )}
             data-testid={testId ? `select${testId}` : undefined}
