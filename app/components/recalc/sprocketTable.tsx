@@ -90,7 +90,7 @@ export function SprocketTable({
 
         <TableHeader>
           <TableRow>
-            <TableHead colSpan={4} className="bg-blue-50 font-bold">
+            <TableHead colSpan={4} className="bg-primary/8 font-bold">
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                 <span className="col-start-2">Matching COTS Sprockets</span>
                 <InStockToggle
@@ -101,10 +101,10 @@ export function SprocketTable({
             </TableHead>
           </TableRow>
           <TableRow>
-            <TableHead className="bg-blue-50/50">SKU</TableHead>
-            <TableHead className="bg-blue-50/50">Teeth</TableHead>
-            <TableHead className="bg-blue-50/50">Bore</TableHead>
-            <TableHead className="bg-blue-50/50">Stock</TableHead>
+            <TableHead className="bg-primary/4">SKU</TableHead>
+            <TableHead className="bg-primary/4">Teeth</TableHead>
+            <TableHead className="bg-primary/4">Bore</TableHead>
+            <TableHead className="bg-primary/4">Stock</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

@@ -738,28 +738,28 @@ export default function Arm() {
                       dataKey="motorRpmDisplay"
                       yAxisId="right"
                       dot={false}
-                      stroke="blue"
+                      stroke="var(--chart-1)"
                     />
                     <Line
                       name="Stator Current (A)"
                       dataKey="statorCurrentDrawAmps"
                       yAxisId="left"
                       dot={false}
-                      stroke="goldenrod"
+                      stroke="var(--chart-4)"
                     />
                     <Line
                       name="Supply Current (A)"
                       dataKey="supplyCurrentDrawAmps"
                       yAxisId="left"
                       dot={false}
-                      stroke="purple"
+                      stroke="var(--chart-5)"
                     />
                     <Line
                       name="Battery Voltage (V)"
                       dataKey="batteryVoltageVolts"
                       yAxisId="left"
                       dot={false}
-                      stroke="green"
+                      stroke="var(--chart-2)"
                     />
                   </LineChart>
                 </ChartContainer>
@@ -833,28 +833,28 @@ export default function Arm() {
                       dataKey="motorRpmDisplay"
                       yAxisId="right"
                       dot={false}
-                      stroke="blue"
+                      stroke="var(--chart-1)"
                     />
                     <Line
                       name="Stator Current (A)"
                       dataKey="statorCurrentDrawAmps"
                       yAxisId="left"
                       dot={false}
-                      stroke="goldenrod"
+                      stroke="var(--chart-4)"
                     />
                     <Line
                       name="Supply Current (A)"
                       dataKey="supplyCurrentDrawAmps"
                       yAxisId="left"
                       dot={false}
-                      stroke="purple"
+                      stroke="var(--chart-5)"
                     />
                     <Line
                       name="Battery Voltage (V)"
                       dataKey="batteryVoltageVolts"
                       yAxisId="left"
                       dot={false}
-                      stroke="green"
+                      stroke="var(--chart-2)"
                     />
                   </LineChart>
                 </ChartContainer>

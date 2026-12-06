@@ -1,27 +1,24 @@
-import { Suspense, lazy } from 'react';
 import { Link } from 'react-router';
 
 import Logo from '~/components/recalc/logo';
+import { ThemeToggle } from '~/components/recalc/themeToggle';
 import { SidebarTrigger } from '~/components/ui/sidebar';
 
-const _ModeToggle = lazy(() =>
-  import('~/components/recalc/modeToggle').then((m) => ({
-    default: m.ModeToggle,
-  })),
-);
+const NAV_BUTTON =
+  'text-nav-foreground hover:bg-nav-foreground/10 hover:text-nav-foreground dark:hover:bg-nav-foreground/10';
 
 export default function Nav() {
   return (
-    <nav className="w-full bg-primary py-4">
+    <nav className="w-full bg-nav py-4">
       <div className="flex items-center justify-between px-4">
         <div className="flex flex-1 items-center gap-2">
-          <SidebarTrigger className="text-white hover:bg-primary/80" />
+          <SidebarTrigger className={NAV_BUTTON} />
         </div>
         <Link to="/" className="group flex items-center justify-center">
           <Logo color="white" />
         </Link>
         <div className="flex flex-1 justify-end">
-          <Suspense fallback={null}>{/* <ModeToggle /> */}</Suspense>
+          <ThemeToggle className={NAV_BUTTON} />
         </div>
       </div>
     </nav>

@@ -1102,35 +1102,35 @@ export default function Linear() {
                         name={`Position (${travelDistance.units()})`}
                         dataKey="positionConverted"
                         yAxisId="right"
-                        stroke="black"
+                        stroke="var(--chart-2)"
                         dot={false}
                       />
                       <Line
                         name={`Velocity (${travelDistance.units()}/s)`}
                         dataKey="velocityConverted"
                         yAxisId="left"
-                        stroke="red"
+                        stroke="var(--chart-3)"
                         dot={false}
                       />
                       <Line
                         name="Stator Current (A)"
                         dataKey="statorCurrentDrawAmps"
                         yAxisId="left"
-                        stroke="goldenrod"
+                        stroke="var(--chart-4)"
                         dot={false}
                       />
                       <Line
                         name="Supply Current (A)"
                         dataKey="supplyCurrentDrawAmps"
                         yAxisId="left"
-                        stroke="purple"
+                        stroke="var(--chart-5)"
                         dot={false}
                       />
                       <Line
                         name="Motor Applied Voltage (V)"
                         dataKey="motorAppliedVoltageVolts"
                         yAxisId="left"
-                        stroke="blue"
+                        stroke="var(--chart-1)"
                         dot={false}
                       />
                     </LineChart>

@@ -10,7 +10,9 @@ export default function PctSpan({ pct, decimals = 1 }: PctSpanProps) {
     <span
       className={cn(
         'ml-1.5 text-xs',
-        pct < 0 ? 'text-green-600' : 'text-red-600',
+        pct < 0
+          ? 'text-green-700 dark:text-green-400'
+          : 'text-red-600 dark:text-red-400',
       )}
     >
       {pct > 0 ? '+' : ''}
