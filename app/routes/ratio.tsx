@@ -11,6 +11,9 @@ import Trash2 from '~icons/lucide/trash-2';
 import CalcHeading from '~/components/recalc/calcHeading';
 import NumberInput from '~/components/recalc/io/number';
 import { Button } from '~/components/ui/button';
+import { getT } from '~/i18n/i18n';
+import { useT } from '~/i18n/react';
+import { getLocale } from '~/i18n/store';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
@@ -22,31 +25,39 @@ import { ALL_MOTORS } from '~/lib/models/Motor';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
 import { type RatioPair, RatioPairListParam } from '~/lib/types/queryParams';
 
-const RATIO_PATH = '/ratio';
-const RATIO_TITLE = calcTitle('Gear Ratio Calculator');
-const RATIO_NAME = 'Ratio Calculator';
-const RATIO_DESCRIPTION =
-  'Calculate gear, belt, and chain drive ratios for FRC and FTC robot mechanisms. Chain multi-stage reduction calculations.';
+import type { Route } from '.react-router/types/app/routes/+types/ratio';
 
-export function meta() {
+const RATIO_PATH = '/ratio';
+
+export function meta(_: Route.MetaArgs) {
+  const locale = getLocale();
+  const t = getT(locale);
+  const name = t('Ratio Calculator');
+  const description = t(
+    'Calculate gear, belt, and chain drive ratios for FRC and FTC robot mechanisms. Chain multi-stage reduction calculations.',
+  );
+
   return [
     ...buildMeta({
       path: RATIO_PATH,
-      title: RATIO_TITLE,
-      description: RATIO_DESCRIPTION,
+      title: calcTitle(name),
+      description,
+      locale,
     }),
     {
       'script:ld+json': buildJsonLd(
         buildWebPage({
           url: pageUrl(RATIO_PATH),
-          name: RATIO_NAME,
-          description: RATIO_DESCRIPTION,
-          breadcrumbLabel: RATIO_NAME,
+          name,
+          description,
+          breadcrumbLabel: name,
+          locale,
         }),
         buildCalculatorApp({
           url: pageUrl(RATIO_PATH),
-          name: RATIO_NAME,
-          description: RATIO_DESCRIPTION,
+          name,
+          description,
+          locale,
         }),
       ),
     },
@@ -78,6 +89,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 export default function Ratio() {
   const queryParams = useQueryParams(DEFAULT_PARAMS);
+  const t = useT();
 
   const [ratioPairsWithIds, setRatioPairsWithIds] = useState<RatioPairWithId[]>(
     () =>
@@ -147,23 +159,25 @@ export default function Ratio() {
   return (
     <div>
       <CalcHeading
-        title="Ratio Calculator"
+        titleKey="Ratio Calculator"
         getSerializedState={() => serializedState}
       />
       <div className="flex flex-wrap gap-4 px-1 *:grow *:basis-sm">
         {/* Left column: stage inputs */}
         <div className="rounded-xl border bg-muted/20 p-4 shadow-sm">
           <div className="mb-3">
-            <SectionLabel>Stages</SectionLabel>
+            <SectionLabel>{t('Stages')}</SectionLabel>
           </div>
 
           {/* Column headers */}
           <div className="mb-1 grid grid-cols-[auto_1fr_1fr_5rem_2.25rem] items-center gap-2 px-1">
-            <span className="text-xs text-muted-foreground">Stage</span>
-            <span className="text-xs text-muted-foreground">Driving</span>
-            <span className="text-xs text-muted-foreground">Driven</span>
+            <span className="text-xs text-muted-foreground">{t('Stage')}</span>
+            <span className="text-xs text-muted-foreground">
+              {t('Driving')}
+            </span>
+            <span className="text-xs text-muted-foreground">{t('Driven')}</span>
             <span className="text-right text-xs text-muted-foreground">
-              Ratio
+              {t('Ratio')}
             </span>
             <div />
           </div>
@@ -195,7 +209,7 @@ export default function Ratio() {
               className="gap-1.5"
             >
               <Plus className="h-3.5 w-3.5" />
-              Add Stage
+              {t('Add Stage')}
             </Button>
           </div>
         </div>
@@ -205,7 +219,7 @@ export default function Ratio() {
           {/* Net ratio hero card */}
           <div className="rounded-xl border bg-card p-5 shadow-sm">
             <div className="mb-3">
-              <SectionLabel>Result</SectionLabel>
+              <SectionLabel>{t('Result')}</SectionLabel>
             </div>
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -220,7 +234,7 @@ export default function Ratio() {
                 </div>
               </div>
               <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-                {isReduction ? 'Reduction' : 'Step-Up'}
+                {isReduction ? t('Reduction') : t('Step-Up')}
               </span>
             </div>
             <div className="mt-4 border-t pt-3">
@@ -233,9 +247,9 @@ export default function Ratio() {
           {/* Motor speeds card */}
           <div className="rounded-xl border bg-muted/20 p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between gap-4">
-              <SectionLabel>Motor Speeds</SectionLabel>
+              <SectionLabel>{t('Motor Speeds')}</SectionLabel>
               <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                at {motorRatioLabel}
+                {t('at {{ratio}}', { ratio: motorRatioLabel })}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs">

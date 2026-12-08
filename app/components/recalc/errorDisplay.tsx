@@ -8,25 +8,29 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '~/components/ui/collapsible';
+import { useT } from '~/i18n/react';
 
 interface Props {
   error: unknown;
 }
 
 export function ErrorDisplay({ error }: Props) {
+  const t = useT();
   const [stackOpen, setStackOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  let title = 'Unexpected Error';
-  let message = 'An unexpected error occurred.';
+  let title = t('Unexpected Error');
+  let message = t('An unexpected error occurred.');
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
     title =
-      error.status === 404 ? '404 Not Found' : `Error ${String(error.status)}`;
+      error.status === 404
+        ? t('404 Not Found')
+        : t('Error {{status}}', { status: error.status });
     message =
       error.status === 404
-        ? 'The requested page could not be found.'
+        ? t('The requested page could not be found.')
         : error.statusText || message;
   } else if (error instanceof Error) {
     title = error.name;
@@ -38,9 +42,9 @@ export function ErrorDisplay({ error }: Props) {
 
   const copyDetails = () => {
     const lines = [
-      `Error: ${title}`,
-      `Message: ${message}`,
-      stack ? `\nStack:\n${stack}` : null,
+      `${t('Error:')} ${title}`,
+      `${t('Message:')} ${message}`,
+      stack ? `\n${t('Stack:')}\n${stack}` : null,
     ]
       .filter(Boolean)
       .join('\n');
@@ -60,7 +64,7 @@ export function ErrorDisplay({ error }: Props) {
           <p className="text-sm">{message}</p>
 
           <p className="text-sm text-muted-foreground">
-            Please consider reporting this on{' '}
+            {t('Please consider reporting this on')}{' '}
             <a
               href="https://github.com/tervay/recalc/issues"
               target="_blank"
@@ -69,7 +73,7 @@ export function ErrorDisplay({ error }: Props) {
             >
               GitHub
             </a>{' '}
-            or{' '}
+            {t('or')}{' '}
             <a
               href="https://www.chiefdelphi.com/t/recalc-an-online-mechanical-design-calculator-with-shareable-urls/390181"
               target="_blank"
@@ -78,7 +82,7 @@ export function ErrorDisplay({ error }: Props) {
             >
               Chief Delphi
             </a>{' '}
-            and include the error details using the button below.
+            {t('and include the error details using the button below.')}
           </p>
 
           {stack && (
@@ -86,7 +90,7 @@ export function ErrorDisplay({ error }: Props) {
               <CollapsibleTrigger
                 render={
                   <Button variant="outline" size="sm">
-                    {stackOpen ? 'Hide stack trace' : 'Show stack trace'}
+                    {stackOpen ? t('Hide stack trace') : t('Show stack trace')}
                   </Button>
                 }
               />
@@ -100,10 +104,10 @@ export function ErrorDisplay({ error }: Props) {
 
           <div className="flex gap-2">
             <Button asChild>
-              <a href="/">Go home</a>
+              <a href="/">{t('Go home')}</a>
             </Button>
             <Button variant="outline" onClick={copyDetails}>
-              {copied ? 'Copied!' : 'Copy error details'}
+              {copied ? t('Copied!') : t('Copy error details')}
             </Button>
           </div>
         </CardContent>

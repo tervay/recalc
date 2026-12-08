@@ -1,18 +1,20 @@
+import { getT } from '~/i18n/i18n';
+import type { Locale } from '~/i18n/locale';
 import { BASE_URL, SITE_NAME } from '~/lib/seo';
 
-const SITE_DESCRIPTION =
-  'A collaboration-focused mechanical design calculator for FIRST Robotics Competition teams.';
 const WEBSITE_ID = `${BASE_URL}/#website`;
-const LANG = 'en-US';
 
-export function buildWebSite() {
+export function buildWebSite(locale: Locale) {
+  const t = getT(locale);
   return {
     '@type': 'WebSite',
     '@id': WEBSITE_ID,
     url: BASE_URL,
     name: SITE_NAME,
-    description: SITE_DESCRIPTION,
-    inLanguage: LANG,
+    description: t(
+      'A collaboration-focused mechanical design calculator for FIRST Robotics Competition teams.',
+    ),
+    inLanguage: locale,
   };
 }
 
@@ -21,6 +23,7 @@ interface WebPageOpts {
   name: string;
   description: string;
   breadcrumbLabel?: string;
+  locale: Locale;
   type?: 'WebPage' | 'AboutPage';
 }
 
@@ -29,15 +32,17 @@ export function buildWebPage({
   name,
   description,
   breadcrumbLabel,
+  locale,
   type = 'WebPage',
 }: WebPageOpts) {
+  const t = getT(locale);
   const base: Record<string, unknown> = {
     '@type': type,
     '@id': `${url}/#webpage`,
     url,
     name,
     description,
-    inLanguage: LANG,
+    inLanguage: locale,
     isPartOf: { '@id': WEBSITE_ID },
   };
 
@@ -45,7 +50,7 @@ export function buildWebPage({
     base.breadcrumb = {
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL },
+        { '@type': 'ListItem', position: 1, name: t('Home'), item: BASE_URL },
         { '@type': 'ListItem', position: 2, name: breadcrumbLabel, item: url },
       ],
     };
@@ -58,12 +63,14 @@ interface CalculatorAppOpts {
   url: string;
   name: string;
   description: string;
+  locale: Locale;
 }
 
 export function buildCalculatorApp({
   url,
   name,
   description,
+  locale,
 }: CalculatorAppOpts) {
   return {
     '@type': 'SoftwareApplication',
@@ -71,6 +78,7 @@ export function buildCalculatorApp({
     url,
     name,
     description,
+    inLanguage: locale,
     applicationCategory: 'UtilityApplication',
     operatingSystem: 'Web',
     isPartOf: { '@id': WEBSITE_ID },

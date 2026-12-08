@@ -15,6 +15,7 @@ import {
   TableRow,
 } from '~/components/ui/table';
 import { useStockStatus } from '~/hooks/useStockStatus';
+import { useT } from '~/i18n/react';
 import Gear from '~/lib/models/Gear';
 import { withVariant } from '~/lib/productUrl';
 import { isUnavailable, stockKey } from '~/lib/stock';
@@ -30,6 +31,7 @@ export function GearTable({
 }) {
   const [allGears, setAllGears] = useState<JSONGear[] | null>(null);
   const [inStockOnly, setInStockOnly] = useState(false);
+  const t = useT();
   useEffect(() => {
     async function loadGears() {
       const [wcpGears, revGears, sdsGears, andyMarkGears, swyftGears] =
@@ -93,7 +95,7 @@ export function GearTable({
             >
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                 <span className="col-start-2">
-                  Matching COTS Gears
+                  {t('Matching COTS Gears')}
                   {allGears !== null && (
                     <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
                       {shownGears.length}
@@ -109,16 +111,16 @@ export function GearTable({
           </TableRow>
           <TableRow>
             <TableHead className="bg-primary/4 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              SKU
+              {t('SKU')}
             </TableHead>
             <TableHead className="bg-primary/4 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Teeth
+              {t('Teeth')}
             </TableHead>
             <TableHead className="bg-primary/4 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Bore
+              {t('Bore')}
             </TableHead>
             <TableHead className="bg-primary/4 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Stock
+              {t('Stock')}
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -149,7 +151,7 @@ export function GearTable({
                 colSpan={4}
                 className="py-6 text-center text-sm text-muted-foreground"
               >
-                No matching gears found
+                {t('No matching gears found')}
               </TableCell>
             </TableRow>
           ) : (
@@ -188,7 +190,7 @@ export function GearTable({
                         >
                           {
                             // oxlint-disable-next-line typescript/prefer-nullish-coalescing
-                            gear.sku || 'N/A'
+                            gear.sku || t('N/A')
                           }
                         </Link>
                       </div>

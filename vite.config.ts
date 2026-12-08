@@ -50,6 +50,7 @@ export default defineConfig({
   },
   test: {
     exclude: ['playwright-tests/**', 'node_modules/**'],
+    setupFiles: ['./app/testSetup.ts'],
     snapshotFormat: {
       maxOutputLength: Infinity,
     },

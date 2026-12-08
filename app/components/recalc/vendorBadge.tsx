@@ -14,6 +14,7 @@ import swyft from '~/assets/vendors/swyft.png';
 import thrifty from '~/assets/vendors/thrifty.png';
 import vex from '~/assets/vendors/vex.png';
 import wcp from '~/assets/vendors/wcp.png';
+import { useT } from '~/i18n/react';
 import type { Vendor } from '~/lib/types/common';
 
 const vendorIcons: Record<
@@ -45,6 +46,10 @@ interface VendorBadgeProps {
 }
 
 export function VendorBadge({ vendor, url, className }: VendorBadgeProps) {
+  const t = useT();
+  // Vendor names are brands and stay in English; only the generic "Custom"
+  // entry has its own copy.
+  const label = vendor === 'Custom' ? t('Custom') : vendor;
   const Icon = vendorIcons[vendor];
   const icon =
     typeof Icon === 'string' ? (
@@ -62,7 +67,7 @@ export function VendorBadge({ vendor, url, className }: VendorBadgeProps) {
     ) : (
       <>
         <Icon aria-hidden className="size-full" />
-        <span className="sr-only">{vendor}</span>
+        <span className="sr-only">{label}</span>
       </>
     );
   const tileClassName = cn(
@@ -72,14 +77,14 @@ export function VendorBadge({ vendor, url, className }: VendorBadgeProps) {
 
   if (url) {
     return (
-      <Link to={url} title={vendor} className={tileClassName}>
+      <Link to={url} title={label} className={tileClassName}>
         {icon}
       </Link>
     );
   }
 
   return (
-    <span title={vendor} className={tileClassName}>
+    <span title={label} className={tileClassName}>
       {icon}
     </span>
   );

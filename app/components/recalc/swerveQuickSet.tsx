@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '~/components/ui/select';
+import { useT } from '~/i18n/react';
 import { calculateLinearSurfaceSpeed } from '~/lib/math/intake';
 import type Measurement from '~/lib/models/Measurement';
 import Motor from '~/lib/models/Motor';
@@ -43,13 +44,14 @@ export function SwerveQuickSet({
   const [driveMotor, setDriveMotor] = driveMotorStateHook;
   const [, setDrivetrainSpeed] = drivetrainSpeedStateHook;
   const [moduleName, setModuleName] = useState(DEFAULT_MODULE_NAME);
+  const t = useT();
 
   const module = ALL_SWERVE_MODULES.find((m) => m.name === moduleName);
 
   return (
     <div className="flex flex-col gap-3 rounded-md border border-dashed p-3">
       <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        Quick set from a swerve module
+        {t('Quick set from a swerve module')}
       </span>
       <div className="flex flex-row gap-x-4 *:flex-1">
         <MotorNameSelect
@@ -57,12 +59,14 @@ export function SwerveQuickSet({
             driveMotor.identifier,
             (name) => setDriveMotor(Motor.fromName(name, 1)),
           ]}
-          label="Drive Motor"
+          label={t('Drive Motor')}
           testId="selectDriveMotor"
           labelAbove
         />
         <div className="flex flex-col">
-          <Label className="mb-1 text-xs text-muted-foreground">Module</Label>
+          <Label className="mb-1 text-xs text-muted-foreground">
+            {t('Module')}
+          </Label>
           <Select
             value={moduleName}
             onValueChange={(value) => {
@@ -70,7 +74,7 @@ export function SwerveQuickSet({
             }}
           >
             <SelectTrigger className="w-full" data-testid="selectSwerveModule">
-              <SelectValue placeholder="Swerve module" />
+              <SelectValue placeholder={t('Swerve module')} />
             </SelectTrigger>
             <SelectContent>
               {MODULE_GROUPS.map((group, i) => (

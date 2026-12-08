@@ -1,6 +1,7 @@
 import { cn } from 'cn';
 
 import motorIcon from '~/assets/motor.svg';
+import { useT } from '~/i18n/react';
 
 interface LogoProps {
   color?: 'black' | 'white';
@@ -11,12 +12,14 @@ export default function Logo({
   color = 'black',
   alignment = 'middle',
 }: LogoProps) {
+  const t = useT();
+
   return (
     <span className="inline-flex flex-col items-center">
       <div className="relative flex items-center gap-1">
         <img
           src={motorIcon}
-          alt="ReCalc Logo"
+          alt={t('ReCalc Logo')}
           className={cn(
             'h-12 w-12',
             color === 'white' ? 'svg-white' : 'svg-black',

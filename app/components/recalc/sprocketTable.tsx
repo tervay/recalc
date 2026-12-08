@@ -14,6 +14,7 @@ import {
   TableRow,
 } from '~/components/ui/table';
 import { useStockStatus } from '~/hooks/useStockStatus';
+import { useT } from '~/i18n/react';
 import Sprocket from '~/lib/models/Sprocket';
 import { withVariant } from '~/lib/productUrl';
 import { isUnavailable, stockKey } from '~/lib/stock';
@@ -27,6 +28,7 @@ export function SprocketTable({
 }) {
   const [allSprockets, setAllSprockets] = useState<JSONSprocket[] | null>(null);
   const [inStockOnly, setInStockOnly] = useState(false);
+  const t = useT();
   useEffect(() => {
     async function loadSprockets() {
       const [
@@ -92,7 +94,9 @@ export function SprocketTable({
           <TableRow>
             <TableHead colSpan={4} className="bg-primary/8 font-bold">
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-                <span className="col-start-2">Matching COTS Sprockets</span>
+                <span className="col-start-2">
+                  {t('Matching COTS Sprockets')}
+                </span>
                 <InStockToggle
                   checked={inStockOnly}
                   onCheckedChange={setInStockOnly}
@@ -101,10 +105,10 @@ export function SprocketTable({
             </TableHead>
           </TableRow>
           <TableRow>
-            <TableHead className="bg-primary/4">SKU</TableHead>
-            <TableHead className="bg-primary/4">Teeth</TableHead>
-            <TableHead className="bg-primary/4">Bore</TableHead>
-            <TableHead className="bg-primary/4">Stock</TableHead>
+            <TableHead className="bg-primary/4">{t('SKU')}</TableHead>
+            <TableHead className="bg-primary/4">{t('Teeth')}</TableHead>
+            <TableHead className="bg-primary/4">{t('Bore')}</TableHead>
+            <TableHead className="bg-primary/4">{t('Stock')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

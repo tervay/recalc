@@ -4,6 +4,8 @@ import LinkIcon from '~icons/lucide/link';
 
 import { Button } from '~/components/ui/button';
 import { useAnalytics } from '~/hooks/useAnalytics';
+import type { MessageKey } from '~/i18n/i18n';
+import { useT } from '~/i18n/react';
 import { handleCopyLink } from '~/lib/copyLink';
 
 // rounded-md = calc(var(--radius) - 2px) = calc(0.75rem - 2px) = 10px
@@ -20,12 +22,15 @@ function buildBorderPaths(w: number, h: number): [string, string] {
 }
 
 export default function CalcHeading({
-  title,
+  titleKey,
   getSerializedState,
 }: {
-  title: string;
+  /** English source sentence; also the analytics-friendly calculator name. */
+  titleKey: MessageKey;
   getSerializedState: () => string;
 }) {
+  const t = useT();
+  const title = t(titleKey);
   const [copied, setCopied] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
@@ -52,7 +57,7 @@ export default function CalcHeading({
           className="gap-2"
           onClick={() => {
             handleCopyLink({
-              title,
+              title: titleKey,
               serializedState: getSerializedState(),
               track,
             });
@@ -73,10 +78,10 @@ export default function CalcHeading({
               className="col-start-1 row-start-1 opacity-0 select-none"
               aria-hidden
             >
-              Copy Link
+              {t('Copy Link')}
             </span>
             <span className="col-start-1 row-start-1">
-              {copied ? 'Copied!' : 'Copy Link'}
+              {copied ? t('Copied!') : t('Copy Link')}
             </span>
           </span>
         </Button>

@@ -16,6 +16,8 @@ import {
 } from '~/components/ui/table';
 import { ToggleGroup, ToggleGroupItem } from '~/components/ui/toggle-group';
 import { useStockStatus } from '~/hooks/useStockStatus';
+import type { MessageKey } from '~/i18n/i18n';
+import { useT } from '~/i18n/react';
 import Wheel from '~/lib/models/Wheel';
 import { withVariant } from '~/lib/productUrl';
 import { isUnavailable, stockKey } from '~/lib/stock';
@@ -28,6 +30,14 @@ import type { JSONWheel, WheelBore } from '~/lib/types/wheels';
 
 const SKELETON_ROW_COUNT = 4;
 
+// Durometers arrive as vendor data ("30A", "Soft", ...); only the verbal
+// ratings need a translated label, numeric A-scale values render as-is.
+const DUROMETER_LABELS = new Map<string, MessageKey>([
+  ['Soft', 'Soft'],
+  ['Medium', 'Medium'],
+  ['Hard', 'Hard'],
+]);
+
 export function WheelTable({
   filterFn = () => true,
 }: {
@@ -36,6 +46,7 @@ export function WheelTable({
   const [allWheels, setAllWheels] = useState<JSONWheel[] | null>(null);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [selectedBores, setSelectedBores] = useState<WheelBore[]>([]);
+  const t = useT();
   useEffect(() => {
     async function loadWheels() {
       const byVendor = await Promise.all([
@@ -81,7 +92,7 @@ export function WheelTable({
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          Bore
+          {t('Bore')}
         </span>
         <ToggleGroup
           multiple
@@ -92,7 +103,7 @@ export function WheelTable({
           onValueChange={(value) =>
             setSelectedBores(zWheelBoreSchema.array().parse(value))
           }
-          aria-label="Filter wheels by bore"
+          aria-label={t('Filter wheels by bore')}
         >
           {availableBores.map((bore) => (
             <ToggleGroupItem
@@ -126,7 +137,7 @@ export function WheelTable({
               >
                 <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                   <span className="col-start-2">
-                    Matching COTS Wheels
+                    {t('Matching COTS Wheels')}
                     {allWheels !== null && (
                       <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
                         {shownWheels.length}
@@ -142,22 +153,22 @@ export function WheelTable({
             </TableRow>
             <TableRow>
               <TableHead className="bg-primary/4 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Wheel
+                {t('Wheel')}
               </TableHead>
               <TableHead className="bg-primary/4 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Diameter
+                {t('Diameter')}
               </TableHead>
               <TableHead className="bg-primary/4 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Bore
+                {t('Bore')}
               </TableHead>
               <TableHead className="bg-primary/4 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Type
+                {t('Type')}
               </TableHead>
               <TableHead className="bg-primary/4 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Durometer
+                {t('Durometer')}
               </TableHead>
               <TableHead className="bg-primary/4 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Stock
+                {t('Stock')}
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -197,7 +208,7 @@ export function WheelTable({
                   colSpan={6}
                   className="py-6 text-center text-sm text-muted-foreground"
                 >
-                  No matching wheels found
+                  {t('No matching wheels found')}
                 </TableCell>
               </TableRow>
             ) : (
@@ -206,6 +217,10 @@ export function WheelTable({
                 const isNewGroup =
                   prevWheel !== null && !prevWheel.diameter.eq(wheel.diameter);
                 const diameterLabel = `${wheel.diameter.to('in').scalar.toFixed(2)}"`;
+                const durometerKey =
+                  wheel.durometer === null
+                    ? undefined
+                    : DUROMETER_LABELS.get(wheel.durometer);
 
                 const key =
                   wheel.sku ??
@@ -249,9 +264,11 @@ export function WheelTable({
                       <TableCell>
                         <BoreBadge bore={wheel.bore} />
                       </TableCell>
-                      <TableCell>{wheel.type}</TableCell>
+                      <TableCell>{t(wheel.type)}</TableCell>
                       <TableCell className="tabular-nums">
-                        {wheel.durometer ?? '\u2014'}
+                        {durometerKey === undefined
+                          ? (wheel.durometer ?? '\u2014')
+                          : t(durometerKey)}
                       </TableCell>
                       <TableCell>
                         <StockBadge status={stock.get(stockKey(wheel))} />

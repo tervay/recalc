@@ -15,26 +15,38 @@ import SearchIcon from '~icons/lucide/search';
 import ZapIcon from '~icons/lucide/zap';
 import StreamlineUltimateFactoryIndustrialRobotArm1 from '~icons/streamline-ultimate/factory-industrial-robot-arm-1';
 
+import { getT } from '~/i18n/i18n';
+import { useT } from '~/i18n/react';
+import { getLocale } from '~/i18n/store';
 import { buildJsonLd, buildWebPage, buildWebSite } from '~/lib/jsonld';
 import { buildMeta, pageUrl } from '~/lib/seo';
 
 import type { Route } from '.react-router/types/app/routes/+types/home';
 
-const TITLE = 'ReCalc – FRC & FTC Robotics Design Calculator & Simulator';
-const DESCRIPTION =
-  'Free FRC and FTC robotics calculators and simulators. Design belt, chain, gear, arm, flywheel, and linear mechanisms for FIRST Robotics Competition and FIRST Tech Challenge teams.';
 const YEAR = new Date().getFullYear();
 
 export function meta(_: Route.MetaArgs) {
+  const locale = getLocale();
+  const t = getT(locale);
+  const description = t(
+    'Free FRC and FTC robotics calculators and simulators. Design belt, chain, gear, arm, flywheel, and linear mechanisms for FIRST Robotics Competition and FIRST Tech Challenge teams.',
+  );
+
   return [
-    ...buildMeta({ path: '/', title: TITLE, description: DESCRIPTION }),
+    ...buildMeta({
+      path: '/',
+      title: t('ReCalc – FRC & FTC Robotics Design Calculator & Simulator'),
+      description,
+      locale,
+    }),
     {
       'script:ld+json': buildJsonLd(
-        buildWebSite(),
+        buildWebSite(locale),
         buildWebPage({
           url: pageUrl('/'),
           name: 'ReCalc',
-          description: DESCRIPTION,
+          description,
+          locale,
         }),
       ),
     },
@@ -46,6 +58,8 @@ export function meta(_: Route.MetaArgs) {
 // ---------------------------------------------------------------------------
 
 function Hero() {
+  const t = useT();
+
   return (
     <div className="relative overflow-hidden px-4 pt-12 pb-12 text-center md:pt-12 md:pb-12">
       {/* Dot grid */}
@@ -72,8 +86,9 @@ function Hero() {
         </h1>
         {/* Tagline */}
         <p className="mx-auto max-w-lg text-base text-muted-foreground md:text-lg">
-          A collaboration-focused mechanical design calculator for FIRST
-          Robotics.
+          {t(
+            'A collaboration-focused mechanical design calculator for FIRST Robotics.',
+          )}
         </p>
       </div>
     </div>
@@ -207,6 +222,8 @@ function ShortcutGroup({ label, children }: ShortcutGroupProps) {
 // ---------------------------------------------------------------------------
 
 export default function Home() {
+  const t = useT();
+
   return (
     <div className="pb-16">
       <Hero />
@@ -214,83 +231,89 @@ export default function Home() {
       <div className="space-y-14">
         {/* Calculators */}
         <section>
-          <SectionHeader label="Calculators" />
+          <SectionHeader label={t('Calculators')} />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(18rem,(100%-1.5rem)/3)),1fr))] gap-3">
             <CalcCard
               to="/belts"
-              title="Belt Calculator"
+              title={t('Belt Calculator')}
               icon={CarbonTimingBelt}
             />
             <CalcCard
               to="/chains"
-              title="Chain Calculator"
+              title={t('Chain Calculator')}
               icon={EmojioneMonotoneChains}
             />
             <CalcCard
               to="/gears"
-              title="Gears Calculator"
+              title={t('Gears Calculator')}
               icon={Fa7SolidGears}
             />
             <CalcCard
               to="/linear"
-              title="Linear Mechanism"
+              title={t('Linear Mechanism')}
               icon={MoveVerticalIcon}
             />
             <CalcCard
               to="/flywheel"
-              title="Flywheel Calculator"
+              title={t('Flywheel Calculator')}
               icon={Disc3Icon}
             />
             <CalcCard
               to="/arm"
-              title="Arm Calculator"
+              title={t('Arm Calculator')}
               icon={StreamlineUltimateFactoryIndustrialRobotArm1}
             />
             <CalcCard
               to="/intake"
-              title="Intake Calculator"
+              title={t('Intake Calculator')}
               icon={RotateCwIcon}
             />
             <CalcCard
               to="/ratio-finder"
-              title="Ratio Finder"
+              title={t('Ratio Finder')}
               icon={SearchIcon}
             />
-            <CalcCard to="/ratio" title="Ratio Calculator" icon={RatioIcon} />
+            <CalcCard
+              to="/ratio"
+              title={t('Ratio Calculator')}
+              icon={RatioIcon}
+            />
           </div>
         </section>
 
         {/* Information */}
         <section>
-          <SectionHeader label="Information" />
+          <SectionHeader label={t('Information')} />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
-            <InfoCard to="/motors" title="Motors" icon={ZapIcon} />
-            <InfoCard to="/about" title="About" icon={InfoIcon} />
+            <InfoCard to="/motors" title={t('Motors')} icon={ZapIcon} />
+            <InfoCard to="/about" title={t('About')} icon={InfoIcon} />
           </div>
         </section>
 
         {/* Shortcuts */}
         <section>
-          <SectionHeader label="Shortcuts" />
+          <SectionHeader label={t('Shortcuts')} />
           <div className="space-y-6">
-            <ShortcutGroup label={`${YEAR} Rules & Manuals`}>
+            <ShortcutGroup
+              label={t('{{year}} Rules & Manuals', { year: YEAR })}
+            >
               <Shortcut
-                name={`${YEAR} Official PDF Manual`}
+                name={t('{{year}} Official PDF Manual', { year: YEAR })}
                 url={`https://firstfrc.blob.core.windows.net/frc${YEAR}/Manual/${YEAR}GameManual.pdf`}
               />
               <Shortcut
-                name={`${YEAR} Unofficial Web Manual`}
+                name={t('{{year}} Unofficial Web Manual', { year: YEAR })}
                 url={`https://www.frcmanual.com/${YEAR}/introduction`}
               />
               <Shortcut
-                name={`${YEAR} Q&A`}
+                name={t('{{year}} Q&A', { year: YEAR })}
                 url="https://frc-qa.firstinspires.org/"
               />
             </ShortcutGroup>
 
-            <ShortcutGroup label={`${YEAR} Events & Teams`}>
+            <ShortcutGroup label={t('{{year}} Events & Teams', { year: YEAR })}>
               <Shortcut
-                name="Team / Event Search"
+                name={t('Team / Event Search')}
                 url={`https://www.firstinspires.org/team-event-search#type=teams&sort=name&programs=FRC&year=${YEAR}`}
               />
               <Shortcut
@@ -303,14 +326,14 @@ export default function Home() {
               />
             </ShortcutGroup>
 
-            <ShortcutGroup label="Community & Resources">
+            <ShortcutGroup label={t('Community & Resources')}>
               <Shortcut name="frc.sh" url="https://frc.sh" />
               <Shortcut
-                name="FRC Technical Resources"
+                name={t('FRC Technical Resources')}
                 url="https://www.firstinspires.org/resource-library/frc/technical-resources"
               />
               <Shortcut
-                name="Open Alliance"
+                name={t('Open Alliance')}
                 url="https://www.chiefdelphi.com/c/first/open-alliance/89"
               />
             </ShortcutGroup>

@@ -8,6 +8,7 @@ import { Card, CardContent } from '~/components/ui/card';
 import { Label } from '~/components/ui/label';
 import { Skeleton } from '~/components/ui/skeleton';
 import { Switch } from '~/components/ui/switch';
+import { useT } from '~/i18n/react';
 import type {
   ConfigOptOutput,
   ConfigOptResult,
@@ -46,6 +47,7 @@ function GridCell({
   normalizedTime,
   onSelect,
 }: GridCellProps) {
+  const t = useT();
   const bgClass = getTimeBgClass(normalizedTime);
   const avgPower =
     cell.timeToGoalSeconds > 0 ? cell.energyJoules / cell.timeToGoalSeconds : 0;
@@ -74,9 +76,13 @@ function GridCell({
       </div>
       {expanded && (
         <div className="flex flex-col gap-0.5 px-2 pt-1 pb-2 text-[10px] tabular-nums">
-          <div>{cell.peakCurrentAmps.toFixed(1)}A peak</div>
+          <div>
+            {cell.peakCurrentAmps.toFixed(1)}A {t('peak')}
+          </div>
           <div>{cell.energyJoules.toFixed(1)}J</div>
-          <div>{avgPower.toFixed(1)}W avg</div>
+          <div>
+            {avgPower.toFixed(1)}W {t('avg')}
+          </div>
         </div>
       )}
     </button>
@@ -91,6 +97,7 @@ export function OptimalConfigGrid({
   onSelectCell,
 }: OptimalConfigGridProps) {
   const [expanded, setExpanded] = useState(false);
+  const t = useT();
 
   if (!configOptResult) {
     const SKELETON_COLS = 3;
@@ -101,10 +108,10 @@ export function OptimalConfigGrid({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold">
-              Optimal Configuration Grid
+              {t('Optimal Configuration Grid')}
             </h2>
             <p className="text-xs text-muted-foreground motion-safe:animate-pulse">
-              Simulating configurations&hellip;
+              {t('Simulating configurations…')}
             </p>
           </div>
           <Badge
@@ -112,7 +119,7 @@ export function OptimalConfigGrid({
             className="gap-1 text-xs text-muted-foreground"
           >
             <TrendingUpIcon className="size-3" />
-            &mdash; configs
+            {t('— configs')}
           </Badge>
         </div>
 
@@ -168,7 +175,9 @@ export function OptimalConfigGrid({
       <Card>
         <CardContent className="p-4">
           <p className="text-sm text-muted-foreground">
-            No successful configurations found. Try adjusting your inputs.
+            {t(
+              'No successful configurations found. Try adjusting your inputs.',
+            )}
           </p>
         </CardContent>
       </Card>
@@ -199,9 +208,11 @@ export function OptimalConfigGrid({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold">Optimal Configuration Grid</h2>
+          <h2 className="text-sm font-semibold">
+            {t('Optimal Configuration Grid')}
+          </h2>
           <p className="text-xs text-muted-foreground">
-            Best gear ratio per current limit combination
+            {t('Best gear ratio per current limit combination')}
           </p>
         </div>
         <div className="flex items-center gap-4">
@@ -215,12 +226,12 @@ export function OptimalConfigGrid({
               htmlFor="expand-metrics"
               className="cursor-pointer text-xs text-muted-foreground"
             >
-              All metrics
+              {t('All metrics')}
             </Label>
           </div>
           <Badge variant="outline" className="gap-1 text-xs">
             <TrendingUpIcon className="size-3" />
-            {successResults.length} configs
+            {t('{{count}} configs', { count: successResults.length })}
           </Badge>
         </div>
       </div>
@@ -249,7 +260,9 @@ export function OptimalConfigGrid({
                   >
                     {supply}A
                   </span>
-                  <p className="text-[10px] text-muted-foreground">Supply</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    {t('Supply')}
+                  </p>
                 </div>
               ))}
             </div>
@@ -275,7 +288,9 @@ export function OptimalConfigGrid({
                     >
                       {stator}A
                     </span>
-                    <p className="text-[10px] text-muted-foreground">Stator</p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {t('Stator')}
+                    </p>
                   </div>
                 </div>
 

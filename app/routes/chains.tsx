@@ -15,6 +15,9 @@ import { SprocketTable } from '~/components/recalc/sprocketTable';
 import { Button } from '~/components/ui/button';
 import { ButtonGroup } from '~/components/ui/button-group';
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
+import { getT } from '~/i18n/i18n';
+import { useT } from '~/i18n/react';
+import { getLocale } from '~/i18n/store';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
@@ -32,19 +35,19 @@ import {
   NumberParam,
 } from '~/lib/types/queryParams';
 
+import type { Route } from '.react-router/types/app/routes/+types/chains';
+
 type ChainResult = ChainClosestCentersResult['smaller'];
 
 const CHAINS_PATH = '/chains';
-const CHAINS_TITLE = calcTitle('Chain Calculator');
-const CHAINS_NAME = 'Chain Calculator';
-const CHAINS_DESCRIPTION =
-  'Calculate chain drive configurations for FRC and FTC robots. Find optimal sprocket combinations and center-to-center distances for standard chain sizes.';
 
 function SuggestedBadge() {
+  const t = useT();
+
   return (
     <span className="flex items-center gap-1 rounded border border-green-500/20 bg-green-500/10 px-1.5 py-0.5 text-xs text-green-800 dark:text-green-400">
       <CheckIcon className="size-3" />
-      Suggested
+      {t('Suggested')}
     </span>
   );
 }
@@ -57,25 +60,35 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function meta() {
+export function meta(_: Route.MetaArgs) {
+  const locale = getLocale();
+  const t = getT(locale);
+  const name = t('Chain Calculator');
+  const description = t(
+    'Calculate chain drive configurations for FRC and FTC robots. Find optimal sprocket combinations and center-to-center distances for standard chain sizes.',
+  );
+
   return [
     ...buildMeta({
       path: CHAINS_PATH,
-      title: CHAINS_TITLE,
-      description: CHAINS_DESCRIPTION,
+      title: calcTitle(name),
+      description,
+      locale,
     }),
     {
       'script:ld+json': buildJsonLd(
         buildWebPage({
           url: pageUrl(CHAINS_PATH),
-          name: CHAINS_NAME,
-          description: CHAINS_DESCRIPTION,
-          breadcrumbLabel: CHAINS_NAME,
+          name,
+          description,
+          breadcrumbLabel: name,
+          locale,
         }),
         buildCalculatorApp({
           url: pageUrl(CHAINS_PATH),
-          name: CHAINS_NAME,
-          description: CHAINS_DESCRIPTION,
+          name,
+          description,
+          locale,
         }),
       ),
     },
@@ -93,6 +106,7 @@ const DEFAULT_PARAMS = {
 
 export default function Chains() {
   const queryParams = useQueryParams(DEFAULT_PARAMS);
+  const t = useT();
 
   const [pitch, setPitch] = useState(queryParams.pitch);
   const [p1Teeth, setP1Teeth] = useState(queryParams.p1Teeth);
@@ -150,7 +164,7 @@ export default function Chains() {
   return (
     <div>
       <CalcHeading
-        title="Chain Calculator"
+        titleKey="Chain Calculator"
         getSerializedState={() => serializedState}
       />
 
@@ -158,10 +172,10 @@ export default function Chains() {
         <div className="flex min-w-0 grow basis-md flex-col gap-y-4">
           <div className="rounded-xl border bg-muted/20 p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between">
-              <SectionLabel>Parameters</SectionLabel>
+              <SectionLabel>{t('Parameters')}</SectionLabel>
               <BooleanInput
                 stateHook={[allowHalfLinks, setAllowHalfLinks]}
-                label="Allow Half Links"
+                label={t('Allow Half Links')}
               />
             </div>
             <div className="flex flex-col gap-y-3">
@@ -190,7 +204,7 @@ export default function Chains() {
               <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-x-4 gap-y-3">
                 <MeasurementInput
                   stateHook={[pitch, setPitch]}
-                  label="Pitch"
+                  label={t('Pitch')}
                   testId="pitch"
                   labelAbove
                 />
@@ -198,13 +212,13 @@ export default function Chains() {
               <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-x-4 gap-y-3">
                 <MeasurementInput
                   stateHook={[desiredCenter, setDesiredCenter]}
-                  label="Desired Center"
+                  label={t('Desired Center')}
                   testId="desiredCenter"
                   labelAbove
                 />
                 <MeasurementInput
                   stateHook={[extraCenter, setExtraCenter]}
-                  label="Extra Center"
+                  label={t('Extra Center')}
                   testId="extraCenter"
                   labelAbove
                 />
@@ -214,13 +228,13 @@ export default function Chains() {
 
           <div className="flex flex-wrap gap-3">
             <SprocketCard
-              title="Sprocket 1"
+              title={t('Sprocket 1')}
               teethHook={[p1Teeth, setP1Teeth]}
               pitchDiameter={p1PitchDiameter}
               testPrefix="p1"
             />
             <SprocketCard
-              title="Sprocket 2"
+              title={t('Sprocket 2')}
               teethHook={[p2Teeth, setP2Teeth]}
               pitchDiameter={p2PitchDiameter}
               testPrefix="p2"
@@ -228,13 +242,13 @@ export default function Chains() {
           </div>
 
           <ChainResultCard
-            title="Smaller Chain"
+            title={t('Smaller Chain')}
             isSuggested={smallerChainSuggested}
             result={results.smaller}
             testPrefix="smaller"
           />
           <ChainResultCard
-            title="Larger Chain"
+            title={t('Larger Chain')}
             isSuggested={!smallerChainSuggested}
             result={results.larger}
             testPrefix="larger"
@@ -265,6 +279,8 @@ function SprocketCard({
   pitchDiameter: Measurement;
   testPrefix: string;
 }) {
+  const t = useT();
+
   return (
     <Card className="grow basis-64 gap-3 py-4 shadow-sm">
       <CardHeader className="px-4">
@@ -275,14 +291,14 @@ function SprocketCard({
       <CardContent className="flex flex-col gap-y-2 px-4">
         <NumberInput
           stateHook={teethHook}
-          label="Teeth"
+          label={t('Teeth')}
           testId={`${testPrefix}Teeth`}
           min={1}
           labelAbove
         />
         <MeasurementDisplayOutput
           state={pitchDiameter}
-          label="Pitch Diameter"
+          label={t('Pitch Diameter')}
           defaultUnit="in"
           testId={`${testPrefix}PitchDiameter`}
         />
@@ -302,6 +318,8 @@ function ChainResultCard({
   result: ChainResult;
   testPrefix: string;
 }) {
+  const t = useT();
+
   return (
     <Card
       className={cn(
@@ -319,13 +337,13 @@ function ChainResultCard({
         <div className="grid grid-cols-2 gap-2">
           <NumberDisplayOutput
             state={result.links}
-            label="Chain Links"
+            label={t('Chain Links')}
             roundTo={0}
             testId={`${testPrefix}Center`}
           />
           <MeasurementDisplayOutput
             state={result.distance}
-            label="Center Distance"
+            label={t('Center Distance')}
             defaultUnit="in"
             testId={`${testPrefix}Distance`}
           />
@@ -333,7 +351,7 @@ function ChainResultCard({
         <div className="grid grid-cols-2 items-baseline gap-x-2 gap-y-1 px-3">
           <MeasurementDisplayOutput
             state={result.differenceFromTarget}
-            label="Error"
+            label={t('Error')}
             defaultUnit="in"
             testId={`${testPrefix}DiffFromTarget`}
             compact

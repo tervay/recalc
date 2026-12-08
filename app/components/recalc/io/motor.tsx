@@ -12,19 +12,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '~/components/ui/select';
+import type { MessageKey } from '~/i18n/i18n';
+import { useT } from '~/i18n/react';
 import Motor, { ALL_MOTORS, IntendedProgram } from '~/lib/models/Motor';
 import type { HasStateHook } from '~/lib/types/common';
 
-const PROGRAM_ORDER: { program: IntendedProgram; label: string }[] = [
-  { program: IntendedProgram.FRC, label: 'FRC' },
-  { program: IntendedProgram.FTC, label: 'FTC' },
-  { program: IntendedProgram.OTHER, label: 'Other' },
+const PROGRAM_ORDER: { program: IntendedProgram; labelKey: MessageKey }[] = [
+  { program: IntendedProgram.FRC, labelKey: 'FRC' },
+  { program: IntendedProgram.FTC, labelKey: 'FTC' },
+  { program: IntendedProgram.OTHER, labelKey: 'Other' },
 ];
 
 // Precomputed once: ALL_MOTORS is static, so there's no need to re-filter on
 // every render.
-const MOTOR_GROUPS = PROGRAM_ORDER.map(({ program, label }) => ({
-  label,
+const MOTOR_GROUPS = PROGRAM_ORDER.map(({ program, labelKey }) => ({
+  labelKey,
   motors: ALL_MOTORS.filter((m) => m.intendedProgram === program),
 })).filter((group) => group.motors.length > 0);
 
@@ -37,13 +39,15 @@ function sameMotor(a: Motor, b: Motor) {
 // Shared between MotorInput and MotorNameSelect so both selectors present
 // the same grouping and stay in sync if the grouping logic changes.
 function MotorSelectContent() {
+  const t = useT();
+
   return (
     <>
       {MOTOR_GROUPS.map((group, i) => (
-        <Fragment key={group.label}>
+        <Fragment key={group.labelKey}>
           {i > 0 && <SelectSeparator />}
           <SelectGroup>
-            <SelectLabel>{group.label}</SelectLabel>
+            <SelectLabel>{t(group.labelKey)}</SelectLabel>
             {group.motors.map((m) => (
               <SelectItem key={m.name} value={m.name}>
                 {m.name}
@@ -70,6 +74,7 @@ export function MotorNameSelect({
   triggerClassName?: string;
 }) {
   const [name, setName] = stateHook;
+  const t = useT();
 
   const resolvedTriggerClassName =
     triggerClassName ?? (labelAbove ? 'w-full' : 'w-[180px]');
@@ -97,7 +102,7 @@ export function MotorNameSelect({
           className={resolvedTriggerClassName}
           data-testid={testId}
         >
-          <SelectValue placeholder="Motor" />
+          <SelectValue placeholder={t('Motor')} />
         </SelectTrigger>
         <SelectContent>
           <MotorSelectContent />
@@ -113,6 +118,7 @@ export function MotorInput({
   labelAbove,
 }: HasStateHook<Motor> & { testId?: string; labelAbove?: boolean }) {
   const [motor, setMotor] = stateHook;
+  const t = useT();
   const inputId = useId();
   const [name, setName] = useState(motor.identifier);
   const [proxyQuantity, setProxyQuantity] = useState(() =>
@@ -147,7 +153,7 @@ export function MotorInput({
           labelAbove ? 'mb-1 text-xs text-muted-foreground' : 'mr-2 text-nowrap'
         }
       >
-        Motor
+        {t('Motor')}
       </Label>
       <div className="flex w-full flex-row">
         <Input
@@ -175,7 +181,7 @@ export function MotorInput({
             className="rounded-l-none"
             data-testid={testId ? `select${testId}` : undefined}
           >
-            <SelectValue placeholder="Motor" />
+            <SelectValue placeholder={t('Motor')} />
           </SelectTrigger>
           <SelectContent>
             <MotorSelectContent />
