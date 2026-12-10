@@ -219,8 +219,8 @@ importers:
         specifier: 5.2.5
         version: 5.2.5
       js-quantities:
-        specifier: 1.8.0
-        version: 1.8.0
+        specifier: 1.9.0
+        version: 1.9.0
       motion:
         specifier: 14.14.0
         version: 14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2350,8 +2350,8 @@ packages:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
 
-  js-quantities@1.8.0:
-    resolution: {integrity: sha512-swDw9RJpXACAWR16vAKoSojAsP6NI7cZjjnjKqhOyZSdybRUdmPr071foD3fejUKSU2JMHz99hflWkRWvfLTpQ==}
+  js-quantities@1.9.0:
+    resolution: {integrity: sha512-PWvDULYEGPASyYeXKUcaimBZeFmI4zswZkHIvB3OQGnWKkbezhIf/Lcd/AX7j/Ir+9SQhfTX5QpGC7kX4tg5TQ==}
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -4926,7 +4926,7 @@ snapshots:
 
   jiti@2.7.0: {}
 
-  js-quantities@1.8.0: {}
+  js-quantities@1.9.0: {}
 
   js-tokens@4.0.0: {}
 
