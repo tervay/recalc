@@ -1,5 +1,7 @@
 import type { MetaDescriptor } from 'react-router';
 
+import type { Locale } from '~/i18n/locale';
+
 /**
  * Central SEO configuration. This is the single source of truth for the
  * production origin and the shared meta-tag builder — every route's meta()
@@ -9,6 +11,12 @@ import type { MetaDescriptor } from 'react-router';
 export const BASE_URL = 'https://reca.lc';
 export const SITE_NAME = 'ReCalc';
 export const OG_IMAGE = `${BASE_URL}/og-image.png`;
+
+/** Open Graph expects `language_TERRITORY`, unlike the BCP 47 locale tags. */
+const OG_LOCALES: Record<Locale, string> = {
+  'zh-CN': 'zh_CN',
+  en: 'en_US',
+};
 
 /** Resolves a route path (e.g. "/flywheel") to an absolute production URL. */
 export function pageUrl(path: string): string {
@@ -27,6 +35,8 @@ interface BuildMetaOpts {
   /** Browser tab title. Calculator pages should use calcTitle(). */
   title: string;
   description: string;
+  /** Locale the title and description are written in. */
+  locale: Locale;
   ogType?: 'website' | 'article';
 }
 
@@ -39,6 +49,7 @@ export function buildMeta({
   path,
   title,
   description,
+  locale,
   ogType = 'website',
 }: BuildMetaOpts): MetaDescriptor[] {
   const url = pageUrl(path);
@@ -52,6 +63,7 @@ export function buildMeta({
     { property: 'og:url', content: url },
     { property: 'og:type', content: ogType },
     { property: 'og:site_name', content: SITE_NAME },
+    { property: 'og:locale', content: OG_LOCALES[locale] },
     { property: 'og:image', content: OG_IMAGE },
     { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:title', content: title },

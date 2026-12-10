@@ -4,9 +4,11 @@ import Sun from '~icons/lucide/sun';
 
 import { Button } from '~/components/ui/button';
 import { useTheme } from '~/hooks/useTheme';
+import { useT } from '~/i18n/react';
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, toggleTheme } = useTheme();
+  const t = useT();
 
   return (
     <Button
@@ -14,7 +16,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       size="icon-sm"
       className={cn('relative', className)}
       aria-label={
-        theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+        theme === 'dark' ? t('Switch to light mode') : t('Switch to dark mode')
       }
       onClick={toggleTheme}
     >

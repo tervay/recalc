@@ -31,6 +31,9 @@ import {
   CollapsibleTrigger,
 } from '~/components/ui/collapsible';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
+import { getT } from '~/i18n/i18n';
+import { useT } from '~/i18n/react';
+import { getLocale } from '~/i18n/store';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import { ARM_SIMULATION_TIMEOUT_SECONDS } from '~/lib/math/arm.worker';
@@ -51,30 +54,36 @@ import {
 } from '~/lib/types/queryParams';
 
 const ARM_PATH = '/arm';
-const ARM_TITLE = calcTitle('Arm Calculator & Simulator');
-const ARM_NAME = 'Arm Calculator';
-const ARM_DESCRIPTION =
-  'Simulate arm mechanisms for FRC and FTC robots. Model DC motor performance, gear ratios, and arm dynamics using WPILib state-space simulation.';
 
 export function meta() {
+  const locale = getLocale();
+  const t = getT(locale);
+  const name = t('Arm Calculator');
+  const description = t(
+    'Simulate arm mechanisms for FRC and FTC robots. Model DC motor performance, gear ratios, and arm dynamics using WPILib state-space simulation.',
+  );
+
   return [
     ...buildMeta({
       path: ARM_PATH,
-      title: ARM_TITLE,
-      description: ARM_DESCRIPTION,
+      title: calcTitle(name),
+      description,
+      locale,
     }),
     {
       'script:ld+json': buildJsonLd(
         buildWebPage({
           url: pageUrl(ARM_PATH),
-          name: ARM_NAME,
-          description: ARM_DESCRIPTION,
-          breadcrumbLabel: ARM_NAME,
+          name,
+          description,
+          breadcrumbLabel: name,
+          locale,
         }),
         buildCalculatorApp({
           url: pageUrl(ARM_PATH),
-          name: ARM_NAME,
-          description: ARM_DESCRIPTION,
+          name,
+          description,
+          locale,
         }),
       ),
     },
@@ -133,6 +142,7 @@ type WpilibArmSimState = ArmWorker.WpilibArmSimState;
 const EMPTY_ARM_STATES: WpilibArmSimState[] = [];
 
 export default function Arm() {
+  const t = useT();
   const queryParams = useQueryParams(DEFAULT_PARAMS);
 
   const [motor, setMotor] = useState(queryParams.motor);
@@ -459,7 +469,7 @@ export default function Arm() {
     <div>
       <div data-testid="arm-main" data-calculating={String(isCalculating)}>
         <CalcHeading
-          title="Arm Calculator"
+          titleKey="Arm Calculator"
           getSerializedState={() => serializedState}
         />
         <div className="flex flex-row flex-wrap gap-6 px-1">
@@ -468,7 +478,7 @@ export default function Arm() {
               {/* Motor & Gearing section */}
               <div className="flex flex-col gap-3 p-4">
                 <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Motor &amp; Gearing
+                  {t('Motor & Gearing')}
                 </h2>
                 {/* Motor and Ratio each get their own row on mobile; paired
                     at md+. */}
@@ -490,20 +500,22 @@ export default function Arm() {
               {/* Arm Geometry section */}
               <div className="flex flex-col gap-3 p-4">
                 <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Arm Geometry
+                  {t('Arm Geometry')}
                 </h2>
                 <IOLine>
                   <MeasurementInput
                     stateHook={[armLength, setArmLength]}
-                    label="Arm Length"
-                    tooltip="The length of the arm from the motor to the center of the load."
+                    label={t('Arm Length')}
+                    tooltip={t(
+                      'The length of the arm from the motor to the center of the load.',
+                    )}
                     testId="armLength"
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[load, setLoad]}
-                    label="Load"
-                    tooltip="The weight of the load."
+                    label={t('Load')}
+                    tooltip={t('The weight of the load.')}
                     testId="load"
                     labelAbove
                   />
@@ -511,15 +523,15 @@ export default function Arm() {
                 <IOLine>
                   <MeasurementInput
                     stateHook={[minAngle, setMinAngle]}
-                    label="Min Angle"
-                    tooltip="The minimum angle the arm can move to."
+                    label={t('Min Angle')}
+                    tooltip={t('The minimum angle the arm can move to.')}
                     testId="minAngle"
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[maxAngle, setMaxAngle]}
-                    label="Max Angle"
-                    tooltip="The maximum angle the arm can move to."
+                    label={t('Max Angle')}
+                    tooltip={t('The maximum angle the arm can move to.')}
                     testId="maxAngle"
                     labelAbove
                   />
@@ -530,20 +542,22 @@ export default function Arm() {
               {/* Limits section */}
               <div className="flex flex-col gap-3 p-4">
                 <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Limits
+                  {t('Limits')}
                 </h2>
                 <IOLine>
                   <MeasurementInput
                     stateHook={[statorLimit, setStatorLimit]}
-                    label="Stator Limit"
-                    tooltip="The current limit applied to the stator."
+                    label={t('Stator Limit')}
+                    tooltip={t('The current limit applied to the stator.')}
                     testId="statorLimit"
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[supplyLimit, setSupplyLimit]}
-                    label="Supply Limit"
-                    tooltip="The current limit applied to the supply (battery). This is *not* supported by REVLib, so make sure the supply power limit is higher than the stator power limit for REV motors."
+                    label={t('Supply Limit')}
+                    tooltip={t(
+                      'The current limit applied to the supply (battery). This is *not* supported by REVLib, so make sure the supply power limit is higher than the stator power limit for REV motors.',
+                    )}
                     testId="supplyLimit"
                     labelAbove
                   />
@@ -551,15 +565,17 @@ export default function Arm() {
                 <IOLine>
                   <MeasurementInput
                     stateHook={[statorVoltage, setStatorVoltage]}
-                    label="Stator Voltage"
-                    tooltip="The voltage applied to the stator."
+                    label={t('Stator Voltage')}
+                    tooltip={t('The voltage applied to the stator.')}
                     testId="statorVoltage"
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[supplyVoltage, setSupplyVoltage]}
-                    label="Supply Voltage"
-                    tooltip="The voltage available from the supply (battery) at rest."
+                    label={t('Supply Voltage')}
+                    tooltip={t(
+                      'The voltage available from the supply (battery) at rest.',
+                    )}
                     testId="supplyVoltage"
                     labelAbove
                   />
@@ -567,15 +583,17 @@ export default function Arm() {
                 <IOLine>
                   <NumberInput
                     stateHook={[efficiency, setEfficiency]}
-                    label="Efficiency"
-                    tooltip="The efficiency of the arm and gearbox. Typically ~92-97% per stage."
+                    label={t('Efficiency')}
+                    tooltip={t(
+                      'The efficiency of the arm and gearbox. Typically ~92-97% per stage.',
+                    )}
                     testId="efficiency"
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[batteryResistance, setBatteryResistance]}
-                    label="Battery Resistance"
-                    tooltip="The resistance of the battery."
+                    label={t('Battery Resistance')}
+                    tooltip={t('The resistance of the battery.')}
                     testId="batteryResistance"
                     labelAbove
                   />
@@ -588,7 +606,7 @@ export default function Arm() {
                 <CollapsibleTrigger className="group flex cursor-pointer items-center gap-1">
                   <ChevronDownIcon className="size-3.5 -rotate-90 text-muted-foreground transition-transform duration-200 group-data-panel-open:rotate-0" />
                   <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    LQR Tuning
+                    {t('LQR Tuning')}
                   </h2>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="overflow-hidden data-open:animate-collapsible-down data-closed:animate-collapsible-up">
@@ -596,15 +614,19 @@ export default function Arm() {
                     <IOLine>
                       <MeasurementInput
                         stateHook={[qPosition, setQPosition]}
-                        label="Q Position"
-                        tooltip="Maximum tolerable position error (Bryson's rule). Smaller values make the controller more aggressive about correcting position error."
+                        label={t('Q Position')}
+                        tooltip={t(
+                          "Maximum tolerable position error (Bryson's rule). Smaller values make the controller more aggressive about correcting position error.",
+                        )}
                         testId="qPosition"
                         labelAbove
                       />
                       <MeasurementInput
                         stateHook={[qVelocity, setQVelocity]}
-                        label="Q Velocity"
-                        tooltip="Maximum tolerable velocity error (Bryson's rule). Smaller values make the controller more aggressive about correcting velocity error."
+                        label={t('Q Velocity')}
+                        tooltip={t(
+                          "Maximum tolerable velocity error (Bryson's rule). Smaller values make the controller more aggressive about correcting velocity error.",
+                        )}
                         testId="qVelocity"
                         labelAbove
                       />
@@ -612,15 +634,19 @@ export default function Arm() {
                     <IOLine>
                       <MeasurementInput
                         stateHook={[rVolts, setRVolts]}
-                        label="R (Volts)"
-                        tooltip="Maximum tolerable control effort in volts (Bryson's rule). Larger values reduce aggressiveness and limit output voltage."
+                        label={t('R (Volts)')}
+                        tooltip={t(
+                          "Maximum tolerable control effort in volts (Bryson's rule). Larger values reduce aggressiveness and limit output voltage.",
+                        )}
                         testId="rVolts"
                         labelAbove
                       />
                       <MeasurementInput
                         stateHook={[sensorDelay, setSensorDelay]}
-                        label="Sensor Delay"
-                        tooltip="The delay time for the sensor. This is used to compensate for the sensor delay."
+                        label={t('Sensor Delay')}
+                        tooltip={t(
+                          'The delay time for the sensor. This is used to compensate for the sensor delay.',
+                        )}
                         testId="sensorDelay"
                         labelAbove
                       />
@@ -628,8 +654,10 @@ export default function Arm() {
                     <IOLine>
                       <MeasurementInput
                         stateHook={[feedbackDt, setFeedbackDt]}
-                        label="Control Loop Period"
-                        tooltip="The period of the control loop that will run the PID controller (e.g. the main robot loop, or a faster onboard motor controller loop). Used to compute the discrete-time Feedback Gains below."
+                        label={t('Control Loop Period')}
+                        tooltip={t(
+                          'The period of the control loop that will run the PID controller (e.g. the main robot loop, or a faster onboard motor controller loop). Used to compute the discrete-time Feedback Gains below.',
+                        )}
                         testId="feedbackDt"
                         labelAbove
                       />
@@ -645,13 +673,13 @@ export default function Arm() {
               <div className="grid grid-cols-2 gap-2 p-4">
                 <MeasurementDisplayOutput
                   state={goingUpTimeToGoal}
-                  label="Time to Goal (Up)"
+                  label={t('Time to Goal (Up)')}
                   defaultUnit="s"
                   testId="goingUpTimeToGoal"
                 />
                 <MeasurementDisplayOutput
                   state={goingDownTimeToGoal}
-                  label="Time to Goal (Down)"
+                  label={t('Time to Goal (Down)')}
                   defaultUnit="s"
                   testId="goingDownTimeToGoal"
                 />
@@ -660,11 +688,12 @@ export default function Arm() {
                 <div className="px-4 pb-4">
                   <Alert variant="destructive">
                     <TriangleAlertIcon />
-                    <AlertTitle>Goal not reached</AlertTitle>
+                    <AlertTitle>{t('Goal not reached')}</AlertTitle>
                     <AlertDescription>
-                      The arm could not reach its goal angle within{' '}
-                      {ARM_SIMULATION_TIMEOUT_SECONDS} seconds. Try increasing
-                      current limits, changing the ratio, or adding more motors.
+                      {t(
+                        'The arm could not reach its goal angle within {{seconds}} seconds. Try increasing current limits, changing the ratio, or adding more motors.',
+                        { seconds: ARM_SIMULATION_TIMEOUT_SECONDS },
+                      )}
                     </AlertDescription>
                   </Alert>
                 </div>
@@ -674,7 +703,7 @@ export default function Arm() {
               {/* Going Up chart */}
               <div className="p-4 pb-2">
                 <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Simulation (Going Up)
+                  {t('Simulation (Going Up)')}
                 </h2>
                 <ChartContainer
                   config={CHART_CONFIG}
@@ -691,7 +720,7 @@ export default function Arm() {
                         parseFloat(v.toPrecision(3)).toString()
                       }
                       label={{
-                        value: 'Time (s)',
+                        value: t('Time (s)'),
                         position: 'insideBottom',
                         offset: -15,
                       }}
@@ -699,7 +728,7 @@ export default function Arm() {
                     <YAxis
                       yAxisId="left"
                       label={{
-                        value: 'Current (A) / Voltage (V)',
+                        value: t('Current (A) / Voltage (V)'),
                         angle: -90,
                         position: 'insideLeft',
                         offset: 15,
@@ -710,7 +739,7 @@ export default function Arm() {
                       yAxisId="right"
                       orientation="right"
                       label={{
-                        value: 'Motor Speed (RPM)',
+                        value: t('Motor Speed (RPM)'),
                         angle: 90,
                         position: 'insideRight',
                         offset: 15,
@@ -734,28 +763,28 @@ export default function Arm() {
                       wrapperStyle={{ paddingBottom: 20 }}
                     />
                     <Line
-                      name="Motor RPM"
+                      name={t('Motor RPM')}
                       dataKey="motorRpmDisplay"
                       yAxisId="right"
                       dot={false}
                       stroke="var(--chart-1)"
                     />
                     <Line
-                      name="Stator Current (A)"
+                      name={t('Stator Current (A)')}
                       dataKey="statorCurrentDrawAmps"
                       yAxisId="left"
                       dot={false}
                       stroke="var(--chart-4)"
                     />
                     <Line
-                      name="Supply Current (A)"
+                      name={t('Supply Current (A)')}
                       dataKey="supplyCurrentDrawAmps"
                       yAxisId="left"
                       dot={false}
                       stroke="var(--chart-5)"
                     />
                     <Line
-                      name="Battery Voltage (V)"
+                      name={t('Battery Voltage (V)')}
                       dataKey="batteryVoltageVolts"
                       yAxisId="left"
                       dot={false}
@@ -769,7 +798,7 @@ export default function Arm() {
               {/* Going Down chart */}
               <div className="p-4 pb-2">
                 <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Simulation (Going Down)
+                  {t('Simulation (Going Down)')}
                 </h2>
                 <ChartContainer
                   config={CHART_CONFIG}
@@ -786,7 +815,7 @@ export default function Arm() {
                         parseFloat(v.toPrecision(3)).toString()
                       }
                       label={{
-                        value: 'Time (s)',
+                        value: t('Time (s)'),
                         position: 'insideBottom',
                         offset: -15,
                       }}
@@ -794,7 +823,7 @@ export default function Arm() {
                     <YAxis
                       yAxisId="left"
                       label={{
-                        value: 'Current (A) / Voltage (V)',
+                        value: t('Current (A) / Voltage (V)'),
                         angle: -90,
                         position: 'insideLeft',
                         offset: 15,
@@ -805,7 +834,7 @@ export default function Arm() {
                       yAxisId="right"
                       orientation="right"
                       label={{
-                        value: 'Motor Speed (RPM)',
+                        value: t('Motor Speed (RPM)'),
                         angle: 90,
                         position: 'insideRight',
                         offset: 15,
@@ -829,28 +858,28 @@ export default function Arm() {
                       wrapperStyle={{ paddingBottom: 20 }}
                     />
                     <Line
-                      name="Motor RPM"
+                      name={t('Motor RPM')}
                       dataKey="motorRpmDisplay"
                       yAxisId="right"
                       dot={false}
                       stroke="var(--chart-1)"
                     />
                     <Line
-                      name="Stator Current (A)"
+                      name={t('Stator Current (A)')}
                       dataKey="statorCurrentDrawAmps"
                       yAxisId="left"
                       dot={false}
                       stroke="var(--chart-4)"
                     />
                     <Line
-                      name="Supply Current (A)"
+                      name={t('Supply Current (A)')}
                       dataKey="supplyCurrentDrawAmps"
                       yAxisId="left"
                       dot={false}
                       stroke="var(--chart-5)"
                     />
                     <Line
-                      name="Battery Voltage (V)"
+                      name={t('Battery Voltage (V)')}
                       dataKey="batteryVoltageVolts"
                       yAxisId="left"
                       dot={false}
@@ -891,14 +920,14 @@ export default function Arm() {
               <div className="grid grid-cols-2 gap-2 p-4">
                 <MeasurementDisplayOutput
                   state={feedbackGains.kP}
-                  label="Feedback kP"
+                  label={t('Feedback kP')}
                   defaultUnit="V/rad"
                   roundTo={3}
                   testId="feedbackKP"
                 />
                 <MeasurementDisplayOutput
                   state={feedbackGains.kD}
-                  label="Feedback kD"
+                  label={t('Feedback kD')}
                   defaultUnit="V*s/rad"
                   roundTo={3}
                   testId="feedbackKD"
@@ -914,7 +943,7 @@ export default function Arm() {
         <div className="flex-1 border-t" />
         <BooleanInput
           stateHook={[optimizationEnabled, setOptimizationEnabled]}
-          label="Mechanism Optimization"
+          label={t('Mechanism Optimization')}
           testId="optimizationEnabled"
         />
         <div className="flex-1 border-t" />

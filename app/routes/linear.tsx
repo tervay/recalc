@@ -34,6 +34,9 @@ import {
 import { Skeleton } from '~/components/ui/skeleton';
 import { useIsMobile } from '~/hooks/use-mobile';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
+import { getT, type MessageKey } from '~/i18n/i18n';
+import { useT } from '~/i18n/react';
+import { getLocale } from '~/i18n/store';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
@@ -78,30 +81,36 @@ import {
 import { zChainTypeSchema } from '~/lib/types/sprockets';
 
 const LINEAR_PATH = '/linear';
-const LINEAR_TITLE = calcTitle('Linear Mechanism Calculator');
-const LINEAR_NAME = 'Linear Mechanism Calculator';
-const LINEAR_DESCRIPTION =
-  'Calculate linear mechanism performance for FRC and FTC robots. Model elevator and linear slide mechanisms with motor and gearbox selection.';
 
 export function meta() {
+  const locale = getLocale();
+  const t = getT(locale);
+  const name = t('Linear Motion Calculator');
+  const description = t(
+    'Calculate linear mechanism performance for FRC and FTC robots. Model elevator and linear slide mechanisms with motor and gearbox selection.',
+  );
+
   return [
     ...buildMeta({
       path: LINEAR_PATH,
-      title: LINEAR_TITLE,
-      description: LINEAR_DESCRIPTION,
+      title: calcTitle(name),
+      description,
+      locale,
     }),
     {
       'script:ld+json': buildJsonLd(
         buildWebPage({
           url: pageUrl(LINEAR_PATH),
-          name: LINEAR_NAME,
-          description: LINEAR_DESCRIPTION,
-          breadcrumbLabel: LINEAR_NAME,
+          name,
+          description,
+          breadcrumbLabel: name,
+          locale,
         }),
         buildCalculatorApp({
           url: pageUrl(LINEAR_PATH),
-          name: LINEAR_NAME,
-          description: LINEAR_DESCRIPTION,
+          name,
+          description,
+          locale,
         }),
       ),
     },
@@ -109,7 +118,7 @@ export function meta() {
 }
 
 const BATTERY_VOLTAGE_FILTER_TC_S = 0.1;
-const MOTOR_ROTATION_TOOLTIP =
+const MOTOR_ROTATION_TOOLTIP: MessageKey =
   'Rotation units are per motor shaft rotation, not per spool rotation.';
 
 type WpilibElevatorSimState = LinearWorker.WpilibElevatorSimState;
@@ -121,15 +130,6 @@ const zSpoolTypeSchema = z.union([
   zBeltProfileSchema,
   zChainTypeSchema,
 ]);
-
-const SPOOL_TYPE_CHOICES = [
-  { label: 'Custom Diameter', value: 'custom' },
-  { label: 'GT2 (3mm)', value: 'GT2' },
-  { label: 'HTD (5mm)', value: 'HTD' },
-  { label: 'RT25 (0.25in)', value: 'RT25' },
-  { label: '#25 Chain', value: '#25' },
-  { label: '#35 Chain', value: '#35' },
-];
 
 const DEFAULT_PARAMS = {
   motor: MotorParam.withDefault(Motor.KrakenX60sFOC(1)),
@@ -220,8 +220,20 @@ function formatAchievableLimit(
 const optimizerPool = getPool<typeof LinearOptimizerWorker>(optimizerWorkerUrl);
 
 export default function Linear() {
+  const t = useT();
   const queryParams = useQueryParams(DEFAULT_PARAMS);
   const isMobile = useIsMobile();
+
+  // Spool options: the belt/chain profile codes are proper names, so they stay
+  // in English; only the custom-diameter and chain labels are translated.
+  const spoolTypeChoices = [
+    { label: t('Custom Diameter'), value: 'custom' },
+    { label: 'GT2 (3mm)', value: 'GT2' },
+    { label: 'HTD (5mm)', value: 'HTD' },
+    { label: 'RT25 (0.25in)', value: 'RT25' },
+    { label: t('#25 Chain'), value: '#25' },
+    { label: t('#35 Chain'), value: '#35' },
+  ];
 
   const [motor, setMotor] = useState(queryParams.motor);
   const [travelDistance, setTravelDistance] = useState(
@@ -345,12 +357,30 @@ export default function Linear() {
   const maxVelocityError =
     enableCustomMaxVelocity &&
     exceedsAchievableLimit(effectiveMaxVelocity, v_max_achievable, 'm/s')
-      ? `This custom maximum velocity is higher than the system can achieve with the current motor, gearing, load, and limits. Current achievable limit: ${formatAchievableLimit(v_max_achievable, maxVelocity.units(), rotationFactor)}.`
+      ? t(
+          'This custom maximum velocity is higher than the system can achieve with the current motor, gearing, load, and limits. Current achievable limit: {{limit}}.',
+          {
+            limit: formatAchievableLimit(
+              v_max_achievable,
+              maxVelocity.units(),
+              rotationFactor,
+            ),
+          },
+        )
       : undefined;
   const maxAccelerationError =
     enableCustomMaxAcceleration &&
     exceedsAchievableLimit(effectiveMaxAcceleration, a_max_achievable, 'm/s^2')
-      ? `This custom maximum acceleration is higher than the system can achieve with the current motor, gearing, load, and limits. Current achievable limit: ${formatAchievableLimit(a_max_achievable, maxAcceleration.units(), rotationFactor)}.`
+      ? t(
+          'This custom maximum acceleration is higher than the system can achieve with the current motor, gearing, load, and limits. Current achievable limit: {{limit}}.',
+          {
+            limit: formatAchievableLimit(
+              a_max_achievable,
+              maxAcceleration.units(),
+              rotationFactor,
+            ),
+          },
+        )
       : undefined;
 
   const stallLoad = useMemo(() => {
@@ -668,7 +698,7 @@ export default function Linear() {
     <div>
       <div data-testid="linear-main" data-calculating={String(isSimulating)}>
         <CalcHeading
-          title="Linear Motion Calculator"
+          titleKey="Linear Motion Calculator"
           getSerializedState={() => serializedState}
         />
         <div className="flex flex-row flex-wrap gap-6 px-1">
@@ -679,13 +709,15 @@ export default function Linear() {
               <div className="flex flex-col gap-3 p-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    Motor &amp; Gearing
+                    {t('Motor & Gearing')}
                   </h2>
                   <BooleanInput
                     stateHook={[cascade, setCascade]}
-                    label="Cascade"
+                    label={t('Cascade')}
                     testId="cascade"
-                    tooltip="Enable for a two-stage cascade elevator, where the carriage moves twice as far and twice as fast as the driven first stage. Load and outputs are for the carriage. Stage weight, three-stage cascades, and continuous rigging are not modeled."
+                    tooltip={t(
+                      'Enable for a two-stage cascade elevator, where the carriage moves twice as far and twice as fast as the driven first stage. Load and outputs are for the carriage. Stage weight, three-stage cascades, and continuous rigging are not modeled.',
+                    )}
                   />
                 </div>
                 {/* Motor gets its own full-width row on mobile; pairs with
@@ -698,8 +730,10 @@ export default function Linear() {
                   />
                   <NumberInput
                     stateHook={[efficiency, setEfficiency]}
-                    label="Efficiency %"
-                    tooltip="The efficiency of the motor and gearbox. Typically ~92-97% per stage."
+                    label={t('Efficiency %')}
+                    tooltip={t(
+                      'The efficiency of the motor and gearbox. Typically ~92-97% per stage.',
+                    )}
                     testId="efficiency"
                     labelAbove
                   />
@@ -716,8 +750,8 @@ export default function Linear() {
                       (v) =>
                         setSpoolType(zSpoolTypeSchema.catch('custom').parse(v)),
                     ]}
-                    label="Spool"
-                    choices={SPOOL_TYPE_CHOICES}
+                    label={t('Spool')}
+                    choices={spoolTypeChoices}
                     testId="spoolType"
                     labelAbove
                   />
@@ -726,8 +760,10 @@ export default function Linear() {
                   {spoolType === 'custom' ? (
                     <MeasurementInput
                       stateHook={[customSpoolDiameter, setCustomSpoolDiameter]}
-                      label="Spool Diameter"
-                      tooltip="The diameter of the spool or wheel that the elevator rigging is wrapped around."
+                      label={t('Spool Diameter')}
+                      tooltip={t(
+                        'The diameter of the spool or wheel that the elevator rigging is wrapped around.',
+                      )}
                       testId="spoolDiameter"
                       labelAbove
                     />
@@ -735,13 +771,13 @@ export default function Linear() {
                     <>
                       <NumberInput
                         stateHook={[spoolTeeth, setSpoolTeeth]}
-                        label="Teeth"
+                        label={t('Teeth')}
                         testId="spoolTeeth"
                         labelAbove
                       />
                       <MeasurementOutput
                         state={spoolDiameter}
-                        label="Pitch Diameter"
+                        label={t('Pitch Diameter')}
                         defaultUnit="in"
                         testId="spoolPitchDiameter"
                         labelAbove
@@ -755,18 +791,18 @@ export default function Linear() {
               {/* Load & Travel section */}
               <div className="flex flex-col gap-3 p-4">
                 <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Load &amp; Travel
+                  {t('Load & Travel')}
                 </h2>
                 <IOLine>
                   <MeasurementInput
                     stateHook={[load, setLoad]}
-                    label="Load"
+                    label={t('Load')}
                     testId="load"
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[angle, setAngle]}
-                    label="Angle"
+                    label={t('Angle')}
                     testId="angle"
                     labelAbove
                   />
@@ -774,8 +810,10 @@ export default function Linear() {
                 <IOLine>
                   <MeasurementInput
                     stateHook={[travelDistance, setTravelDistance]}
-                    label="Travel Distance"
-                    tooltip="The distance the elevator will travel. This is the distance from the starting position to the end position."
+                    label={t('Travel Distance')}
+                    tooltip={t(
+                      'The distance the elevator will travel. This is the distance from the starting position to the end position.',
+                    )}
                     testId="travelDistance"
                     labelAbove
                   />
@@ -786,20 +824,22 @@ export default function Linear() {
               {/* Limits section */}
               <div className="flex flex-col gap-3 p-4">
                 <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Limits
+                  {t('Limits')}
                 </h2>
                 <IOLine>
                   <MeasurementInput
                     stateHook={[statorLimit, setStatorLimit]}
-                    label="Stator Limit"
-                    tooltip="The current limit applied to the stator."
+                    label={t('Stator Limit')}
+                    tooltip={t('The current limit applied to the stator.')}
                     testId="statorLimit"
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[supplyLimit, setSupplyLimit]}
-                    label="Supply Limit"
-                    tooltip="The current limit applied to the supply (battery). This is *not* supported by REVLib, so make sure the supply power limit is higher than the stator power limit for REV motors."
+                    label={t('Supply Limit')}
+                    tooltip={t(
+                      'The current limit applied to the supply (battery). This is *not* supported by REVLib, so make sure the supply power limit is higher than the stator power limit for REV motors.',
+                    )}
                     testId="supplyLimit"
                     labelAbove
                   />
@@ -807,36 +847,44 @@ export default function Linear() {
                 <IOLine>
                   <MeasurementInput
                     stateHook={[supplyVoltage, setSupplyVoltage]}
-                    label="Supply Voltage"
-                    tooltip="The voltage available from the supply (battery) at rest."
+                    label={t('Supply Voltage')}
+                    tooltip={t(
+                      'The voltage available from the supply (battery) at rest.',
+                    )}
                     testId="supplyVoltage"
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[batteryResistance, setBatteryResistance]}
-                    label="Battery Resistance"
-                    tooltip="The effective resistance of the battery. Includes wire runs."
+                    label={t('Battery Resistance')}
+                    tooltip={t(
+                      'The effective resistance of the battery. Includes wire runs.',
+                    )}
                     testId="batteryResistance"
                     labelAbove
                   />
                 </IOLine>
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">Max Velocity</span>
+                    <span className="text-sm font-medium">
+                      {t('Max Velocity')}
+                    </span>
                     <BooleanInput
                       stateHook={[
                         enableCustomMaxVelocity,
                         setEnableCustomMaxVelocity,
                       ]}
-                      label="Custom"
+                      label={t('Custom')}
                       testId="enableCustomMaxVelocity"
                     />
                   </div>
                   {enableCustomMaxVelocity ? (
                     <MeasurementInput
                       stateHook={[maxVelocity, setMaxVelocity]}
-                      label="Custom"
-                      tooltip="Maximum trapezoidal profile velocity. Choose motor rotations per second to enter it in rotor units."
+                      label={t('Custom')}
+                      tooltip={t(
+                        'Maximum trapezoidal profile velocity. Choose motor rotations per second to enter it in rotor units.',
+                      )}
                       error={maxVelocityError}
                       testId="maxVelocity"
                       units={VELOCITY_UNITS}
@@ -844,7 +892,7 @@ export default function Linear() {
                   ) : (
                     <MeasurementDisplayOutput
                       state={effectiveMaxVelocity}
-                      label="Guessed"
+                      label={t('Guessed')}
                       defaultUnit="in/s"
                       units={VELOCITY_UNITS}
                       conversionFactor={rotationFactor}
@@ -854,22 +902,24 @@ export default function Linear() {
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium">
-                      Max Acceleration
+                      {t('Max Acceleration')}
                     </span>
                     <BooleanInput
                       stateHook={[
                         enableCustomMaxAcceleration,
                         setEnableCustomMaxAcceleration,
                       ]}
-                      label="Custom"
+                      label={t('Custom')}
                       testId="enableCustomMaxAcceleration"
                     />
                   </div>
                   {enableCustomMaxAcceleration ? (
                     <MeasurementInput
                       stateHook={[maxAcceleration, setMaxAcceleration]}
-                      label="Custom"
-                      tooltip="Maximum trapezoidal profile acceleration. Choose motor rotations per second squared to enter it in rotor units."
+                      label={t('Custom')}
+                      tooltip={t(
+                        'Maximum trapezoidal profile acceleration. Choose motor rotations per second squared to enter it in rotor units.',
+                      )}
                       error={maxAccelerationError}
                       testId="maxAcceleration"
                       units={ACCELERATION_UNITS}
@@ -877,7 +927,7 @@ export default function Linear() {
                   ) : (
                     <MeasurementDisplayOutput
                       state={effectiveMaxAcceleration}
-                      label="Guessed"
+                      label={t('Guessed')}
                       defaultUnit="in/s2"
                       units={ACCELERATION_UNITS}
                       conversionFactor={rotationFactor}
@@ -892,7 +942,7 @@ export default function Linear() {
                 <CollapsibleTrigger className="group flex cursor-pointer items-center gap-1">
                   <ChevronDownIcon className="size-3.5 -rotate-90 text-muted-foreground transition-transform duration-200 group-data-panel-open:rotate-0" />
                   <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    LQR Tuning
+                    {t('LQR Tuning')}
                   </h2>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="overflow-hidden data-open:animate-collapsible-down data-closed:animate-collapsible-up">
@@ -900,15 +950,19 @@ export default function Linear() {
                     <IOLine>
                       <MeasurementInput
                         stateHook={[qPosition, setQPosition]}
-                        label="Q Position"
-                        tooltip="Maximum tolerable position error (Bryson's rule). Smaller values make the controller more aggressive about correcting position error."
+                        label={t('Q Position')}
+                        tooltip={t(
+                          "Maximum tolerable position error (Bryson's rule). Smaller values make the controller more aggressive about correcting position error.",
+                        )}
                         testId="qPosition"
                         labelAbove
                       />
                       <MeasurementInput
                         stateHook={[qVelocity, setQVelocity]}
-                        label="Q Velocity"
-                        tooltip="Maximum tolerable velocity error (Bryson's rule). Smaller values make the controller more aggressive about correcting velocity error."
+                        label={t('Q Velocity')}
+                        tooltip={t(
+                          "Maximum tolerable velocity error (Bryson's rule). Smaller values make the controller more aggressive about correcting velocity error.",
+                        )}
                         testId="qVelocity"
                         labelAbove
                       />
@@ -916,15 +970,19 @@ export default function Linear() {
                     <IOLine>
                       <MeasurementInput
                         stateHook={[rVolts, setRVolts]}
-                        label="R (Volts)"
-                        tooltip="Maximum tolerable control effort in volts (Bryson's rule). Larger values reduce aggressiveness and limit output voltage."
+                        label={t('R (Volts)')}
+                        tooltip={t(
+                          "Maximum tolerable control effort in volts (Bryson's rule). Larger values reduce aggressiveness and limit output voltage.",
+                        )}
                         testId="rVolts"
                         labelAbove
                       />
                       <MeasurementInput
                         stateHook={[sensorDelay, setSensorDelay]}
-                        label="Sensor Delay"
-                        tooltip="The delay time for the sensor. This is used to compensate for the sensor delay."
+                        label={t('Sensor Delay')}
+                        tooltip={t(
+                          'The delay time for the sensor. This is used to compensate for the sensor delay.',
+                        )}
                         testId="sensorDelay"
                         labelAbove
                       />
@@ -932,8 +990,10 @@ export default function Linear() {
                     <IOLine>
                       <MeasurementInput
                         stateHook={[feedbackDt, setFeedbackDt]}
-                        label="Control Loop Period"
-                        tooltip="The period of the control loop that will run the PID controller (e.g. the main robot loop, or a faster onboard motor controller loop). Used to compute the discrete-time Feedback Gains below."
+                        label={t('Control Loop Period')}
+                        tooltip={t(
+                          'The period of the control loop that will run the PID controller (e.g. the main robot loop, or a faster onboard motor controller loop). Used to compute the discrete-time Feedback Gains below.',
+                        )}
                         testId="feedbackDt"
                         labelAbove
                       />
@@ -946,8 +1006,10 @@ export default function Linear() {
                           kalmanFilterPositionStdDev,
                           setKalmanFilterPositionStdDev,
                         ]}
-                        label="Kalman Filter Position Std Dev"
-                        tooltip="The standard deviation of the position error for the Kalman filter."
+                        label={t('Kalman Filter Position Std Dev')}
+                        tooltip={t(
+                          'The standard deviation of the position error for the Kalman filter.',
+                        )}
                         testId="kalmanFilterPositionStdDev"
                         labelAbove
                       />
@@ -956,8 +1018,10 @@ export default function Linear() {
                           kalmanFilterVelocityStdDev,
                           setKalmanFilterVelocityStdDev,
                         ]}
-                        label="Kalman Filter Velocity Std Dev"
-                        tooltip="The standard deviation of the velocity error for the Kalman filter."
+                        label={t('Kalman Filter Velocity Std Dev')}
+                        tooltip={t(
+                          'The standard deviation of the velocity error for the Kalman filter.',
+                        )}
                         testId="kalmanFilterVelocityStdDev"
                         labelAbove
                       />
@@ -966,8 +1030,10 @@ export default function Linear() {
                           kalmanFilterEncoderPositionStdDev,
                           setKalmanFilterEncoderPositionStdDev,
                         ]}
-                        label="Kalman Filter Encoder Position Std Dev"
-                        tooltip="The standard deviation of the encoder position error for the Kalman filter."
+                        label={t('Kalman Filter Encoder Position Std Dev')}
+                        tooltip={t(
+                          'The standard deviation of the encoder position error for the Kalman filter.',
+                        )}
                         testId="kalmanFilterEncoderPositionStdDev"
                         labelAbove
                       />
@@ -1002,21 +1068,21 @@ export default function Linear() {
                   <>
                     <MeasurementDisplayOutput
                       state={timeToGoal}
-                      label="Time to Goal"
+                      label={t('Time to Goal')}
                       defaultUnit="s"
                       testId="timeToGoal"
                     />
                     {stallLoad && (
                       <MeasurementDisplayOutput
                         state={stallLoad}
-                        label="Stall Load"
+                        label={t('Stall Load')}
                         defaultUnit="lbs"
                         testId="stallLoad"
                       />
                     )}
                     <MeasurementDisplayOutput
                       state={endError}
-                      label="End Error"
+                      label={t('End Error')}
                       defaultUnit="in"
                       testId="endError"
                     />
@@ -1026,7 +1092,7 @@ export default function Linear() {
               <div className="border-t" />
               <div className="p-4 pb-2">
                 <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Simulation
+                  {t('Simulation')}
                 </h2>
                 {isSimulating ? (
                   <Skeleton className="min-h-50 w-full rounded-md" />
@@ -1048,7 +1114,7 @@ export default function Linear() {
                           parseFloat(v.toPrecision(3)).toString()
                         }
                         label={{
-                          value: 'Time (s)',
+                          value: t('Time (s)'),
                           position: 'insideBottom',
                           offset: -15,
                         }}
@@ -1059,7 +1125,10 @@ export default function Linear() {
                           isMobile
                             ? undefined
                             : {
-                                value: `Velocity (${travelDistance.units()}/s) / Current (A)`,
+                                value: t(
+                                  'Velocity ({{unit}}/s) / Current (A)',
+                                  { unit: travelDistance.units() },
+                                ),
                                 angle: -90,
                                 position: 'insideLeft',
                                 offset: 15,
@@ -1074,7 +1143,9 @@ export default function Linear() {
                           isMobile
                             ? undefined
                             : {
-                                value: `Position (${travelDistance.units()})`,
+                                value: t('Position ({{unit}})', {
+                                  unit: travelDistance.units(),
+                                }),
                                 angle: 90,
                                 position: 'insideRight',
                                 offset: 15,
@@ -1099,35 +1170,39 @@ export default function Linear() {
                         wrapperStyle={{ paddingBottom: 20 }}
                       />
                       <Line
-                        name={`Position (${travelDistance.units()})`}
+                        name={t('Position ({{unit}})', {
+                          unit: travelDistance.units(),
+                        })}
                         dataKey="positionConverted"
                         yAxisId="right"
                         stroke="var(--chart-2)"
                         dot={false}
                       />
                       <Line
-                        name={`Velocity (${travelDistance.units()}/s)`}
+                        name={t('Velocity ({{unit}}/s)', {
+                          unit: travelDistance.units(),
+                        })}
                         dataKey="velocityConverted"
                         yAxisId="left"
                         stroke="var(--chart-3)"
                         dot={false}
                       />
                       <Line
-                        name="Stator Current (A)"
+                        name={t('Stator Current (A)')}
                         dataKey="statorCurrentDrawAmps"
                         yAxisId="left"
                         stroke="var(--chart-4)"
                         dot={false}
                       />
                       <Line
-                        name="Supply Current (A)"
+                        name={t('Supply Current (A)')}
                         dataKey="supplyCurrentDrawAmps"
                         yAxisId="left"
                         stroke="var(--chart-5)"
                         dot={false}
                       />
                       <Line
-                        name="Motor Applied Voltage (V)"
+                        name={t('Motor Applied Voltage (V)')}
                         dataKey="motorAppliedVoltageVolts"
                         yAxisId="left"
                         stroke="var(--chart-1)"
@@ -1148,7 +1223,7 @@ export default function Linear() {
                   testId="kA"
                   units={KA_UNITS}
                   conversionFactor={rotationFactor}
-                  tooltip={MOTOR_ROTATION_TOOLTIP}
+                  tooltip={t(MOTOR_ROTATION_TOOLTIP)}
                 />
                 <MeasurementDisplayOutput
                   state={kV}
@@ -1158,7 +1233,7 @@ export default function Linear() {
                   testId="kV"
                   units={KV_UNITS}
                   conversionFactor={rotationFactor}
-                  tooltip={MOTOR_ROTATION_TOOLTIP}
+                  tooltip={t(MOTOR_ROTATION_TOOLTIP)}
                 />
                 <MeasurementDisplayOutput
                   state={kG}
@@ -1172,23 +1247,23 @@ export default function Linear() {
               <div className="grid grid-cols-2 gap-2 p-4">
                 <MeasurementDisplayOutput
                   state={feedbackGains.kP}
-                  label="Feedback kP"
+                  label={t('Feedback kP')}
                   defaultUnit="V/m"
                   roundTo={3}
                   testId="feedbackKP"
                   units={KP_UNITS}
                   conversionFactor={rotationFactor}
-                  tooltip={MOTOR_ROTATION_TOOLTIP}
+                  tooltip={t(MOTOR_ROTATION_TOOLTIP)}
                 />
                 <MeasurementDisplayOutput
                   state={feedbackGains.kD}
-                  label="Feedback kD"
+                  label={t('Feedback kD')}
                   defaultUnit="V*s/m"
                   roundTo={3}
                   testId="feedbackKD"
                   units={KV_UNITS}
                   conversionFactor={rotationFactor}
-                  tooltip={MOTOR_ROTATION_TOOLTIP}
+                  tooltip={t(MOTOR_ROTATION_TOOLTIP)}
                 />
               </div>
             </section>
@@ -1201,7 +1276,7 @@ export default function Linear() {
         <div className="flex-1 border-t" />
         <BooleanInput
           stateHook={[optimizationEnabled, setOptimizationEnabled]}
-          label="Mechanism Optimization"
+          label={t('Mechanism Optimization')}
           testId="optimizationEnabled"
         />
         <div className="flex-1 border-t" />

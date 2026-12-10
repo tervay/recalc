@@ -17,6 +17,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '~/components/ui/tooltip';
+import { useT } from '~/i18n/react';
 import { convertAcrossDomains } from '~/lib/math/motorRotations';
 import Measurement from '~/lib/models/Measurement';
 import type { HasStateHook } from '~/lib/types/common';
@@ -66,6 +67,7 @@ export function MeasurementInput({
   labelAbove?: boolean;
   units?: string[];
 }) {
+  const t = useT();
   const [meas, setMeas] = stateHook;
   const inputId = useId();
 
@@ -181,7 +183,7 @@ export function MeasurementInput({
               className="rounded-l-none"
               data-testid={testId ? `select${testId}` : undefined}
             >
-              <SelectValue placeholder="Theme" />
+              <SelectValue placeholder={t('Unit')} />
             </SelectTrigger>
             <SelectContent>
               {kinds.map((kind) => (
@@ -255,6 +257,7 @@ export function MeasurementOutput({
   conversionFactor?: Measurement | null;
 }) {
   const inputId = useId();
+  const t = useT();
   const kinds = useMemo(
     () => units ?? Measurement.choices(state),
     [state, units],
@@ -324,7 +327,7 @@ export function MeasurementOutput({
             className="rounded-l-none"
             data-testid={testId ? `select${testId}` : undefined}
           >
-            <SelectValue placeholder="Theme" />
+            <SelectValue placeholder={t('Unit')} />
           </SelectTrigger>
           <SelectContent>
             {kinds.map((kind) => (

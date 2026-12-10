@@ -27,6 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from '~/components/ui/table';
+import { useT } from '~/i18n/react';
 import Measurement from '~/lib/models/Measurement';
 import {
   ALL_MOTORS,
@@ -107,6 +108,7 @@ function calculatePowerAtCurrent(
 export default function MotorTable() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [currentDraw, setCurrentDraw] = useState(new Measurement(60, 'A'));
+  const t = useT();
 
   const data = useMemo(
     () =>
@@ -124,7 +126,7 @@ export default function MotorTable() {
         id: 'name',
         header: ({ column }) => (
           <SortableHeader column={column} align="left">
-            Motor
+            {t('Motor')}
           </SortableHeader>
         ),
         cell: ({ row }) => (
@@ -142,7 +144,7 @@ export default function MotorTable() {
         accessorFn: (row) => row.motorSpecs.freeSpeed.to('rpm').scalar,
         id: 'freeSpeed',
         header: ({ column }) => (
-          <SortableHeader column={column}>Free Speed</SortableHeader>
+          <SortableHeader column={column}>{t('Free Speed')}</SortableHeader>
         ),
         cell: ({ row }) => {
           const speed = row.original.motorSpecs.freeSpeed;
@@ -160,7 +162,7 @@ export default function MotorTable() {
         accessorFn: (row) => row.motorSpecs.stallTorque.to('N m').scalar,
         id: 'stallTorque',
         header: ({ column }) => (
-          <SortableHeader column={column}>Stall Torque</SortableHeader>
+          <SortableHeader column={column}>{t('Stall Torque')}</SortableHeader>
         ),
         cell: ({ row }) => {
           const torque = row.original.motorSpecs.stallTorque;
@@ -178,7 +180,7 @@ export default function MotorTable() {
         accessorFn: (row) => row.motorSpecs.stallCurrent.to('A').scalar,
         id: 'stallCurrent',
         header: ({ column }) => (
-          <SortableHeader column={column}>Stall Current</SortableHeader>
+          <SortableHeader column={column}>{t('Stall Current')}</SortableHeader>
         ),
         cell: ({ row }) => {
           const current = row.original.motorSpecs.stallCurrent;
@@ -200,7 +202,7 @@ export default function MotorTable() {
           ).to('W').scalar,
         id: 'peakPower',
         header: ({ column }) => (
-          <SortableHeader column={column}>Peak Power</SortableHeader>
+          <SortableHeader column={column}>{t('Peak Power')}</SortableHeader>
         ),
         cell: ({ row }) => {
           return (
@@ -228,7 +230,7 @@ export default function MotorTable() {
             .to('W/lb').scalar,
         id: 'powerDensity',
         header: ({ column }) => (
-          <SortableHeader column={column}>Power Density</SortableHeader>
+          <SortableHeader column={column}>{t('Power Density')}</SortableHeader>
         ),
         cell: ({ row }) => {
           return (
@@ -253,7 +255,7 @@ export default function MotorTable() {
         accessorFn: (row) => row.motor.maxEfficiencyAtCurrentLimit(currentDraw),
         id: 'maxEfficiency',
         header: ({ column }) => (
-          <SortableHeader column={column}>Max Efficiency</SortableHeader>
+          <SortableHeader column={column}>{t('Max Efficiency')}</SortableHeader>
         ),
         cell: ({ row }) => {
           return (
@@ -271,7 +273,7 @@ export default function MotorTable() {
         accessorFn: (row) => row.motorSpecs.freeCurrent.to('A').scalar,
         id: 'freeCurrent',
         header: ({ column }) => (
-          <SortableHeader column={column}>Free Current</SortableHeader>
+          <SortableHeader column={column}>{t('Free Current')}</SortableHeader>
         ),
         cell: ({ row }) => {
           const current = row.original.motorSpecs.freeCurrent;
@@ -293,7 +295,7 @@ export default function MotorTable() {
         id: 'motorWeight',
         header: ({ column }) => (
           <SortableHeader column={column} align="center">
-            Weight
+            {t('Weight')}
           </SortableHeader>
         ),
         cell: ({ row }) => {
@@ -329,7 +331,7 @@ export default function MotorTable() {
         id: 'dataSource',
         header: ({ column }) => (
           <SortableHeader column={column} align="center">
-            Data From
+            {t('Data From')}
           </SortableHeader>
         ),
         cell: ({ row }) => {
@@ -341,7 +343,7 @@ export default function MotorTable() {
         },
       },
     ],
-    [currentDraw],
+    [currentDraw, t],
   );
 
   const table = useTable({
@@ -357,23 +359,25 @@ export default function MotorTable() {
   return (
     <div className="w-full space-y-3">
       <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-        Motor Comparison
+        {t('Motor Comparison')}
       </h2>
       <div className="overflow-hidden rounded-lg border border-border">
         <div className="flex flex-col gap-1 border-b bg-muted/20 p-4">
           <div className="max-w-60">
             <MeasurementInput
               stateHook={[currentDraw, setCurrentDraw]}
-              label="Current Draw"
-              tooltip="The current used to compute the Peak Power and Power Density columns below, and the ceiling on the current considered for Max Efficiency."
+              label={t('Current Draw')}
+              tooltip={t(
+                'The current used to compute the Peak Power and Power Density columns below, and the ceiling on the current considered for Max Efficiency.',
+              )}
               testId="currentDraw"
               labelAbove
             />
           </div>
           <p className="text-xs text-muted-foreground">
-            Sets the current at which the Peak Power and Power Density columns
-            below are calculated. Max Efficiency is the best efficiency
-            reachable without drawing more than this.
+            {t(
+              'Sets the current at which the Peak Power and Power Density columns below are calculated. Max Efficiency is the best efficiency reachable without drawing more than this.',
+            )}
           </p>
         </div>
         <Table>
@@ -413,7 +417,7 @@ export default function MotorTable() {
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No motors found.
+                  {t('No motors found.')}
                 </TableCell>
               </TableRow>
             )}

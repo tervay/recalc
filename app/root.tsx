@@ -1,6 +1,13 @@
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
-import { type ReactNode, useEffect } from 'react';
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
+import { useEffect } from 'react';
+import {
+  Links,
+  Meta,
+  Outlet,
+  ScrollRestoration,
+  Scripts,
+  useRevalidator,
+} from 'react-router';
 
 import '~/app.css';
 import motorIcon from '~/assets/motor.svg';
@@ -9,6 +16,8 @@ import { ErrorDisplay } from '~/components/recalc/errorDisplay';
 import Nav from '~/components/recalc/nav';
 import { SidebarInset, SidebarProvider } from '~/components/ui/sidebar';
 import { Warning } from '~/components/ui/warning';
+import { DEFAULT_LOCALE } from '~/i18n/locale';
+import { applyLocalePreference } from '~/i18n/store';
 import { THEME_COLORS, themeInitScript } from '~/lib/theme';
 
 import type { Route } from '.react-router/types/app/+types/root';
@@ -19,6 +28,25 @@ function AnalyticsScript() {
       initAnalytics();
     });
   }, []);
+
+  return null;
+}
+
+/**
+ * Re-apply a saved language choice after hydration. The prerendered HTML is
+ * always in the default locale, so this must run as an effect rather than at
+ * render time to keep hydration identical. A changed locale also revalidates
+ * the route so its `meta()` title/description are recomputed in that language
+ * (the prerendered head is Chinese until then).
+ */
+function LocalePreference() {
+  const revalidator = useRevalidator();
+
+  useEffect(() => {
+    if (applyLocalePreference()) {
+      void revalidator.revalidate();
+    }
+  }, [revalidator]);
 
   return null;
 }
@@ -37,15 +65,16 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
-export function Layout({ children }: { children: ReactNode }) {
+export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={DEFAULT_LOCALE} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content={THEME_COLORS.light} />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <AnalyticsScript />
+        <LocalePreference />
         <Meta />
         <Links />
       </head>

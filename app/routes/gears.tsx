@@ -5,37 +5,48 @@ import CalcHeading from '~/components/recalc/calcHeading';
 import { GearTable } from '~/components/recalc/gearTable';
 import { MeasurementDisplayOutput } from '~/components/recalc/io/measurement';
 import NumberInput from '~/components/recalc/io/number';
+import { getT } from '~/i18n/i18n';
+import { useT } from '~/i18n/react';
+import { getLocale } from '~/i18n/store';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import { calculateSpacing } from '~/lib/math/gears';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
 import { NumberParam } from '~/lib/types/queryParams';
 
-const GEARS_PATH = '/gears';
-const GEARS_TITLE = calcTitle('Gear Calculator');
-const GEARS_NAME = 'Gears Calculator';
-const GEARS_DESCRIPTION =
-  'Calculate gear drive configurations for FRC and FTC robots. Determine gear ratios, center-to-center distances, and mesh compatibility.';
+import type { Route } from '.react-router/types/app/routes/+types/gears';
 
-export function meta() {
+const GEARS_PATH = '/gears';
+
+export function meta(_: Route.MetaArgs) {
+  const locale = getLocale();
+  const t = getT(locale);
+  const name = t('Gears Calculator');
+  const description = t(
+    'Calculate gear drive configurations for FRC and FTC robots. Determine gear ratios, center-to-center distances, and mesh compatibility.',
+  );
+
   return [
     ...buildMeta({
       path: GEARS_PATH,
-      title: GEARS_TITLE,
-      description: GEARS_DESCRIPTION,
+      title: calcTitle(name),
+      description,
+      locale,
     }),
     {
       'script:ld+json': buildJsonLd(
         buildWebPage({
           url: pageUrl(GEARS_PATH),
-          name: GEARS_NAME,
-          description: GEARS_DESCRIPTION,
-          breadcrumbLabel: GEARS_NAME,
+          name,
+          description,
+          breadcrumbLabel: name,
+          locale,
         }),
         buildCalculatorApp({
           url: pageUrl(GEARS_PATH),
-          name: GEARS_NAME,
-          description: GEARS_DESCRIPTION,
+          name,
+          description,
+          locale,
         }),
       ),
     },
@@ -58,6 +69,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 export default function Gears() {
   const queryParams = useQueryParams(DEFAULT_PARAMS);
+  const t = useT();
 
   const [gear1Teeth, setGear1Teeth] = useState(queryParams.gear1Teeth);
   const [gear2Teeth, setGear2Teeth] = useState(queryParams.gear2Teeth);
@@ -77,7 +89,7 @@ export default function Gears() {
   return (
     <div>
       <CalcHeading
-        title="Gears Calculator"
+        titleKey="Gears Calculator"
         getSerializedState={() => serializedState}
       />
       <div className="flex flex-wrap gap-6 px-1">
@@ -86,20 +98,20 @@ export default function Gears() {
           {/* Parameters */}
           <div className="rounded-xl border bg-muted/20 p-4 shadow-sm">
             <div className="mb-3">
-              <SectionLabel>Parameters</SectionLabel>
+              <SectionLabel>{t('Parameters')}</SectionLabel>
             </div>
             <div className="flex flex-col gap-y-3">
               <div className="flex flex-wrap gap-x-4 gap-y-3 *:grow *:basis-48">
                 <NumberInput
                   stateHook={[gear1Teeth, setGear1Teeth]}
-                  label="Gear 1 Teeth"
+                  label={t('Gear 1 Teeth')}
                   testId="gear1Teeth"
                   labelAbove
                   min={1}
                 />
                 <NumberInput
                   stateHook={[gear2Teeth, setGear2Teeth]}
-                  label="Gear 2 Teeth"
+                  label={t('Gear 2 Teeth')}
                   testId="gear2Teeth"
                   labelAbove
                   min={1}
@@ -108,7 +120,7 @@ export default function Gears() {
               <div className="flex flex-wrap gap-x-4 gap-y-3 *:grow *:basis-48">
                 <NumberInput
                   stateHook={[gearDP, setGearDP]}
-                  label="Gear DP"
+                  label={t('Gear DP')}
                   testId="gearDP"
                   labelAbove
                 />
@@ -118,7 +130,7 @@ export default function Gears() {
 
           <MeasurementDisplayOutput
             state={spacing}
-            label="Center Distance"
+            label={t('Center Distance')}
             defaultUnit="in"
             testId="spacing"
           />
@@ -127,19 +139,22 @@ export default function Gears() {
           <div className="flex gap-3 rounded-lg border border-yellow-500/30 bg-yellow-500/5 px-4 py-3 text-sm text-muted-foreground">
             <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
             <p>
-              Many smaller gears have a different pitch diameter than their
-              tooth count.{' '}
+              {t(
+                'Many smaller gears have a different pitch diameter than their tooth count.',
+              )}{' '}
               <span className="font-medium text-foreground">
-                This calculator does not account for this.
+                {t('This calculator does not account for this.')}
               </span>{' '}
-              For example,{' '}
+              {t('For example,')}{' '}
               <a
                 href="https://wcproducts.com/products/wcp-1720"
                 className="underline underline-offset-4 hover:text-foreground"
               >
                 WCP-1720
               </a>{' '}
-              has 16t but an 18t center distance — use 18t in this calculator.
+              {t(
+                'has 16t but an 18t center distance — use 18t in this calculator.',
+              )}
             </p>
           </div>
         </div>

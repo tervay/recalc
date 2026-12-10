@@ -21,6 +21,9 @@ import { Button } from '~/components/ui/button';
 import { ButtonGroup } from '~/components/ui/button-group';
 import { type ChartConfig, ChartContainer } from '~/components/ui/chart';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
+import { getT, type TranslateFn } from '~/i18n/i18n';
+import { useT } from '~/i18n/react';
+import { getLocale } from '~/i18n/store';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
@@ -31,38 +34,46 @@ import {
 import type * as MotorsWorker from '~/lib/math/motors.worker';
 import Measurement from '~/lib/models/Measurement';
 import Motor, { ALL_MOTORS } from '~/lib/models/Motor';
-import { buildMeta, pageUrl } from '~/lib/seo';
+import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
 import {
   MeasurementParam,
   MotorNameParam,
   StringParam,
 } from '~/lib/types/queryParams';
 
-const MOTORS_PATH = '/motors';
-const MOTORS_TITLE = 'FRC Motor Comparison & Specs | ReCalc';
-const MOTORS_NAME = 'Motors Reference';
-const MOTORS_DESCRIPTION =
-  'Compare FRC motor specifications and performance curves. View stall torque, free speed, efficiency, and power curves for common FRC motors.';
+import type { Route } from '.react-router/types/app/routes/+types/motors';
 
-export function meta() {
+const MOTORS_PATH = '/motors';
+
+export function meta(_: Route.MetaArgs) {
+  const locale = getLocale();
+  const t = getT(locale);
+  const name = t('Motors');
+  const description = t(
+    'Compare FRC motor specifications and performance curves. View stall torque, free speed, efficiency, and power curves for common FRC motors.',
+  );
+
   return [
     ...buildMeta({
       path: MOTORS_PATH,
-      title: MOTORS_TITLE,
-      description: MOTORS_DESCRIPTION,
+      title: calcTitle(name),
+      description,
+      locale,
     }),
     {
       'script:ld+json': buildJsonLd(
         buildWebPage({
           url: pageUrl(MOTORS_PATH),
-          name: MOTORS_NAME,
-          description: MOTORS_DESCRIPTION,
-          breadcrumbLabel: MOTORS_NAME,
+          name,
+          description,
+          breadcrumbLabel: name,
+          locale,
         }),
         buildCalculatorApp({
           url: pageUrl(MOTORS_PATH),
-          name: MOTORS_NAME,
-          description: MOTORS_DESCRIPTION,
+          name,
+          description,
+          locale,
         }),
       ),
     },
@@ -90,11 +101,13 @@ function lineName(
   return disambiguate ? `${metricLabel} — ${motorName}` : metricLabel;
 }
 
-const CHART_CONFIG = {
-  currentDrawAmps: { label: 'Current (A)', color: 'var(--chart-1)' },
-  torqueNewtonMeters: { label: 'Torque (N·m)', color: 'var(--chart-2)' },
-  efficiencyPercent: { label: 'Efficiency (%)', color: 'var(--chart-3)' },
-} satisfies ChartConfig;
+function buildChartConfig(t: TranslateFn): ChartConfig {
+  return {
+    currentDrawAmps: { label: t('Current (A)'), color: 'var(--chart-1)' },
+    torqueNewtonMeters: { label: t('Torque (N·m)'), color: 'var(--chart-2)' },
+    efficiencyPercent: { label: t('Efficiency (%)'), color: 'var(--chart-3)' },
+  };
+}
 
 // Constructed lazily (not at module scope) so importing this route module
 // never touches the `Worker` global — required for prerendering, where the
@@ -122,6 +135,8 @@ type WpilibMotorSimState = MotorsWorker.WpilibMotorSimState;
 const EMPTY_MOTOR_STATES: WpilibMotorSimState[] = [];
 
 export default function Motors() {
+  const t = useT();
+  const chartConfig = useMemo(() => buildChartConfig(t), [t]);
   const queryParams = useQueryParams(DEFAULT_PARAMS);
 
   const [selectedMotor, setSelectedMotor] = useState(queryParams.motor);
@@ -243,7 +258,7 @@ export default function Motors() {
   return (
     <div>
       <CalcHeading
-        title="Motor Calculator"
+        titleKey="Motor Calculator"
         getSerializedState={() => serializedState}
       />
 
@@ -253,12 +268,12 @@ export default function Motors() {
             {/* Motor section */}
             <div className="flex flex-col gap-3 p-4">
               <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Motor
+                {t('Motor')}
               </h2>
               <IOLine>
                 <MotorNameSelect
                   stateHook={[selectedMotor, setSelectedMotor]}
-                  label="Motor"
+                  label={t('Motor')}
                   testId="motor"
                   labelAbove
                 />
@@ -268,7 +283,7 @@ export default function Motors() {
                 <div className="flex flex-row items-end gap-2">
                   <MotorNameSelect
                     stateHook={[selectedMotorB, setSelectedMotorB]}
-                    label="Compare To"
+                    label={t('Compare To')}
                     testId="motorB"
                     labelAbove
                     triggerClassName="w-full"
@@ -291,7 +306,7 @@ export default function Motors() {
                   className="self-start"
                 >
                   <Plus className="h-4 w-4" />
-                  Add motor to compare
+                  {t('Add motor to compare')}
                 </Button>
               )}
             </div>
@@ -300,18 +315,18 @@ export default function Motors() {
             {/* Current Limits section */}
             <div className="flex flex-col gap-3 p-4">
               <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Current Limits
+                {t('Current Limits')}
               </h2>
               <IOLine>
                 <MeasurementInput
                   stateHook={[statorLimit, setStatorLimit]}
-                  label="Stator Limit"
+                  label={t('Stator Limit')}
                   testId="statorLimit"
                   labelAbove
                 />
                 <MeasurementInput
                   stateHook={[supplyLimit, setSupplyLimit]}
-                  label="Supply Limit"
+                  label={t('Supply Limit')}
                   testId="supplyLimit"
                   labelAbove
                 />
@@ -322,18 +337,18 @@ export default function Motors() {
             {/* Voltage section */}
             <div className="flex flex-col gap-3 p-4">
               <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Voltage
+                {t('Voltage')}
               </h2>
               <IOLine>
                 <MeasurementInput
                   stateHook={[statorVoltage, setStatorVoltage]}
-                  label="Stator Voltage"
+                  label={t('Stator Voltage')}
                   testId="statorVoltage"
                   labelAbove
                 />
                 <MeasurementInput
                   stateHook={[supplyVoltage, setSupplyVoltage]}
-                  label="Supply Voltage"
+                  label={t('Supply Voltage')}
                   testId="supplyVoltage"
                   labelAbove
                 />
@@ -351,7 +366,7 @@ export default function Motors() {
                 data-testid="xAxisModeAbsolute"
                 aria-pressed={xAxisMode === 'absolute'}
               >
-                Absolute Free Speed
+                {t('Absolute Free Speed')}
               </Button>
               <Button
                 variant={xAxisMode === 'relative' ? 'default' : 'outline'}
@@ -359,7 +374,7 @@ export default function Motors() {
                 data-testid="xAxisModeRelative"
                 aria-pressed={xAxisMode === 'relative'}
               >
-                Relative Free Speed
+                {t('Relative Free Speed')}
               </Button>
               <Button
                 variant={xAxisMode === 'geared' ? 'default' : 'outline'}
@@ -367,12 +382,12 @@ export default function Motors() {
                 data-testid="xAxisModeGeared"
                 aria-pressed={xAxisMode === 'geared'}
               >
-                Geared to Same Speed
+                {t('Geared to Same Speed')}
               </Button>
             </ButtonGroup>
           </div>
           <ChartContainer
-            config={CHART_CONFIG}
+            config={chartConfig}
             className="aspect-auto h-105 w-full"
           >
             <LineChart
@@ -390,8 +405,8 @@ export default function Motors() {
                 label={{
                   value:
                     xAxisMode === 'relative'
-                      ? 'Percent of Free Speed (%)'
-                      : 'Angular Velocity (RPM)',
+                      ? t('Percent of Free Speed (%)')
+                      : t('Angular Velocity (RPM)'),
                   position: 'insideBottom',
                   offset: -15,
                 }}
@@ -399,7 +414,7 @@ export default function Motors() {
               <YAxis
                 yAxisId="current"
                 label={{
-                  value: 'Current (A)',
+                  value: t('Current (A)'),
                   angle: -90,
                   position: 'insideLeft',
                   offset: 15,
@@ -410,7 +425,7 @@ export default function Motors() {
                 yAxisId="torque"
                 orientation="right"
                 label={{
-                  value: 'Torque (N·m)',
+                  value: t('Torque (N·m)'),
                   angle: 90,
                   position: 'insideRight',
                   offset: 15,
@@ -424,7 +439,7 @@ export default function Motors() {
                 width={40}
                 tickFormatter={(v: number) => `${v}%`}
                 label={{
-                  value: 'Efficiency (%)',
+                  value: t('Efficiency (%)'),
                   angle: 90,
                   position: 'insideRight',
                   offset: 15,
@@ -450,7 +465,7 @@ export default function Motors() {
                 wrapperStyle={{ paddingBottom: 20 }}
               />
               <Line
-                name={lineName('Current (A)', selectedMotor, hasMotorB)}
+                name={lineName(t('Current (A)'), selectedMotor, hasMotorB)}
                 dataKey="aCurrentDrawAmps"
                 yAxisId="current"
                 dot={false}
@@ -459,7 +474,7 @@ export default function Motors() {
                 connectNulls={false}
               />
               <Line
-                name={lineName('Torque (N·m)', selectedMotor, hasMotorB)}
+                name={lineName(t('Torque (N·m)'), selectedMotor, hasMotorB)}
                 dataKey="aTorqueNewtonMeters"
                 yAxisId="torque"
                 dot={false}
@@ -468,7 +483,7 @@ export default function Motors() {
                 connectNulls={false}
               />
               <Line
-                name={lineName('Efficiency (%)', selectedMotor, hasMotorB)}
+                name={lineName(t('Efficiency (%)'), selectedMotor, hasMotorB)}
                 dataKey="aEfficiencyPercent"
                 yAxisId="efficiency"
                 dot={false}
@@ -479,7 +494,7 @@ export default function Motors() {
               {hasMotorB && motorBSpec && (
                 <>
                   <Line
-                    name={lineName('Current (A)', selectedMotorB, true)}
+                    name={lineName(t('Current (A)'), selectedMotorB, true)}
                     dataKey="bCurrentDrawAmps"
                     yAxisId="current"
                     dot={false}
@@ -489,7 +504,7 @@ export default function Motors() {
                     connectNulls={false}
                   />
                   <Line
-                    name={lineName('Torque (N·m)', selectedMotorB, true)}
+                    name={lineName(t('Torque (N·m)'), selectedMotorB, true)}
                     dataKey="bTorqueNewtonMeters"
                     yAxisId="torque"
                     dot={false}
@@ -499,7 +514,7 @@ export default function Motors() {
                     connectNulls={false}
                   />
                   <Line
-                    name={lineName('Efficiency (%)', selectedMotorB, true)}
+                    name={lineName(t('Efficiency (%)'), selectedMotorB, true)}
                     dataKey="bEfficiencyPercent"
                     yAxisId="efficiency"
                     dot={false}

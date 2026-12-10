@@ -12,6 +12,9 @@ import { RatioInput } from '~/components/recalc/io/ratio';
 import { SwerveQuickSet } from '~/components/recalc/swerveQuickSet';
 import { WheelTable } from '~/components/recalc/wheelTable';
 import { Button } from '~/components/ui/button';
+import { getT } from '~/i18n/i18n';
+import { useT } from '~/i18n/react';
+import { getLocale } from '~/i18n/store';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
@@ -32,30 +35,36 @@ import {
 const ROLLER_DIAMETER_TOLERANCE = new Measurement(0.1, 'in');
 
 const INTAKE_PATH = '/intake';
-const INTAKE_TITLE = calcTitle('Intake Calculator');
-const INTAKE_NAME = 'Intake Calculator';
-const INTAKE_DESCRIPTION =
-  'Calculate intake roller mechanisms for FRC and FTC robots. Model surface speed, motor requirements, and compression for game piece collection.';
 
 export function meta() {
+  const locale = getLocale();
+  const t = getT(locale);
+  const name = t('Intake Calculator');
+  const description = t(
+    'Calculate intake roller mechanisms for FRC and FTC robots. Model surface speed, motor requirements, and compression for game piece collection.',
+  );
+
   return [
     ...buildMeta({
       path: INTAKE_PATH,
-      title: INTAKE_TITLE,
-      description: INTAKE_DESCRIPTION,
+      title: calcTitle(name),
+      description,
+      locale,
     }),
     {
       'script:ld+json': buildJsonLd(
         buildWebPage({
           url: pageUrl(INTAKE_PATH),
-          name: INTAKE_NAME,
-          description: INTAKE_DESCRIPTION,
-          breadcrumbLabel: INTAKE_NAME,
+          name,
+          description,
+          breadcrumbLabel: name,
+          locale,
         }),
         buildCalculatorApp({
           url: pageUrl(INTAKE_PATH),
-          name: INTAKE_NAME,
-          description: INTAKE_DESCRIPTION,
+          name,
+          description,
+          locale,
         }),
       ),
     },
@@ -73,6 +82,7 @@ const DEFAULT_PARAMS = {
 };
 
 export default function Intake() {
+  const t = useT();
   const queryParams = useQueryParams(DEFAULT_PARAMS);
 
   const [motor, setMotor] = useState(queryParams.motor);
@@ -131,7 +141,7 @@ export default function Intake() {
   return (
     <div>
       <CalcHeading
-        title="Intake Calculator"
+        titleKey="Intake Calculator"
         getSerializedState={() => serializedState}
       />
       <div className="flex flex-row flex-wrap gap-6 px-1">
@@ -140,7 +150,7 @@ export default function Intake() {
             {/* Motor & Gearing section */}
             <div className="flex flex-col gap-3 p-4">
               <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Motor &amp; Gearing
+                {t('Motor & Gearing')}
               </h2>
               <IOLine>
                 <MotorInput
@@ -162,20 +172,24 @@ export default function Intake() {
             {/* Roller section */}
             <div className="flex flex-col gap-3 p-4">
               <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Roller
+                {t('Roller')}
               </h2>
               <IOLine>
                 <MeasurementInput
                   stateHook={[rollerDiameter, setRollerDiameter]}
-                  label="Roller Diameter"
-                  tooltip="Diameter of the roller wheels/drum/etc that is moving the game piece."
+                  label={t('Roller Diameter')}
+                  tooltip={t(
+                    'Diameter of the roller wheels/drum/etc that is moving the game piece.',
+                  )}
                   testId="rollerDiameter"
                   labelAbove
                 />
                 <MeasurementInput
                   stateHook={[travelDistance, setTravelDistance]}
-                  label="Travel Distance"
-                  tooltip="Distance the game piece is intended to travel across the intake."
+                  label={t('Travel Distance')}
+                  tooltip={t(
+                    'Distance the game piece is intended to travel across the intake.',
+                  )}
                   testId="travelDistance"
                   labelAbove
                 />
@@ -183,8 +197,8 @@ export default function Intake() {
               <IOLine>
                 <MeasurementInput
                   stateHook={[statorCurrentLimit, setStatorCurrentLimit]}
-                  label="Stator Current Limit"
-                  tooltip="The maximum current the stator can draw."
+                  label={t('Stator Current Limit')}
+                  tooltip={t('The maximum current the stator can draw.')}
                   testId="statorCurrentLimit"
                   labelAbove
                 />
@@ -195,7 +209,7 @@ export default function Intake() {
             {/* Reverse Calculation section */}
             <div className="flex flex-col gap-3 p-4">
               <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Reverse Calculation
+                {t('Reverse Calculation')}
               </h2>
               <SwerveQuickSet
                 driveMotorStateHook={[driveMotor, setDriveMotor]}
@@ -204,8 +218,8 @@ export default function Intake() {
               <IOLine>
                 <MeasurementInput
                   stateHook={[drivetrainSpeed, setDrivetrainSpeed]}
-                  label="Drivetrain Speed"
-                  tooltip="The floor speed of your drivetrain."
+                  label={t('Drivetrain Speed')}
+                  tooltip={t('The floor speed of your drivetrain.')}
                   testId="drivetrainSpeed"
                   labelAbove
                 />
@@ -217,18 +231,19 @@ export default function Intake() {
             <div className="flex flex-col gap-3 p-4">
               <div>
                 <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Recommended Ratios per Motor
+                  {t('Recommended Ratios per Motor')}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  The recommended ratio is the ratio at which the rollers will
-                  spin at twice the drivetrain speed.
+                  {t(
+                    'The recommended ratio is the ratio at which the rollers will spin at twice the drivetrain speed.',
+                  )}
                 </p>
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-3 px-2 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  <span className="flex-1">Motor</span>
-                  <span className="w-14 text-right">Ratio</span>
-                  <span className="w-24 text-right">Stall Torque</span>
+                  <span className="flex-1">{t('Motor')}</span>
+                  <span className="w-14 text-right">{t('Ratio')}</span>
+                  <span className="w-24 text-right">{t('Stall Torque')}</span>
                   <span className="w-14" />
                 </div>
                 {allRecommendedRatiosAndStallTorques
@@ -276,7 +291,7 @@ export default function Intake() {
                             );
                           }}
                         >
-                          Set
+                          {t('Set')}
                         </Button>
                       </div>
                     );
@@ -290,8 +305,8 @@ export default function Intake() {
           <IOLine>
             <MeasurementOutput
               state={surfaceSpeed}
-              label="Linear Speed"
-              tooltip="Surface speed of the wheels moving the game piece."
+              label={t('Linear Speed')}
+              tooltip={t('Surface speed of the wheels moving the game piece.')}
               defaultUnit="ft/s"
               roundTo={1}
               testId="surfaceSpeed"
@@ -301,8 +316,10 @@ export default function Intake() {
           <IOLine>
             <MeasurementOutput
               state={timeToGoal}
-              label="Time to Goal"
-              tooltip="Time required for the game piece to travel the distance specified."
+              label={t('Time to Goal')}
+              tooltip={t(
+                'Time required for the game piece to travel the distance specified.',
+              )}
               defaultUnit="s"
               roundTo={2}
               testId="timeToGoal"

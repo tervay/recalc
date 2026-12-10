@@ -39,6 +39,7 @@
     "comlink": "4.4.2",
     "es-toolkit": "1.53.2",
     "fast-cartesian": "9.0.1",
+    "i18next": "27.2.11",
     "isbot": "5.2.5",
     "js-quantities": "1.9.0",
     "motion": "14.14.0",

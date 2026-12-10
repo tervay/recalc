@@ -23,6 +23,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '~/components/ui/popover';
+import { getT } from '~/i18n/i18n';
+import { useT } from '~/i18n/react';
+import { getLocale } from '~/i18n/store';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
@@ -45,33 +48,41 @@ import {
   NumberParam,
 } from '~/lib/types/queryParams';
 
+import type { Route } from '.react-router/types/app/routes/+types/belts';
+
 const BELT_PATH = '/belts';
-const BELT_TITLE = calcTitle('Belt Calculator');
-const BELT_NAME = 'Belt Calculator';
 const FRC_DESIGN_BELTS_URL =
   'https://frcdesign.org/learning-course/stage1/1b/belts/';
-const BELT_DESCRIPTION =
-  'Calculate optimal belt drive configurations for FRC and FTC robots. Find center-to-center distances, belt lengths, and compatible pulley combinations.';
 
-export function meta() {
+export function meta(_: Route.MetaArgs) {
+  const locale = getLocale();
+  const t = getT(locale);
+  const name = t('Belt Calculator');
+  const description = t(
+    'Calculate optimal belt drive configurations for FRC and FTC robots. Find center-to-center distances, belt lengths, and compatible pulley combinations.',
+  );
+
   return [
     ...buildMeta({
       path: BELT_PATH,
-      title: BELT_TITLE,
-      description: BELT_DESCRIPTION,
+      title: calcTitle(name),
+      description,
+      locale,
     }),
     {
       'script:ld+json': buildJsonLd(
         buildWebPage({
           url: pageUrl(BELT_PATH),
-          name: BELT_NAME,
-          description: BELT_DESCRIPTION,
-          breadcrumbLabel: BELT_NAME,
+          name,
+          description,
+          breadcrumbLabel: name,
+          locale,
         }),
         buildCalculatorApp({
           url: pageUrl(BELT_PATH),
-          name: BELT_NAME,
-          description: BELT_DESCRIPTION,
+          name,
+          description,
+          locale,
         }),
       ),
     },
@@ -90,10 +101,12 @@ const DEFAULT_PARAMS = {
 };
 
 function SuggestedBadge() {
+  const t = useT();
+
   return (
     <span className="flex items-center gap-1 rounded border border-green-500/20 bg-green-500/10 px-1.5 py-0.5 text-xs font-medium text-green-800 dark:text-green-400">
       <CheckIcon className="size-3" />
-      Suggested
+      {t('Suggested')}
     </span>
   );
 }
@@ -105,6 +118,7 @@ function OnshapeImport({
 }) {
   const [text, setText] = useState('');
   const [invalid, setInvalid] = useState(false);
+  const t = useT();
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,14 +132,14 @@ function OnshapeImport({
   return (
     <div className="flex flex-col gap-2 rounded-md border border-dashed bg-background/50 p-3">
       <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        Import from Onshape
+        {t('Import from Onshape')}
       </span>
       <form className="flex gap-2" onSubmit={submit}>
         <Input
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="#BeltCTC_5mm(70, 24, 16)"
-          aria-label="Onshape BeltCTC expression"
+          aria-label={t('Onshape BeltCTC expression')}
           aria-invalid={invalid}
           data-testid="onshapeImport"
         />
@@ -134,7 +148,7 @@ function OnshapeImport({
           variant="outline"
           data-testid="onshapeImportButton"
         >
-          Import
+          {t('Import')}
         </Button>
       </form>
       {invalid && (
@@ -142,20 +156,22 @@ function OnshapeImport({
           className="text-xs text-destructive"
           data-testid="onshapeImportError"
         >
-          Expected e.g. #BeltCTC_5mm(70, 24, 16). Supported: 3mm, 5mm, RT25.
+          {t(
+            'Expected e.g. #BeltCTC_5mm(70, 24, 16). Supported: 3mm, 5mm, RT25.',
+          )}
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Paste a #BeltCTC expression from the Onshape Origin Cube. See the{' '}
+        {t('Paste a #BeltCTC expression from the Onshape Origin Cube. See the')}{' '}
         <a
           href={FRC_DESIGN_BELTS_URL}
           target="_blank"
           rel="noreferrer"
           className="underline hover:text-foreground"
         >
-          FRCDesign belt guide
+          {t('FRCDesign belt guide')}
         </a>{' '}
-        for how to use it in Onshape.
+        {t('for how to use it in Onshape.')}
       </p>
     </div>
   );
@@ -169,6 +185,7 @@ function CopyOnshapeButton({
   testPrefix: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const t = useT();
 
   const copy = () => {
     void navigator.clipboard.writeText(expression).then(() => {
@@ -186,7 +203,7 @@ function CopyOnshapeButton({
         title={expression}
         data-testid={`${testPrefix}CopyOnshape`}
       >
-        {copied ? 'Copied!' : 'Copy Onshape'}
+        {copied ? t('Copied!') : t('Copy Onshape')}
       </Button>
       <Popover>
         <PopoverTrigger
@@ -194,7 +211,7 @@ function CopyOnshapeButton({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="About Onshape export"
+              aria-label={t('About Onshape export')}
               data-testid={`${testPrefix}OnshapeHelp`}
             >
               <CircleQuestionMarkIcon />
@@ -203,16 +220,18 @@ function CopyOnshapeButton({
         />
         <PopoverContent className="font-normal">
           <p>
-            Copies a #BeltCTC expression for the Onshape Origin Cube. Read the{' '}
+            {t(
+              'Copies a #BeltCTC expression for the Onshape Origin Cube. Read the',
+            )}{' '}
             <a
               href={FRC_DESIGN_BELTS_URL}
               target="_blank"
               rel="noreferrer"
               className="underline"
             >
-              FRCDesign belt guide
+              {t('FRCDesign belt guide')}
             </a>{' '}
-            to learn how to use it.
+            {t('to learn how to use it.')}
           </p>
         </PopoverContent>
       </Popover>
@@ -230,6 +249,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 export default function Belts() {
   const queryParams = useQueryParams(DEFAULT_PARAMS);
+  const t = useT();
 
   const [customBeltTeeth, setCustomBeltTeeth] = useState(
     queryParams.customBeltTeeth,
@@ -346,7 +366,7 @@ export default function Belts() {
   return (
     <div>
       <CalcHeading
-        title="Belt Calculator"
+        titleKey="Belt Calculator"
         getSerializedState={() => serializedState}
       />
       <div className="flex flex-wrap gap-6 px-1">
@@ -355,7 +375,7 @@ export default function Belts() {
           {/* Parameters */}
           <div className="rounded-xl border bg-muted/20 p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between">
-              <SectionLabel>Parameters</SectionLabel>
+              <SectionLabel>{t('Parameters')}</SectionLabel>
               <div className="flex items-center gap-3">
                 <Button
                   variant={showOnshapeImport ? 'default' : 'outline'}
@@ -364,11 +384,11 @@ export default function Belts() {
                   onClick={() => setShowOnshapeImport(!showOnshapeImport)}
                   data-testid="onshapeImportToggle"
                 >
-                  Import from Onshape
+                  {t('Import from Onshape')}
                 </Button>
                 <BooleanInput
                   stateHook={[useCustomBelt, setUseCustomBelt]}
-                  label="Use Custom Belt"
+                  label={t('Use Custom Belt')}
                   testId="enableCustomBelt"
                 />
               </div>
@@ -409,13 +429,13 @@ export default function Belts() {
               <div className="flex flex-wrap gap-x-4 gap-y-3 *:grow *:basis-48">
                 <MeasurementInput
                   stateHook={[pitch, setPitch]}
-                  label="Pitch"
+                  label={t('Pitch')}
                   testId="pitch"
                   labelAbove
                 />
                 <NumberInput
                   stateHook={[toothIncrement, setToothIncrement]}
-                  label="Tooth Increment"
+                  label={t('Tooth Increment')}
                   testId="beltToothIncrement"
                   labelAbove
                 />
@@ -424,13 +444,13 @@ export default function Belts() {
                 <div className="flex flex-wrap gap-x-4 gap-y-3 *:grow *:basis-48">
                   <NumberInput
                     stateHook={[customBeltTeeth, setCustomBeltTeeth]}
-                    label="Custom Belt Teeth"
+                    label={t('Custom Belt Teeth')}
                     testId="specificBeltTeeth"
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[extraCenter, setExtraCenter]}
-                    label="Extra Center"
+                    label={t('Extra Center')}
                     testId="extraCenter"
                     labelAbove
                   />
@@ -439,13 +459,13 @@ export default function Belts() {
                 <div className="flex flex-wrap gap-x-4 gap-y-3 *:grow *:basis-48">
                   <MeasurementInput
                     stateHook={[desiredCenter, setDesiredCenter]}
-                    label="Target Center"
+                    label={t('Target Center')}
                     testId="desiredCenter"
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[extraCenter, setExtraCenter]}
-                    label="Extra Center"
+                    label={t('Extra Center')}
                     testId="extraCenter"
                     labelAbove
                   />
@@ -459,19 +479,19 @@ export default function Belts() {
             <Card className="grow basis-64 gap-3 py-4 shadow-sm">
               <CardHeader className="px-4">
                 <CardTitle className="border-l-2 border-primary/50 pl-3">
-                  Pulley 1
+                  {t('Pulley 1')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-y-2 px-4">
                 <NumberInput
                   stateHook={[p1Teeth, setP1Teeth]}
-                  label="Teeth"
+                  label={t('Teeth')}
                   testId="p1Teeth"
                   labelAbove
                 />
                 <MeasurementDisplayOutput
                   state={p1PitchDiameter}
-                  label="Pitch Diameter"
+                  label={t('Pitch Diameter')}
                   defaultUnit="in"
                   testId="p1PitchDiameter"
                 />
@@ -481,19 +501,19 @@ export default function Belts() {
             <Card className="grow basis-64 gap-3 py-4 shadow-sm">
               <CardHeader className="px-4">
                 <CardTitle className="border-l-2 border-primary/50 pl-3">
-                  Pulley 2
+                  {t('Pulley 2')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-y-2 px-4">
                 <NumberInput
                   stateHook={[p2Teeth, setP2Teeth]}
-                  label="Teeth"
+                  label={t('Teeth')}
                   testId="p2Teeth"
                   labelAbove
                 />
                 <MeasurementDisplayOutput
                   state={p2PitchDiameter}
-                  label="Pitch Diameter"
+                  label={t('Pitch Diameter')}
                   defaultUnit="in"
                   testId="p2PitchDiameter"
                 />
@@ -504,7 +524,7 @@ export default function Belts() {
           {/* Result cards */}
           {useCustomBelt ? (
             <BeltResultCard
-              title="Custom Belt"
+              title={t('Custom Belt')}
               beltTeeth={customResult.belt.teeth}
               centerDistance={customResult.distance}
               p1TeethInMesh={customResult.p1TeethInMesh}
@@ -516,7 +536,7 @@ export default function Belts() {
           ) : (
             <>
               <BeltResultCard
-                title="Smaller Belt"
+                title={t('Smaller Belt')}
                 isSuggested={smallerBeltSuggested}
                 beltTeeth={results.smaller.belt.teeth}
                 centerDistance={results.smaller.distance}
@@ -531,7 +551,7 @@ export default function Belts() {
               />
 
               <BeltResultCard
-                title="Larger Belt"
+                title={t('Larger Belt')}
                 isSuggested={!smallerBeltSuggested}
                 beltTeeth={results.larger.belt.teeth}
                 centerDistance={results.larger.distance}
@@ -579,6 +599,8 @@ function BeltResultCard({
   onshapeExpression: string | null;
   testPrefix: string;
 }) {
+  const t = useT();
+
   return (
     <Card
       className={cn(
@@ -602,13 +624,13 @@ function BeltResultCard({
         <div className="grid grid-cols-2 gap-2">
           <NumberDisplayOutput
             state={beltTeeth}
-            label="Belt Teeth"
+            label={t('Belt Teeth')}
             roundTo={0}
             testId={`${testPrefix}BeltTeeth`}
           />
           <MeasurementDisplayOutput
             state={centerDistance}
-            label="Center Distance"
+            label={t('Center Distance')}
             defaultUnit="in"
             testId={`${testPrefix}Center`}
           />
@@ -616,21 +638,21 @@ function BeltResultCard({
         <div className="grid grid-cols-2 items-baseline gap-x-2 gap-y-1 px-3">
           <NumberDisplayOutput
             state={p1TeethInMesh}
-            label="P1 Teeth in Mesh"
+            label={t('P1 Teeth in Mesh')}
             roundTo={0}
             testId={`${testPrefix}P1TeethInMesh`}
             compact
           />
           <NumberDisplayOutput
             state={p2TeethInMesh}
-            label="P2 Teeth in Mesh"
+            label={t('P2 Teeth in Mesh')}
             roundTo={0}
             testId={`${testPrefix}P2TeethInMesh`}
             compact
           />
           <MeasurementDisplayOutput
             state={gapBetweenPulleys}
-            label="Pulley Clearance"
+            label={t('Pulley Clearance')}
             defaultUnit="in"
             testId={`${testPrefix}PulleyGap`}
             compact
@@ -638,7 +660,7 @@ function BeltResultCard({
           {differenceFromTarget !== undefined && (
             <MeasurementDisplayOutput
               state={differenceFromTarget}
-              label="Error"
+              label={t('Error')}
               defaultUnit="in"
               testId={`${testPrefix}DiffFromTarget`}
               compact

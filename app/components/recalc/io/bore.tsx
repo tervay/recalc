@@ -6,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '~/components/ui/select';
+import { useT } from '~/i18n/react';
 import { zBoreSchema, type Bore, type HasStateHook } from '~/lib/types/common';
 
 const BORE_OPTIONS: Bore[] = [
@@ -28,7 +29,7 @@ const BORE_OPTIONS: Bore[] = [
 
 export default function BoreInput({
   stateHook,
-  label = 'Bore',
+  label,
   testId,
   labelAbove,
 }: HasStateHook<Bore> & {
@@ -36,7 +37,9 @@ export default function BoreInput({
   testId?: string;
   labelAbove?: boolean;
 }) {
+  const t = useT();
   const [value, setValue] = stateHook;
+  const displayLabel = label ?? t('Bore');
 
   return (
     <div className={labelAbove ? 'flex flex-col' : 'flex flex-row'}>
@@ -45,7 +48,7 @@ export default function BoreInput({
           labelAbove ? 'mb-1 text-xs text-muted-foreground' : 'mr-2 text-nowrap'
         }
       >
-        {label}
+        {displayLabel}
       </Label>
       <Select
         value={value}

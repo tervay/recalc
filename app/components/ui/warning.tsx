@@ -2,8 +2,11 @@ import { cn } from 'cn';
 import AlertTriangleIcon from '~icons/lucide/triangle-alert';
 
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert';
+import { useT } from '~/i18n/react';
 
 function Warning() {
+  const t = useT();
+
   return (
     <Alert
       className={cn(
@@ -12,13 +15,14 @@ function Warning() {
     >
       <AlertTriangleIcon />
       <AlertTitle className="text-yellow-900 dark:text-yellow-100">
-        Warning
+        {t('Warning')}
       </AlertTitle>
       <AlertDescription className="text-yellow-800 *:contents dark:text-yellow-200">
-        These calculators are provided as reference&nbsp;<b>only</b>. These
-        should not be taken as the holy truth of the universe - they are
-        estimates created in order to guide you to the best solution. I cannot
-        guarantee the math is perfectly accurate in all scenarios.
+        {t('These calculators are provided as reference')}&nbsp;
+        <b>{t('only')}</b>
+        {t(
+          '. These should not be taken as the holy truth of the universe - they are estimates created in order to guide you to the best solution. I cannot guarantee the math is perfectly accurate in all scenarios.',
+        )}
       </AlertDescription>
     </Alert>
   );

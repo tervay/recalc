@@ -33,7 +33,8 @@ describe('buildMeta', () => {
     path: '/belts',
     title: 'ReCalc | Belt Calculator | FRC & FTC',
     description: 'Calculate belt drives.',
-  };
+    locale: 'zh-CN',
+  } as const;
 
   it('includes the title tag', () => {
     const meta = buildMeta(opts);
@@ -84,6 +85,17 @@ describe('buildMeta', () => {
   it('honors an explicit ogType override', () => {
     const meta = buildMeta({ ...opts, ogType: 'article' });
     expect(meta).toContainEqual({ property: 'og:type', content: 'article' });
+  });
+
+  it('advertises the locale with an Open Graph language_TERRITORY tag', () => {
+    expect(buildMeta(opts)).toContainEqual({
+      property: 'og:locale',
+      content: 'zh_CN',
+    });
+    expect(buildMeta({ ...opts, locale: 'en' })).toContainEqual({
+      property: 'og:locale',
+      content: 'en_US',
+    });
   });
 
   it('includes Twitter card tags mirroring the title, description, and image', () => {

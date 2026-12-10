@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { LanguageToggle } from '~/components/recalc/languageToggle';
 import Logo from '~/components/recalc/logo';
 import { ThemeToggle } from '~/components/recalc/themeToggle';
 import { SidebarTrigger } from '~/components/ui/sidebar';
@@ -17,7 +18,8 @@ export default function Nav() {
         <Link to="/" className="group flex items-center justify-center">
           <Logo color="white" />
         </Link>
-        <div className="flex flex-1 justify-end">
+        <div className="flex flex-1 items-center justify-end gap-1">
+          <LanguageToggle className={NAV_BUTTON} />
           <ThemeToggle className={NAV_BUTTON} />
         </div>
       </div>

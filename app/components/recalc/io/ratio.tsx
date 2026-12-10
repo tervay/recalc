@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import * as z from 'zod';
 
 import { Input } from '~/components/ui/input';
@@ -10,17 +10,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from '~/components/ui/select';
+import type { MessageKey } from '~/i18n/i18n';
+import { useT } from '~/i18n/react';
 import { useDebounce } from '~/lib/hooks';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
 import type { HasStateHook } from '~/lib/types/common';
 
 const zRatioTypeSchema = z.nativeEnum(RatioType);
 
+/** How each `RatioType` reads in the dropdown. */
+const RATIO_TYPE_LABELS: Record<RatioType, MessageKey> = {
+  [RatioType.REDUCTION]: 'Reduction',
+  [RatioType.STEP_UP]: 'Step-up',
+};
+
 export function RatioInput({
   stateHook,
   testId,
   debounceDelay = 0,
-  label = 'Ratio',
+  label,
   labelAbove,
 }: HasStateHook<Ratio> & {
   testId?: string;
@@ -28,6 +36,7 @@ export function RatioInput({
   label?: string;
   labelAbove?: boolean;
 }) {
+  const t = useT();
   const [ratio, setRatio] = stateHook;
   const inputId = useId();
   const [type, setType] = useState(ratio.ratioType);
@@ -62,6 +71,19 @@ export function RatioInput({
     }
   }, [magnitude, type, proxyMagnitude, debouncedProxyMagnitude, setRatio]);
 
+  const displayLabel = label ?? t('Ratio');
+
+  // Base UI only renders the localized label in the trigger when the select is
+  // given the same `items` it renders in the popup; without this the closed
+  // select falls back to the raw `RatioType` value ("Reduction").
+  const ratioTypeItems = useMemo<Record<string, string>>(
+    () => ({
+      [RatioType.REDUCTION]: t('Reduction'),
+      [RatioType.STEP_UP]: t('Step-up'),
+    }),
+    [t],
+  );
+
   return (
     <div className={labelAbove ? 'flex flex-col' : 'flex flex-row'}>
       <Label
@@ -70,7 +92,7 @@ export function RatioInput({
           labelAbove ? 'mb-1 text-xs text-muted-foreground' : 'mr-2 text-nowrap'
         }
       >
-        {label}
+        {displayLabel}
       </Label>
       <div className="flex w-full flex-row">
         <Input
@@ -90,6 +112,7 @@ export function RatioInput({
         />
         <Select
           value={type}
+          items={ratioTypeItems}
           onValueChange={(value) => {
             const parsed = zRatioTypeSchema.safeParse(value);
             if (parsed.success) setType(parsed.data);
@@ -99,12 +122,12 @@ export function RatioInput({
             className="rounded-l-none"
             data-testid={testId ? `select${testId}` : undefined}
           >
-            <SelectValue placeholder="Theme" />
+            <SelectValue placeholder={t('Type')} />
           </SelectTrigger>
           <SelectContent>
             {Object.values(RatioType).map((type) => (
               <SelectItem key={type} value={type}>
-                {type}
+                {t(RATIO_TYPE_LABELS[type])}
               </SelectItem>
             ))}
           </SelectContent>

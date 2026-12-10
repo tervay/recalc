@@ -23,48 +23,55 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '~/components/ui/sidebar';
+import type { MessageKey } from '~/i18n/i18n';
+import { useT } from '~/i18n/react';
 
 interface SidebarLink {
-  title: string;
+  titleKey: MessageKey;
   url: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
 const calculatorLinks: SidebarLink[] = [
-  { title: 'Belt Calculator', url: '/belts', icon: CarbonTimingBelt },
-  { title: 'Chain Calculator', url: '/chains', icon: EmojioneMonotoneChains },
+  { titleKey: 'Belt Calculator', url: '/belts', icon: CarbonTimingBelt },
   {
-    title: 'Linear Mechanism Calculator',
+    titleKey: 'Chain Calculator',
+    url: '/chains',
+    icon: EmojioneMonotoneChains,
+  },
+  {
+    titleKey: 'Linear Mechanism Calculator',
     url: '/linear',
     icon: MoveVerticalIcon,
   },
   {
-    title: 'Arm Calculator',
+    titleKey: 'Arm Calculator',
     url: '/arm',
     icon: StreamlineUltimateFactoryIndustrialRobotArm1,
   },
-  { title: 'Flywheel Calculator', url: '/flywheel', icon: Disc3Icon },
+  { titleKey: 'Flywheel Calculator', url: '/flywheel', icon: Disc3Icon },
   {
-    title: 'Ratio Finder',
+    titleKey: 'Ratio Finder',
     url: '/ratio-finder',
     icon: SearchIcon,
   },
   {
-    title: 'Ratio Calculator',
+    titleKey: 'Ratio Calculator',
     url: '/ratio',
     icon: RatioIcon,
   },
-  { title: 'Gears Calculator', url: '/gears', icon: Fa7SolidGears },
-  { title: 'Intake Calculator', url: '/intake', icon: RotateCwIcon },
+  { titleKey: 'Gears Calculator', url: '/gears', icon: Fa7SolidGears },
+  { titleKey: 'Intake Calculator', url: '/intake', icon: RotateCwIcon },
 ];
 
 const informationLinks: SidebarLink[] = [
-  { title: 'Motors', url: '/motors', icon: ZapIcon },
-  { title: 'About', url: '/about', icon: InfoIcon },
+  { titleKey: 'Motors', url: '/motors', icon: ZapIcon },
+  { titleKey: 'About', url: '/about', icon: InfoIcon },
 ];
 
 export function AppSidebar() {
   const location = useLocation();
+  const t = useT();
   const currentPath = location.pathname;
 
   function isActive(url: string) {
@@ -84,7 +91,7 @@ export function AppSidebar() {
               render={
                 <Link to="/">
                   <Home className="size-4" />
-                  <span>Home</span>
+                  <span>{t('Home')}</span>
                 </Link>
               }
             />
@@ -93,20 +100,21 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Calculators</SidebarGroupLabel>
+          <SidebarGroupLabel>{t('Calculators')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {calculatorLinks.map((link) => {
                 const Icon = link.icon;
+                const title = t(link.titleKey);
                 return (
                   <SidebarMenuItem key={link.url}>
                     <SidebarMenuButton
                       isActive={isActive(link.url)}
-                      tooltip={link.title}
+                      tooltip={title}
                       render={
                         <Link to={link.url}>
                           <Icon className="size-4" />
-                          <span>{link.title}</span>
+                          <span>{title}</span>
                         </Link>
                       }
                     />
@@ -117,20 +125,21 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>Information</SidebarGroupLabel>
+          <SidebarGroupLabel>{t('Information')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {informationLinks.map((link) => {
                 const Icon = link.icon;
+                const title = t(link.titleKey);
                 return (
                   <SidebarMenuItem key={link.url}>
                     <SidebarMenuButton
                       isActive={isActive(link.url)}
-                      tooltip={link.title}
+                      tooltip={title}
                       render={
                         <Link to={link.url}>
                           <Icon className="size-4" />
-                          <span>{link.title}</span>
+                          <span>{title}</span>
                         </Link>
                       }
                     />
