@@ -1,4 +1,4 @@
-FROM emscripten/emsdk:7.0.3 AS base
+FROM emscripten/emsdk:7.0.4 AS base
 
 ENV DEBIAN_FRONTEND=noninteractive
 
