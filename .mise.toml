@@ -5,4 +5,4 @@ idiomatic_version_file_enable_tools = ["node"]
 clang-format = "23.1.7"
 jq = "1.8.2"
 node = "26.14.0"
-pnpm = "12.26.0"
+pnpm = "12.28.0"
