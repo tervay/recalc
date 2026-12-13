@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest';
 import Measurement from '~/lib/models/Measurement';
 import Motor from '~/lib/models/Motor';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
+import type { Bore } from '~/lib/types/common';
 import {
   BooleanParam,
+  BoreListParam,
   MeasurementParam,
   MotorNameParam,
   MotorParam,
@@ -541,6 +543,40 @@ describe('RatioPairListParam', () => {
         RatioPairListParam.parse(RatioPairListParam.serialize(value)),
       ).toEqual(value);
     });
+  });
+});
+
+describe('BoreListParam', () => {
+  // Links saved before the starting bore became multi-select carry one bare
+  // bore name; they must keep restoring the same selection.
+  it('parses a legacy single bore name as a one-item list', () => {
+    expect(BoreListParam.parse('SplineXS')).toEqual(['SplineXS']);
+  });
+
+  it('parses a comma-separated list in order', () => {
+    expect(BoreListParam.parse('SplineXS,1/2" Hex,Custom')).toEqual([
+      'SplineXS',
+      '1/2" Hex',
+      'Custom',
+    ]);
+  });
+
+  it('drops unknown bore names', () => {
+    expect(BoreListParam.parse('SplineXS,Bogus')).toEqual(['SplineXS']);
+  });
+
+  it('returns null when no bore name is valid so the default applies', () => {
+    expect(BoreListParam.parse('Bogus')).toBeNull();
+    expect(BoreListParam.parse('')).toBeNull();
+  });
+
+  it('serializes a single bore as the bare name, matching the legacy format', () => {
+    expect(BoreListParam.serialize(['SplineXS'])).toBe('SplineXS');
+  });
+
+  it('round-trips a multi-bore selection', () => {
+    const value: Bore[] = ['SplineXS', '1/2" Hex'];
+    expect(BoreListParam.parse(BoreListParam.serialize(value))).toEqual(value);
   });
 });
 

@@ -56,7 +56,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(20, RatioType.REDUCTION),
       0.25,
-      'SplineXS',
+      ['SplineXS'],
       baseFilters,
     );
 
@@ -65,10 +65,10 @@ describe('ratioFinderWorker', () => {
 
   it('omitting stageConstraints matches an empty stageConstraints exactly', async () => {
     const target = new Ratio(20, RatioType.REDUCTION);
-    const withoutField = await findGearboxes(target, 0.25, 'SplineXS', {
+    const withoutField = await findGearboxes(target, 0.25, ['SplineXS'], {
       ...baseFilters,
     });
-    const withEmpty = await findGearboxes(target, 0.25, 'SplineXS', {
+    const withEmpty = await findGearboxes(target, 0.25, ['SplineXS'], {
       ...baseFilters,
       stageConstraints: [],
     });
@@ -80,7 +80,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(20, RatioType.REDUCTION),
       0.25,
-      'SplineXS',
+      ['SplineXS'],
       { ...baseFilters, stageConstraints: [['Gear'], []] },
     );
 
@@ -98,7 +98,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(20, RatioType.REDUCTION),
       0.25,
-      'SplineXS',
+      ['SplineXS'],
       { ...baseFilters, stageConstraints: [['Gear'], ['Chain']] },
     );
 
@@ -125,14 +125,19 @@ describe('ratioFinderWorker', () => {
 
   it('an empty per-stage list leaves that stage unconstrained', async () => {
     const target = new Ratio(20, RatioType.REDUCTION);
-    const stage2AnyExplicit = await findGearboxes(target, 0.25, 'SplineXS', {
+    const stage2AnyExplicit = await findGearboxes(target, 0.25, ['SplineXS'], {
       ...baseFilters,
       stageConstraints: [['Gear'], []],
     });
-    const stage2AnyAllFamilies = await findGearboxes(target, 0.25, 'SplineXS', {
-      ...baseFilters,
-      stageConstraints: [['Gear'], ['Gear', 'Belt', 'Chain', 'Planetary']],
-    });
+    const stage2AnyAllFamilies = await findGearboxes(
+      target,
+      0.25,
+      ['SplineXS'],
+      {
+        ...baseFilters,
+        stageConstraints: [['Gear'], ['Gear', 'Belt', 'Chain', 'Planetary']],
+      },
+    );
 
     expect(stage2AnyExplicit).toEqual(stage2AnyAllFamilies);
   }, 10_000);
@@ -142,10 +147,10 @@ describe('ratioFinderWorker', () => {
     const unconstrained = await findGearboxes(
       target,
       0.25,
-      'SplineXS',
+      ['SplineXS'],
       baseFilters,
     );
-    const gearsOnly = await findGearboxes(target, 0.25, 'SplineXS', {
+    const gearsOnly = await findGearboxes(target, 0.25, ['SplineXS'], {
       ...baseFilters,
       stageConstraints: [['Gear'], ['Gear']],
     });
@@ -158,7 +163,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(20, RatioType.REDUCTION),
       0.25,
-      'SplineXS',
+      ['SplineXS'],
       baseFilters,
     );
     expect(result.solutions.every((s) => s.stages.length <= 2)).toBe(true);
@@ -173,7 +178,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(250, RatioType.REDUCTION),
       5,
-      'SplineXS',
+      ['SplineXS'],
       highRatioFilters,
     );
     expect(result.solutions.length).toBeGreaterThan(0);
@@ -189,7 +194,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(250, RatioType.REDUCTION),
       5,
-      'SplineXS',
+      ['SplineXS'],
       highRatioFilters,
       2,
     );
@@ -204,7 +209,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(200, RatioType.REDUCTION),
       5,
-      'SplineXS',
+      ['SplineXS'],
       {
         ...highRatioFilters,
         stageConstraints: [['Gear'], ['Belt'], ['Chain']],
@@ -247,7 +252,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(2, RatioType.REDUCTION),
       0.001,
-      '8mm',
+      ['8mm'],
       onlyFamilies({ enableRT25: true }),
       2,
     );
@@ -263,7 +268,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(2, RatioType.REDUCTION),
       0.001,
-      'SplineXS',
+      ['SplineXS'],
       onlyFamilies({ enableHTD: true }),
       2,
     );
@@ -277,7 +282,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(2, RatioType.REDUCTION),
       0.001,
-      'SplineXS',
+      ['SplineXS'],
       onlyFamilies({ enableHTD: true, enableLastAnvil: false }),
       2,
     );
@@ -291,7 +296,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(3, RatioType.REDUCTION),
       0.001,
-      'SplineXS',
+      ['SplineXS'],
       onlyFamilies({ enable20DP: true }),
       1,
     );
@@ -307,7 +312,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(36 / 14, RatioType.REDUCTION),
       0.001,
-      '1/2" Hex',
+      ['1/2" Hex'],
       onlyFamilies({ enableHTD: true }),
       1,
     );
@@ -323,7 +328,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(3, RatioType.REDUCTION),
       0.001,
-      'SplineXS',
+      ['SplineXS'],
       onlyFamilies({ enable20DP: true, enableHTD: true, enableSwyft: false }),
       1,
     );
@@ -337,7 +342,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(2, RatioType.REDUCTION),
       0.001,
-      '1/2" Hex',
+      ['1/2" Hex'],
       onlyFamilies({
         enable20DP: true,
         enableCustomGears: true,
@@ -353,7 +358,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(2, RatioType.REDUCTION),
       0.001,
-      '1/2" Hex',
+      ['1/2" Hex'],
       onlyFamilies({
         enable20DP: true,
         enableCustomGears: true,
@@ -369,7 +374,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(60 / 14, RatioType.REDUCTION),
       0.001,
-      'Falcon',
+      ['Falcon'],
       onlyFamilies({ enable20DP: true, enableSDS: false }),
       2,
     );
@@ -383,7 +388,7 @@ describe('ratioFinderWorker', () => {
     const result = await findGearboxes(
       new Ratio(60 / 14, RatioType.REDUCTION),
       0.001,
-      'Falcon',
+      ['Falcon'],
       onlyFamilies({ enable20DP: true }),
       2,
     );
@@ -409,7 +414,7 @@ describe('ratioFinderWorker', () => {
       const result = await findGearboxes(
         new Ratio(23, RatioType.REDUCTION),
         0.1,
-        'SplineXS',
+        ['SplineXS'],
         baseFilters,
       );
 
@@ -433,7 +438,7 @@ describe('ratioFinderWorker', () => {
       const result = await findGearboxes(
         new Ratio(23, RatioType.REDUCTION),
         0.1,
-        'SplineXS',
+        ['SplineXS'],
         { ...baseFilters, enablePlanetaries: false },
       );
 
@@ -444,11 +449,169 @@ describe('ratioFinderWorker', () => {
       const result = await findGearboxes(
         new Ratio(23, RatioType.REDUCTION),
         0.1,
-        'SplineXS',
+        ['SplineXS'],
         { ...baseFilters, enableTTB: false },
       );
 
       expect(allSkus(result).some((sku) => sku.sku === 'TTB-0300')).toBe(false);
+    }, 15_000);
+  });
+
+  describe('SDS Cyclone 32 (32:1 planetary, Custom output bore)', () => {
+    const cycloneSkus = (result: Awaited<ReturnType<typeof findGearboxes>>) =>
+      result.solutions
+        .flatMap((s) =>
+          s.stages.flatMap((stage) => [...stage.from.skus, ...stage.to.skus]),
+        )
+        .filter((sku) => sku.sku === 'SDS-CYCLONE32');
+
+    it('is offered as a single-stage 32:1 solution with a Custom output bore when starting from a 1/2" hex shaft', async () => {
+      const result = await findGearboxes(
+        new Ratio(32, RatioType.REDUCTION),
+        0.1,
+        ['1/2" Hex'],
+        baseFilters,
+      );
+
+      const skus = cycloneSkus(result);
+      expect(skus.length).toBeGreaterThan(0);
+      for (const sku of skus) {
+        expect(sku.family).toBe('Planetary');
+        expect(sku.vendor).toBe('SDS');
+      }
+      expect(skus.some((sku) => sku.bore === 'Custom')).toBe(true);
+      const singleStage = result.solutions.find(
+        (s) =>
+          s.stages.length === 1 &&
+          s.stages[0].from.skus.some((sku) => sku.sku === 'SDS-CYCLONE32'),
+      );
+      expect(singleStage?.ratio).toBeCloseTo(32, 5);
+    }, 15_000);
+
+    it('is offered as a first stage when 1/2" Hex is one of several starting bores', async () => {
+      const result = await findGearboxes(
+        new Ratio(32, RatioType.REDUCTION),
+        0.1,
+        ['SplineXS', '1/2" Hex'],
+        baseFilters,
+      );
+
+      expect(
+        result.solutions.some(
+          (s) =>
+            s.stages.length === 1 &&
+            s.stages[0].from.skus.some((sku) => sku.sku === 'SDS-CYCLONE32'),
+        ),
+      ).toBe(true);
+    }, 15_000);
+
+    it('keeps first-stage parts for every selected starting bore', async () => {
+      const result = await findGearboxes(
+        new Ratio(32, RatioType.REDUCTION),
+        0.1,
+        ['SplineXS', '1/2" Hex'],
+        baseFilters,
+      );
+      const firstStageBores = new Set(
+        result.solutions.flatMap((s) =>
+          s.stages[0].from.skus.map((sku) => sku.bore),
+        ),
+      );
+
+      expect(firstStageBores.has('SplineXS')).toBe(true);
+      expect(firstStageBores.has('1/2" Hex')).toBe(true);
+    }, 15_000);
+
+    it('is not offered as a first stage on a motor spline shaft', async () => {
+      const result = await findGearboxes(
+        new Ratio(32, RatioType.REDUCTION),
+        0.1,
+        ['SplineXS'],
+        baseFilters,
+      );
+
+      expect(
+        result.solutions.some((s) =>
+          s.stages[0].from.skus.some((sku) => sku.sku === 'SDS-CYCLONE32'),
+        ),
+      ).toBe(false);
+    }, 15_000);
+
+    it('is offered as a second stage after a reduction from a motor spline shaft', async () => {
+      const result = await findGearboxes(
+        new Ratio(64, RatioType.REDUCTION),
+        0.1,
+        ['SplineXS'],
+        baseFilters,
+      );
+
+      expect(
+        result.solutions.some(
+          (s) =>
+            s.stages.length === 2 &&
+            s.stages[1].from.skus.some((sku) => sku.sku === 'SDS-CYCLONE32'),
+        ),
+      ).toBe(true);
+    }, 15_000);
+
+    const isPlanetaryOnly = (
+      s: Awaited<ReturnType<typeof findGearboxes>>['solutions'][number],
+    ) =>
+      s.stages.every((stage) =>
+        [...stage.from.skus, ...stage.to.skus].every(
+          (sku) => sku.family === 'Planetary',
+        ),
+      );
+
+    it('lists planetary-only solutions before any other solution', async () => {
+      const result = await findGearboxes(
+        new Ratio(96, RatioType.REDUCTION),
+        0.001,
+        ['SplineXS'],
+        baseFilters,
+      );
+
+      const flags = result.solutions.map(isPlanetaryOnly);
+      expect(flags[0]).toBe(true);
+      // Once a non-planetary solution appears, no planetary-only one follows.
+      expect(flags.indexOf(false)).toBeGreaterThan(0);
+      expect(flags.slice(flags.indexOf(false))).not.toContain(true);
+    }, 15_000);
+
+    // The worker returns only the 50 best matches and 96:1 has ~190 (mostly
+    // gear pairs), so restrict both stages to planetaries to make this one
+    // combination visible.
+    it('is found behind a 3:1 MAXPlanetary for a 96:1 target', async () => {
+      const result = await findGearboxes(
+        new Ratio(96, RatioType.REDUCTION),
+        0.001,
+        ['SplineXS'],
+        {
+          ...baseFilters,
+          stageConstraints: [['Planetary'], ['Planetary']],
+        },
+      );
+
+      const match = result.solutions.find(
+        (s) =>
+          s.stages.length === 2 &&
+          s.stages[0].from.skus.some(
+            (sku) => sku.sku === 'REV-25-2109' && sku.pitch === '3',
+          ) &&
+          s.stages[1].from.skus.some((sku) => sku.sku === 'SDS-CYCLONE32'),
+      );
+      expect(match?.ratio).toBeCloseTo(96, 5);
+    }, 15_000);
+
+    it('is not offered when the SDS vendor is disabled', async () => {
+      const result = await findGearboxes(
+        new Ratio(32, RatioType.REDUCTION),
+        0.1,
+        ['1/2" Hex'],
+        { ...baseFilters, enableSDS: false },
+      );
+
+      expect(cycloneSkus(result)).toHaveLength(0);
     }, 15_000);
   });
 });
