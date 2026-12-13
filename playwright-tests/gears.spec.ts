@@ -16,6 +16,16 @@ test.describe('Gears Calculator', () => {
     );
   });
 
+  test('lists LastAnvil gears matching the selected tooth count', async ({
+    page,
+  }) => {
+    await page.getByTestId('gear1Teeth').fill('40');
+    await waitForStock(page);
+    await expect(
+      page.getByRole('row', { name: 'LastAnvil 260175 40 1/2" Hex' }),
+    ).toBeVisible();
+  });
+
   test('should match snapshot with gear2Teeth changed', async ({ page }) => {
     await page.getByTestId('gear2Teeth').fill('60');
     await waitForStock(page);

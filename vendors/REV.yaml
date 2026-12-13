@@ -636,6 +636,20 @@
   firstSeen: 2026-07-19T18:12:42.561Z
 - vendor: REV
   product:
+    handle: https://www.revrobotics.com/rev-45-2470/
+    id: 277947525
+    title: Mecanum Drivetrain Kit V2
+  variant:
+    id: 4222889428
+    options:
+      - null
+      - null
+      - null
+    sku: REV-45-2470
+    title: Mecanum Drivetrain Kit V2
+  firstSeen: 2026-12-13T13:38:05.177Z
+- vendor: REV
+  product:
     handle: https://www.revrobotics.com/UltraUSB-Hub-and-Cables/
     id: 278717589
     title: UltraUSB Hub and Cables (UltraUSB Hub (REV-31-1592))
@@ -7044,20 +7058,6 @@
   firstSeen: 2026-07-19T18:12:42.561Z
 - vendor: REV
   product:
-    handle: https://www.revrobotics.com/rev-15-2992/
-    id: 1890427901
-    title: 3in MAXSwerve Motor & Controller Bundle
-  variant:
-    id: 2517121860
-    options:
-      - null
-      - null
-      - null
-    sku: REV-15-2992
-    title: 3in MAXSwerve Motor & Controller Bundle
-  firstSeen: 2026-07-19T18:12:42.561Z
-- vendor: REV
-  product:
     handle: https://www.revrobotics.com/M3-Standoffs/
     id: 1895850863
     title: M3 Standoffs ((REV-41-1494-PK4) M3 Standoff - 60mm - 4 Pack)
@@ -10340,6 +10340,48 @@
     sku: REV-41-1702-PK4
     title: Tensioning Bushing - 39mm - 4 Pack
   firstSeen: 2026-07-19T18:12:42.561Z
+- vendor: REV
+  product:
+    handle: https://www.revrobotics.com/5mm-Hex-Spacers/
+    id: 3082491159
+    title: 5mm Hex Spacers ((REV-41-1324-PK16) 5mm Hex Shaft Spacer - 3mm - 16 Pack)
+  variant:
+    id: 118726320
+    options:
+      - null
+      - null
+      - null
+    sku: REV-41-1324-PK16
+    title: 5mm Hex Spacers ((REV-41-1324-PK16) 5mm Hex Shaft Spacer - 3mm - 16 Pack)
+  firstSeen: 2026-12-13T13:38:05.177Z
+- vendor: REV
+  product:
+    handle: https://www.revrobotics.com/5mm-Hex-Spacers/
+    id: 3082491159
+    title: 5mm Hex Spacers ((REV-41-1323-PK12) 5mm Hex Shaft Spacer - 15mm - 12 Pack)
+  variant:
+    id: 837926275
+    options:
+      - null
+      - null
+      - null
+    sku: REV-41-1323-PK12
+    title: 5mm Hex Spacers ((REV-41-1323-PK12) 5mm Hex Shaft Spacer - 15mm - 12 Pack)
+  firstSeen: 2026-12-13T13:38:05.177Z
+- vendor: REV
+  product:
+    handle: https://www.revrobotics.com/5mm-Hex-Spacers/
+    id: 3082491159
+    title: 5mm Hex Spacers ((REV-41-1325-PK28) 5mm Hex Shaft Spacer - 1.5mm - 28 Pack)
+  variant:
+    id: 1135111524
+    options:
+      - null
+      - null
+      - null
+    sku: REV-41-1325-PK28
+    title: 5mm Hex Spacers ((REV-41-1325-PK28) 5mm Hex Shaft Spacer - 1.5mm - 28 Pack)
+  firstSeen: 2026-12-13T13:38:05.177Z
 - vendor: REV
   product:
     handle: https://www.revrobotics.com/rev-11-1228/

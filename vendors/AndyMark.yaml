@@ -32112,21 +32112,6 @@
     title: Nub Bore / 4 inch / 60A
   firstSeen: 2026-03-13T10:25:09.529Z
 - vendor: AndyMark
-  # https://www.andymark.com/products/compliant-wheels?variant=44493391888556
-  product:
-    handle: compliant-wheels
-    id: 8262902251692
-    title: Compliant Wheels
-  variant:
-    id: 44493391888556
-    options:
-      - 5 mm Hex
-      - 4 inch
-      - 40A
-    sku: am-4538_orange
-    title: 5 mm Hex / 4 inch / 40A
-  firstSeen: 2026-03-13T10:25:09.529Z
-- vendor: AndyMark
   # https://www.andymark.com/products/compliant-wheels?variant=44493391986860
   product:
     handle: compliant-wheels
@@ -54053,20 +54038,65 @@
     title: Default Title
   firstSeen: 2026-03-13T10:25:09.529Z
 - vendor: AndyMark
-  # https://www.andymark.com/products/pre-drilled-angle-extrusion?variant=44493460373676
+  # https://www.andymark.com/products/pre-drilled-angle-extrusion?variant=48676279812268
   product:
     handle: pre-drilled-angle-extrusion
     id: 8262912606380
     title: Pre-Drilled Angle Extrusion
   variant:
-    id: 44493460373676
+    id: 48676279812268
     options:
-      - Default Title
-      - null
+      - 0.125 in.
+      - 1 in. x 1 in.
       - null
     sku: am-5526
-    title: Default Title
-  firstSeen: 2026-03-13T10:25:09.529Z
+    title: 0.125 in. / 1 in. x 1 in.
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/pre-drilled-angle-extrusion?variant=48676279845036
+  product:
+    handle: pre-drilled-angle-extrusion
+    id: 8262912606380
+    title: Pre-Drilled Angle Extrusion
+  variant:
+    id: 48676279845036
+    options:
+      - 0.063 in.
+      - 1 in. x 1 in.
+      - null
+    sku: am-5525
+    title: 0.063 in. / 1 in. x 1 in.
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/pre-drilled-angle-extrusion?variant=48676279877804
+  product:
+    handle: pre-drilled-angle-extrusion
+    id: 8262912606380
+    title: Pre-Drilled Angle Extrusion
+  variant:
+    id: 48676279877804
+    options:
+      - 0.063 in.
+      - 2 in. x 1 in.
+      - null
+    sku: am-5527
+    title: 0.063 in. / 2 in. x 1 in.
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/pre-drilled-angle-extrusion?variant=48676279910572
+  product:
+    handle: pre-drilled-angle-extrusion
+    id: 8262912606380
+    title: Pre-Drilled Angle Extrusion
+  variant:
+    id: 48676279910572
+    options:
+      - 0.125 in.
+      - 2 in. x 1 in.
+      - null
+    sku: am-5528
+    title: 0.125 in. / 2 in. x 1 in.
+  firstSeen: 2026-12-13T13:38:03.993Z
 - vendor: AndyMark
   # https://www.andymark.com/products/robits-cog-drive-kit?variant=44493460406444
   product:
@@ -60174,21 +60204,6 @@
     title: 8mm Round
   firstSeen: 2026-11-03T17:46:14.956Z
 - vendor: AndyMark
-  # https://www.andymark.com/products/cancoder-magnetic-encoder?variant=44493487079596
-  product:
-    handle: cancoder-magnetic-encoder
-    id: 8262931021996
-    title: CANcoder Magnetic Encoder
-  variant:
-    id: 44493487079596
-    options:
-      - Unassembled
-      - null
-      - null
-    sku: am-4237
-    title: Unassembled
-  firstSeen: 2026-03-13T10:25:09.529Z
-- vendor: AndyMark
   # https://www.andymark.com/products/cancoder-magnetic-encoder?variant=44493487112364
   product:
     handle: cancoder-magnetic-encoder
@@ -60218,6 +60233,21 @@
     sku: am-4237BUILT
     title: Assembled
   firstSeen: 2026-03-13T10:25:09.529Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/cancoder-magnetic-encoder?variant=48655273296044
+  product:
+    handle: cancoder-magnetic-encoder
+    id: 8262931021996
+    title: CANcoder Magnetic Encoder
+  variant:
+    id: 48655273296044
+    options:
+      - Encoder Only
+      - null
+      - null
+    sku: am-4237
+    title: Encoder Only
+  firstSeen: 2026-12-13T13:38:03.993Z
 - vendor: AndyMark
   # https://www.andymark.com/products/0-75-in-bore-0-50-in-stroke-spring-extend-bimba-air-cylinder-040-5-r?variant=44493487440044
   product:
@@ -60276,21 +60306,6 @@
       - null
       - null
     sku: am-4225
-    title: Default Title
-  firstSeen: 2026-03-13T10:25:09.529Z
-- vendor: AndyMark
-  # https://www.andymark.com/products/panel-mount-pressure-gauge-with-1-4-in-press-in-tube-fitting?variant=44493487571116
-  product:
-    handle: panel-mount-pressure-gauge-with-1-4-in-press-in-tube-fitting
-    id: 8262931316908
-    title: Panel Mount Pressure Gauge with 1/4 in. Press-in Tube Fitting
-  variant:
-    id: 44493487571116
-    options:
-      - Default Title
-      - null
-      - null
-    sku: am-4224
     title: Default Title
   firstSeen: 2026-03-13T10:25:09.529Z
 - vendor: AndyMark
@@ -64821,21 +64836,6 @@
       - null
       - null
     sku: am-3338
-    title: Default Title
-  firstSeen: 2026-03-13T10:25:09.529Z
-- vendor: AndyMark
-  # https://www.andymark.com/products/0-375-in-id-0-500-in-od-0-438-in-long-nylon-spacer?variant=44495391916204
-  product:
-    handle: 0-375-in-id-0-500-in-od-0-438-in-long-nylon-spacer
-    id: 8263445250220
-    title: 0.375 in. ID 0.500 in. OD 0.438 in. Long Nylon Spacer
-  variant:
-    id: 44495391916204
-    options:
-      - Default Title
-      - null
-      - null
-    sku: am-3337
     title: Default Title
   firstSeen: 2026-03-13T10:25:09.529Z
 - vendor: AndyMark
@@ -84292,21 +84292,6 @@
     title: 1/2 Hex / 0.250 inch
   firstSeen: 2026-03-13T10:25:09.529Z
 - vendor: AndyMark
-  # https://www.andymark.com/products/sydney-reefscape-game-pieces?variant=45225668640940
-  product:
-    handle: sydney-reefscape-game-pieces
-    id: 8446243176620
-    title: Ships from Sydney - REEFSCAPE℠ Game Pieces
-  variant:
-    id: 45225668640940
-    options:
-      - Algae - Ball - Game Piece 2
-      - '1'
-      - null
-    sku: am-5602AUS
-    title: Algae - Ball - Game Piece 2 / 1
-  firstSeen: 2026-03-13T10:25:09.529Z
-- vendor: AndyMark
   # https://www.andymark.com/products/sydney-chain-connecting-links?variant=45225668739244
   product:
     handle: sydney-chain-connecting-links
@@ -93868,6 +93853,36 @@
     title: Default Title
   firstSeen: 2026-11-25T18:51:25.857Z
 - vendor: AndyMark
+  # https://www.andymark.com/products/limelight-systemcore?variant=48659083002028
+  product:
+    handle: limelight-systemcore
+    id: 9701727469740
+    title: Limelight Systemcore
+  variant:
+    id: 48659083002028
+    options:
+      - 2 GB RAM
+      - null
+      - null
+    sku: am-6000_2GB
+    title: 2 GB RAM
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/limelight-systemcore?variant=48659083034796
+  product:
+    handle: limelight-systemcore
+    id: 9701727469740
+    title: Limelight Systemcore
+  variant:
+    id: 48659083034796
+    options:
+      - 4 GB RAM
+      - null
+      - null
+    sku: am-6000_4GB
+    title: 4 GB RAM
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
   # https://www.andymark.com/products/10-32-x-125-in-flat-head-cap-screw?variant=48413212016812
   product:
     handle: 10-32-x-125-in-flat-head-cap-screw
@@ -93942,3 +93957,273 @@
     sku: am-5958
     title: 28 in. / 50 lbs.
   firstSeen: 2026-11-25T18:51:25.857Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/0125-in-square-to-0375-in-hex-shaft-adapter?variant=48632826757292
+  product:
+    handle: 0125-in-square-to-0375-in-hex-shaft-adapter
+    id: 9717585248428
+    title: 0.125 in. Square to 0.375 in. Hex Shaft Adapter
+  variant:
+    id: 48632826757292
+    options:
+      - Without Shoulder
+      - null
+      - null
+    sku: am-5051
+    title: Without Shoulder
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/0125-in-square-to-0375-in-hex-shaft-adapter?variant=48632826790060
+  product:
+    handle: 0125-in-square-to-0375-in-hex-shaft-adapter
+    id: 9717585248428
+    title: 0.125 in. Square to 0.375 in. Hex Shaft Adapter
+  variant:
+    id: 48632826790060
+    options:
+      - With Shoulder
+      - null
+      - null
+    sku: am-5051_sh
+    title: With Shoulder
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/robot-scale-and-rack?variant=48658227593388
+  product:
+    handle: robot-scale-and-rack
+    id: 9719825367212
+    title: Robot Scale and Rack
+  variant:
+    id: 48658227593388
+    options:
+      - Scale Only
+      - null
+      - null
+    sku: am-5843
+    title: Scale Only
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/robot-scale-and-rack?variant=48658227626156
+  product:
+    handle: robot-scale-and-rack
+    id: 9719825367212
+    title: Robot Scale and Rack
+  variant:
+    id: 48658227626156
+    options:
+      - Scale + Rack
+      - null
+      - null
+    sku: am-5844
+    title: Scale + Rack
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/andymark-telescope?variant=48658227658924
+  product:
+    handle: andymark-telescope
+    id: 9719832641708
+    title: AndyMark Telescope
+  variant:
+    id: 48658227658924
+    options:
+      - With Extrusion
+      - 1 Stage
+      - null
+    sku: am-5951
+    title: With Extrusion / 1 Stage
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/andymark-telescope?variant=48658227691692
+  product:
+    handle: andymark-telescope
+    id: 9719832641708
+    title: AndyMark Telescope
+  variant:
+    id: 48658227691692
+    options:
+      - With Extrusion
+      - 2 Stage
+      - null
+    sku: am-5952
+    title: With Extrusion / 2 Stage
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/andymark-telescope?variant=48658227724460
+  product:
+    handle: andymark-telescope
+    id: 9719832641708
+    title: AndyMark Telescope
+  variant:
+    id: 48658227724460
+    options:
+      - Without Extrusion
+      - 1 Stage
+      - null
+    sku: am-5961
+    title: Without Extrusion / 1 Stage
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/andymark-telescope?variant=48658227757228
+  product:
+    handle: andymark-telescope
+    id: 9719832641708
+    title: AndyMark Telescope
+  variant:
+    id: 48658227757228
+    options:
+      - Without Extrusion
+      - 2 Stage
+      - null
+    sku: am-5962
+    title: Without Extrusion / 2 Stage
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/vivid-hosting-vh-109-frc-radio-v2?variant=48725853831340
+  product:
+    handle: vivid-hosting-vh-109-frc-radio-v2
+    id: 9766074122412
+    title: Vivid-Hosting VH-109 FRC Radio V2
+  variant:
+    id: 48725853831340
+    options:
+      - Default Title
+      - null
+      - null
+    sku: am-5583b
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/t25-torx-power-bit?variant=48725864251564
+  product:
+    handle: t25-torx-power-bit
+    id: 9766075007148
+    title: T25 Torx Power Bit
+  variant:
+    id: 48725864251564
+    options:
+      - Default Title
+      - null
+      - null
+    sku: am-5997
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/telescope-winch-plate?variant=48725872935084
+  product:
+    handle: telescope-winch-plate
+    id: 9766075728044
+    title: Telescope Winch Plate
+  variant:
+    id: 48725872935084
+    options:
+      - Default Title
+      - null
+      - null
+    sku: am-5953
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/telescope-stage-1-capture-plate?variant=48725877457068
+  product:
+    handle: telescope-stage-1-capture-plate
+    id: 9766076580012
+    title: Telescope Stage 1 Capture Plate
+  variant:
+    id: 48725877457068
+    options:
+      - Default Title
+      - null
+      - null
+    sku: am-5947
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/swyft-usb-camera?variant=48725914222764
+  product:
+    handle: swyft-usb-camera
+    id: 9766081167532
+    title: SWYFT USB Camera
+  variant:
+    id: 48725914222764
+    options:
+      - Default Title
+      - null
+      - null
+    sku: am-5990
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/usb-c-to-usb-a-cable?variant=48725929427116
+  product:
+    handle: usb-c-to-usb-a-cable
+    id: 9766082412716
+    title: USB C to USB A Cable
+  variant:
+    id: 48725929427116
+    options:
+      - Default Title
+      - null
+      - null
+    sku: am-5991
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/10-32-x-05-in-pan-head-torx-thread-forming-screw?variant=48725942042796
+  product:
+    handle: 10-32-x-05-in-pan-head-torx-thread-forming-screw
+    id: 9766083690668
+    title: 10-32 x 0.5 in. Pan Head Torx Thread Forming Screw
+  variant:
+    id: 48725942042796
+    options:
+      - Default Title
+      - null
+      - null
+    sku: am-1800
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/10-32-x-075-in-pan-head-torx-thread-forming-screw?variant=48725948530860
+  product:
+    handle: 10-32-x-075-in-pan-head-torx-thread-forming-screw
+    id: 9766084772012
+    title: 10-32 x 0.75 in. Pan Head Torx Thread Forming Screw
+  variant:
+    id: 48725948530860
+    options:
+      - Default Title
+      - null
+      - null
+    sku: am-1801
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/10-32-x-15-in-pan-head-torx-thread-forming-screw?variant=48725953052844
+  product:
+    handle: 10-32-x-15-in-pan-head-torx-thread-forming-screw
+    id: 9766085492908
+    title: 10-32 x 1.5 in. Pan Head Torx Thread Forming Screw
+  variant:
+    id: 48725953052844
+    options:
+      - Default Title
+      - null
+      - null
+    sku: am-1802
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:03.993Z
+- vendor: AndyMark
+  # https://www.andymark.com/products/0875-in-id-1000-in-od-0250-in-long-nylon-spacer?variant=48725962227884
+  product:
+    handle: 0875-in-id-1000-in-od-0250-in-long-nylon-spacer
+    id: 9766086148268
+    title: 0.875 in. ID 1.000 in. OD 0.250 in. Long Nylon Spacer
+  variant:
+    id: 48725962227884
+    options:
+      - Default Title
+      - null
+      - null
+    sku: am-1780
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:03.993Z

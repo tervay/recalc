@@ -210,8 +210,8 @@ function pulleyProduct(...variantTitles: string[]): ShopifyProduct {
 }
 
 describe('parseSwyftPulleys', () => {
-  it('parses an HTD 5mm pulley variant', () => {
-    expect(parseSwyftPulleys([pulleyProduct('14 Tooth')])).toEqual([
+  it('parses a 9 mm HTD 5mm pulley variant', () => {
+    expect(parseSwyftPulleys([pulleyProduct('14 Tooth / 9 mm')])).toEqual([
       {
         teeth: 14,
         width: 9,
@@ -226,24 +226,31 @@ describe('parseSwyftPulleys', () => {
     ]);
   });
 
+  it('parses the width of a 15 mm pulley variant', () => {
+    const [pulley] = parseSwyftPulleys([pulleyProduct('24 Tooth / 15 mm')]);
+    expect(pulley.width).toBe(15);
+  });
+
   it('parses every tooth count variant', () => {
     const teeth = parseSwyftPulleys([
-      pulleyProduct('14 Tooth', '16 Tooth', '36 Tooth'),
+      pulleyProduct('14 Tooth / 9 mm', '16 Tooth / 15 mm', '36 Tooth / 9 mm'),
     ]).map((p) => p.teeth);
     expect(teeth).toEqual([14, 16, 36]);
   });
 
   it('skips the pulley bundle', () => {
-    expect(parseSwyftPulleys([pulleyProduct('6PCS Pulley Bundle')])).toEqual(
-      [],
-    );
+    expect(
+      parseSwyftPulleys([pulleyProduct('6PCS Pulley Bundle / 9 mm')]),
+    ).toEqual([]);
   });
 
   it('skips non-pulley products', () => {
     const product = makeProduct({
       id: 9,
       title: 'HTD 5mm Pitch Timing Belts',
-      variants: [makeVariant({ id: 90, product_id: 9, title: '14 Tooth' })],
+      variants: [
+        makeVariant({ id: 90, product_id: 9, title: '14 Tooth / 9 mm' }),
+      ],
     });
     expect(parseSwyftPulleys([product])).toEqual([]);
   });

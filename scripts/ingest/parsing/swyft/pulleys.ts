@@ -5,8 +5,7 @@ import { zJSONPulleySchema } from '~/lib/types/pulleys';
 import type { ShopifyProduct } from '~/lib/types/shopify';
 
 const PRODUCT_RE = /^SWYFT (?<profile>HTD) (?<pitch>\d+)mm Pulleys$/;
-const VARIANT_RE = /^(?<teeth>\d+) Tooth$/;
-const MAX_BELT_WIDTH_MM = 9;
+const VARIANT_RE = /^(?<teeth>\d+) Tooth \/ (?<width>\d+) mm$/;
 
 export function parseSwyftPulleys(products: ShopifyProduct[]): JSONPulley[] {
   const pulleys: JSONPulley[] = [];
@@ -24,7 +23,7 @@ export function parseSwyftPulleys(products: ShopifyProduct[]): JSONPulley[] {
         pulleys.push(
           zJSONPulleySchema.parse({
             teeth: Number(variantMatch.groups.teeth),
-            width: MAX_BELT_WIDTH_MM,
+            width: Number(variantMatch.groups.width),
             profile,
             pitch: Number(pitch),
             sku: variant.sku,

@@ -305,6 +305,7 @@ export async function findGearboxes(
     import('~/genData/SDS/gears.json').then((m) => m.default),
     import('~/genData/AndyMark/gears.json').then((m) => m.default),
     import('~/genData/Swyft/gears.json').then((m) => m.default),
+    import('~/genData/LastAnvil/gears.json').then((m) => m.default),
     Promise.resolve(
       filters.enableCustomGears
         ? generateCustomGears(
@@ -322,6 +323,7 @@ export async function findGearboxes(
         sdsGears,
         andymarkGears,
         swyftGears,
+        lastAnvilGears,
         customGears,
       ]) => [
         ...wcpGears,
@@ -329,6 +331,7 @@ export async function findGearboxes(
         ...sdsGears,
         ...andymarkGears,
         ...swyftGears,
+        ...lastAnvilGears,
         ...customGears,
       ],
     )

@@ -7103,10 +7103,10 @@
     id: 53836933169446
     options:
       - 14 Tooth
+      - 9 mm
       - null
-      - null
-    sku: SR-PULLEY-HTD5mm-14T-HEX-01
-    title: 14 Tooth
+    sku: SR-PULLEY-HTD5mm-9mm-14T-HEX-01
+    title: 14 Tooth / 9 mm
   firstSeen: 2026-11-25T18:51:22.531Z
 - vendor: Swyft
   # https://shop.swyftrobotics.com/products/htd-5mm-pulleys?variant=53836933202214
@@ -7118,10 +7118,10 @@
     id: 53836933202214
     options:
       - 16 Tooth
+      - 9 mm
       - null
-      - null
-    sku: SR-PULLEY-HTD5mm-16T-HEX-01
-    title: 16 Tooth
+    sku: SR-PULLEY-HTD5mm-9mm-16T-HEX-01
+    title: 16 Tooth / 9 mm
   firstSeen: 2026-11-25T18:51:22.531Z
 - vendor: Swyft
   # https://shop.swyftrobotics.com/products/htd-5mm-pulleys?variant=53836933234982
@@ -7133,10 +7133,10 @@
     id: 53836933234982
     options:
       - 20 Tooth
+      - 9 mm
       - null
-      - null
-    sku: SR-PULLEY-HTD5mm-20T-HEX-01
-    title: 20 Tooth
+    sku: SR-PULLEY-HTD5mm-9mm-20T-HEX-01
+    title: 20 Tooth / 9 mm
   firstSeen: 2026-11-25T18:51:22.531Z
 - vendor: Swyft
   # https://shop.swyftrobotics.com/products/htd-5mm-pulleys?variant=53836933267750
@@ -7148,10 +7148,10 @@
     id: 53836933267750
     options:
       - 24 Tooth
+      - 9 mm
       - null
-      - null
-    sku: SR-PULLEY-HTD5mm-24T-HEX-01
-    title: 24 Tooth
+    sku: SR-PULLEY-HTD5mm-9mm-24T-HEX-01
+    title: 24 Tooth / 9 mm
   firstSeen: 2026-11-25T18:51:22.531Z
 - vendor: Swyft
   # https://shop.swyftrobotics.com/products/htd-5mm-pulleys?variant=53836933300518
@@ -7163,10 +7163,10 @@
     id: 53836933300518
     options:
       - 30 Tooth
+      - 9 mm
       - null
-      - null
-    sku: SR-PULLEY-HTD5mm-30T-HEX-01
-    title: 30 Tooth
+    sku: SR-PULLEY-HTD5mm-9mm-30T-HEX-01
+    title: 30 Tooth / 9 mm
   firstSeen: 2026-11-25T18:51:22.531Z
 - vendor: Swyft
   # https://shop.swyftrobotics.com/products/htd-5mm-pulleys?variant=53836933333286
@@ -7178,10 +7178,10 @@
     id: 53836933333286
     options:
       - 36 Tooth
+      - 9 mm
       - null
-      - null
-    sku: SR-PULLEY-HTD5mm-36T-HEX-01
-    title: 36 Tooth
+    sku: SR-PULLEY-HTD5mm-9mm-36T-HEX-01
+    title: 36 Tooth / 9 mm
   firstSeen: 2026-11-25T18:51:22.531Z
 - vendor: Swyft
   # https://shop.swyftrobotics.com/products/htd-5mm-pulleys?variant=53836933366054
@@ -7193,11 +7193,101 @@
     id: 53836933366054
     options:
       - 6PCS Pulley Bundle
-      - null
+      - 9 mm
       - null
     sku: BUNDLE-HTD5mm-PULLEY
-    title: 6PCS Pulley Bundle
+    title: 6PCS Pulley Bundle / 9 mm
   firstSeen: 2026-11-25T18:51:22.531Z
+- vendor: Swyft
+  # https://shop.swyftrobotics.com/products/htd-5mm-pulleys?variant=54674265571622
+  product:
+    handle: htd-5mm-pulleys
+    id: 10749989978406
+    title: SWYFT HTD 5mm Pulleys
+  variant:
+    id: 54674265571622
+    options:
+      - 14 Tooth
+      - 15 mm
+      - null
+    sku: SR-PULLEY-HTD5mm-15mm-14T-HEX-01
+    title: 14 Tooth / 15 mm
+  firstSeen: 2026-12-13T13:38:00.719Z
+- vendor: Swyft
+  # https://shop.swyftrobotics.com/products/htd-5mm-pulleys?variant=54674265604390
+  product:
+    handle: htd-5mm-pulleys
+    id: 10749989978406
+    title: SWYFT HTD 5mm Pulleys
+  variant:
+    id: 54674265604390
+    options:
+      - 16 Tooth
+      - 15 mm
+      - null
+    sku: SR-PULLEY-HTD5mm-15mm-16T-HEX-01
+    title: 16 Tooth / 15 mm
+  firstSeen: 2026-12-13T13:38:00.719Z
+- vendor: Swyft
+  # https://shop.swyftrobotics.com/products/htd-5mm-pulleys?variant=54674265637158
+  product:
+    handle: htd-5mm-pulleys
+    id: 10749989978406
+    title: SWYFT HTD 5mm Pulleys
+  variant:
+    id: 54674265637158
+    options:
+      - 20 Tooth
+      - 15 mm
+      - null
+    sku: SR-PULLEY-HTD5mm-15mm-20T-HEX-01
+    title: 20 Tooth / 15 mm
+  firstSeen: 2026-12-13T13:38:00.719Z
+- vendor: Swyft
+  # https://shop.swyftrobotics.com/products/htd-5mm-pulleys?variant=54674265669926
+  product:
+    handle: htd-5mm-pulleys
+    id: 10749989978406
+    title: SWYFT HTD 5mm Pulleys
+  variant:
+    id: 54674265669926
+    options:
+      - 24 Tooth
+      - 15 mm
+      - null
+    sku: SR-PULLEY-HTD5mm-15mm-24T-HEX-01
+    title: 24 Tooth / 15 mm
+  firstSeen: 2026-12-13T13:38:00.719Z
+- vendor: Swyft
+  # https://shop.swyftrobotics.com/products/htd-5mm-pulleys?variant=54674265702694
+  product:
+    handle: htd-5mm-pulleys
+    id: 10749989978406
+    title: SWYFT HTD 5mm Pulleys
+  variant:
+    id: 54674265702694
+    options:
+      - 30 Tooth
+      - 15 mm
+      - null
+    sku: SR-PULLEY-HTD5mm-15mm-30T-HEX-01
+    title: 30 Tooth / 15 mm
+  firstSeen: 2026-12-13T13:38:00.719Z
+- vendor: Swyft
+  # https://shop.swyftrobotics.com/products/htd-5mm-pulleys?variant=54674265735462
+  product:
+    handle: htd-5mm-pulleys
+    id: 10749989978406
+    title: SWYFT HTD 5mm Pulleys
+  variant:
+    id: 54674265735462
+    options:
+      - 36 Tooth
+      - 15 mm
+      - null
+    sku: SR-PULLEY-HTD5mm-15mm-36T-HEX-01
+    title: 36 Tooth / 15 mm
+  firstSeen: 2026-12-13T13:38:00.719Z
 - vendor: Swyft
   # https://shop.swyftrobotics.com/products/25-sprockets?variant=53836933497126
   product:
