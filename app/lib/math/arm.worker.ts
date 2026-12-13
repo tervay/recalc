@@ -139,7 +139,8 @@ export async function simulateArmWpilib(
     momentOfInertia.baseScalar === 0 ||
     armLength.baseScalar === 0 ||
     statorVoltage.baseScalar === 0 ||
-    supplyVoltage.baseScalar === 0
+    supplyVoltage.baseScalar === 0 ||
+    efficiency > 1
   ) {
     return [];
   }

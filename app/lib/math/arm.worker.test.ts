@@ -157,6 +157,27 @@ describe('arm', () => {
     );
     expect(result).toEqual([]);
   });
+
+  it('should return empty array for efficiency above 100%', async () => {
+    const result = await simulateArmWpilib(
+      motor.toDict(),
+      ratio.toDict(),
+      momentOfInertia.toDict(),
+      armLength.toDict(),
+      minAngle.toDict(),
+      maxAngle.toDict(),
+      minAngle.toDict(),
+      statorVoltage.toDict(),
+      supplyVoltage.toDict(),
+      statorLimit.toDict(),
+      supplyLimit.toDict(),
+      batteryResistance.toDict(),
+      'up',
+      1.01,
+      0.1,
+    );
+    expect(result).toEqual([]);
+  });
 });
 
 describe('arm gravity model', () => {

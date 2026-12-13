@@ -160,6 +160,7 @@ function simulateUp(
   totalSupplyAmps: number,
   timeoutSeconds = 3.0,
 ): SimState[] {
+  if (p.efficiency > 1) return [];
   return wpilibc.simulateArm(p.wpilibMotor, {
     gearing: ratioMagnitude,
     momentOfInertiaKgMSquared: p.moiKgMSquared,

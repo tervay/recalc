@@ -133,6 +133,18 @@ describe('armOptimizer', () => {
     expect(result.allResults).toHaveLength(9);
     expect(result.allResults.every((r) => !r.success)).toBe(true);
   }, 60_000);
+
+  it('fails every cell when efficiency is above 100%', async () => {
+    const result = await run({ efficiency: 1.01 });
+
+    expect(result.allResults.every((r) => !r.success)).toBe(true);
+  }, 60_000);
+
+  it('reports no recommendation when efficiency is above 100%', async () => {
+    const result = await run({ efficiency: 1.01 });
+
+    expect(result.recommended).toBeNull();
+  }, 60_000);
 });
 
 describe('armOptimizer wasm cleanup', () => {
