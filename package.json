@@ -65,7 +65,7 @@
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",
     "@types/js-quantities": "1.6.6",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "cf": "1.0.0",
