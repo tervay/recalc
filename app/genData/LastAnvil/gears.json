@@ -1,1 +1,56 @@
-[]
+[
+  {
+    "teeth": 30,
+    "dp": 20,
+    "bore": "1/2\" Hex",
+    "url": "https://www.lastanvil.com/products/gears?variant=48683613880526",
+    "sku": "260170",
+    "variantId": 48683613880526,
+    "vendor": "LastAnvil"
+  },
+  {
+    "teeth": 32,
+    "dp": 20,
+    "bore": "1/2\" Hex",
+    "url": "https://www.lastanvil.com/products/gears?variant=48683613913294",
+    "sku": "260171",
+    "variantId": 48683613913294,
+    "vendor": "LastAnvil"
+  },
+  {
+    "teeth": 34,
+    "dp": 20,
+    "bore": "1/2\" Hex",
+    "url": "https://www.lastanvil.com/products/gears?variant=48683613946062",
+    "sku": "260172",
+    "variantId": 48683613946062,
+    "vendor": "LastAnvil"
+  },
+  {
+    "teeth": 36,
+    "dp": 20,
+    "bore": "1/2\" Hex",
+    "url": "https://www.lastanvil.com/products/gears?variant=48683613978830",
+    "sku": "260173",
+    "variantId": 48683613978830,
+    "vendor": "LastAnvil"
+  },
+  {
+    "teeth": 38,
+    "dp": 20,
+    "bore": "1/2\" Hex",
+    "url": "https://www.lastanvil.com/products/gears?variant=48683614011598",
+    "sku": "260174",
+    "variantId": 48683614011598,
+    "vendor": "LastAnvil"
+  },
+  {
+    "teeth": 40,
+    "dp": 20,
+    "bore": "1/2\" Hex",
+    "url": "https://www.lastanvil.com/products/gears?variant=48683614044366",
+    "sku": "260175",
+    "variantId": 48683614044366,
+    "vendor": "LastAnvil"
+  }
+]

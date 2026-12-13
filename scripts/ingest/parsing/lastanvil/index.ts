@@ -1,4 +1,5 @@
 import { parseLastAnvilBelts } from 'scripts/ingest/parsing/lastanvil/belts';
+import { parseLastAnvilGears } from 'scripts/ingest/parsing/lastanvil/gears';
 import { parseLastAnvilPulleys } from 'scripts/ingest/parsing/lastanvil/pulleys';
 import { parseLastAnvilSprockets } from 'scripts/ingest/parsing/lastanvil/sprockets';
 import type { ProductType } from 'scripts/ingest/productTypes';
@@ -12,6 +13,6 @@ export const lastanvilParsers: Record<
   pulleys: parseLastAnvilPulleys,
   belts: parseLastAnvilBelts,
   sprockets: (_products: ShopifyProduct[]) => parseLastAnvilSprockets(),
-  gears: () => [],
+  gears: parseLastAnvilGears,
   wheels: () => [],
 };

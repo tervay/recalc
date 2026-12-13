@@ -218,11 +218,26 @@
     id: 42303483773134
     options:
       - 47 x 2 x 1 x 0625
-      - null
+      - 7075 Al
       - null
     sku: '240114'
-    title: 47 x 2 x 1 x 0625
+    title: 47 x 2 x 1 x 0625 / 7075 Al
   firstSeen: 2026-03-13T10:25:14.452Z
+- vendor: LastAnvil
+  # https://www.lastanvil.com/products/patterned-tube?variant=48579687841998
+  product:
+    handle: patterned-tube
+    id: 7298648080590
+    title: Patterned Tubes
+  variant:
+    id: 48579687841998
+    options:
+      - 47 x 2 x 1 x 0625
+      - 6061 Al
+      - null
+    sku: '260167'
+    title: 47 x 2 x 1 x 0625 / 6061 Al
+  firstSeen: 2026-12-13T13:38:04.450Z
 - vendor: LastAnvil
   # https://www.lastanvil.com/products/7-8-round?variant=43296201212110
   product:
@@ -2369,6 +2384,21 @@
     title: 18mm
   firstSeen: 2026-03-13T10:25:14.452Z
 - vendor: LastAnvil
+  # https://www.lastanvil.com/products/dual-layer-bumper-foam?variant=43307189633230
+  product:
+    handle: dual-layer-bumper-foam
+    id: 7643266285774
+    title: Dual-Layer Bumper Foam
+  variant:
+    id: 43307189633230
+    options:
+      - Default Title
+      - null
+      - null
+    sku: '250157'
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:04.450Z
+- vendor: LastAnvil
   # https://www.lastanvil.com/products/silicone-grip-roller?variant=43321339740366
   product:
     handle: silicone-grip-roller
@@ -2428,3 +2458,93 @@
     sku: '260160'
     title: 3/8"
   firstSeen: 2026-08-31T19:28:01.249Z
+- vendor: LastAnvil
+  # https://www.lastanvil.com/products/gears?variant=48683613880526
+  product:
+    handle: gears
+    id: 8888823447758
+    title: Gears
+  variant:
+    id: 48683613880526
+    options:
+      - 30T
+      - null
+      - null
+    sku: '260170'
+    title: 30T
+  firstSeen: 2026-12-13T13:38:04.450Z
+- vendor: LastAnvil
+  # https://www.lastanvil.com/products/gears?variant=48683613913294
+  product:
+    handle: gears
+    id: 8888823447758
+    title: Gears
+  variant:
+    id: 48683613913294
+    options:
+      - 32T
+      - null
+      - null
+    sku: '260171'
+    title: 32T
+  firstSeen: 2026-12-13T13:38:04.450Z
+- vendor: LastAnvil
+  # https://www.lastanvil.com/products/gears?variant=48683613946062
+  product:
+    handle: gears
+    id: 8888823447758
+    title: Gears
+  variant:
+    id: 48683613946062
+    options:
+      - 34T
+      - null
+      - null
+    sku: '260172'
+    title: 34T
+  firstSeen: 2026-12-13T13:38:04.450Z
+- vendor: LastAnvil
+  # https://www.lastanvil.com/products/gears?variant=48683613978830
+  product:
+    handle: gears
+    id: 8888823447758
+    title: Gears
+  variant:
+    id: 48683613978830
+    options:
+      - 36T
+      - null
+      - null
+    sku: '260173'
+    title: 36T
+  firstSeen: 2026-12-13T13:38:04.450Z
+- vendor: LastAnvil
+  # https://www.lastanvil.com/products/gears?variant=48683614011598
+  product:
+    handle: gears
+    id: 8888823447758
+    title: Gears
+  variant:
+    id: 48683614011598
+    options:
+      - 38T
+      - null
+      - null
+    sku: '260174'
+    title: 38T
+  firstSeen: 2026-12-13T13:38:04.450Z
+- vendor: LastAnvil
+  # https://www.lastanvil.com/products/gears?variant=48683614044366
+  product:
+    handle: gears
+    id: 8888823447758
+    title: Gears
+  variant:
+    id: 48683614044366
+    options:
+      - 40T
+      - null
+      - null
+    sku: '260175'
+    title: 40T
+  firstSeen: 2026-12-13T13:38:04.450Z

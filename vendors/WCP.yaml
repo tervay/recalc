@@ -20247,7 +20247,7 @@
   product:
     handle: wcp-1116
     id: 8711160496340
-    title: 4 AWG Silicone Battery Wire (Red, 10ft)
+    title: 4 AWG High Flex Battery Wire (Red, 10ft)
   variant:
     id: 45917249044692
     options:
@@ -20262,7 +20262,7 @@
   product:
     handle: wcp-1117
     id: 8711161118932
-    title: 4 AWG Silicone Battery Wire (Black, 10ft)
+    title: 4 AWG High Flex Battery Wire (Black, 10ft)
   variant:
     id: 45917249503444
     options:
@@ -23042,6 +23042,21 @@
     sku: WCP-2071
     title: Default Title
   firstSeen: 2026-08-31T19:27:53.660Z
+- vendor: WCP
+  # https://wcproducts.com/products/wcp-2108?variant=46710959177940
+  product:
+    handle: wcp-2108
+    id: 8900676878548
+    title: 2"x2"x.093" Aluminum Tube Plug (#10-32 Tapped)
+  variant:
+    id: 46710959177940
+    options:
+      - Default Title
+      - null
+      - null
+    sku: WCP-2108
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
 - vendor: WCP
   # https://wcproducts.com/products/wcp-2109?variant=46710991388884
   product:
@@ -34402,3 +34417,318 @@
     sku: WCP-2845
     title: Default Title
   firstSeen: 2026-11-25T18:51:22.114Z
+- vendor: WCP
+  # https://wcproducts.com/products/bnd-0060?variant=68689191305428
+  product:
+    handle: bnd-0060
+    id: 15620992303316
+    title: Kraken X60/X44 Motor & Flipped Adapter Board Bundle
+  variant:
+    id: 68689191305428
+    options:
+      - Default Title
+      - null
+      - null
+    sku: BND-0060
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/bnd-0062?variant=68703062458580
+  product:
+    handle: bnd-0062
+    id: 15624663433428
+    title: 2x1 x .125 Punched Tube, 2" Pattern Bundle
+  variant:
+    id: 68703062458580
+    options:
+      - Default Title
+      - null
+      - null
+    sku: BND-0062
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/bnd-0063?variant=68703062556884
+  product:
+    handle: bnd-0063
+    id: 15624663498964
+    title: 2x1 x .062 Punched Tube, 2" Pattern Bundle
+  variant:
+    id: 68703062556884
+    options:
+      - Default Title
+      - null
+      - null
+    sku: BND-0063
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/bnd-0064?variant=68703062622420
+  product:
+    handle: bnd-0064
+    id: 15624663564500
+    title: 1x1 x .062 Punched Tube Bundle
+  variant:
+    id: 68703062622420
+    options:
+      - Default Title
+      - null
+      - null
+    sku: BND-0064
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/bnd-0065?variant=68703062655188
+  product:
+    handle: bnd-0065
+    id: 15624663597268
+    title: 1x1 x .125 Punched Tube Bundle
+  variant:
+    id: 68703062655188
+    options:
+      - Default Title
+      - null
+      - null
+    sku: BND-0065
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/bnd-0066?variant=68703062720724
+  product:
+    handle: bnd-0066
+    id: 15624663662804
+    title: 2x1 x .093 Punched Tube, 2" Pattern Bundle
+  variant:
+    id: 68703062720724
+    options:
+      - Default Title
+      - null
+      - null
+    sku: BND-0066
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/bnd-0067?variant=68703062786260
+  product:
+    handle: bnd-0067
+    id: 15624663728340
+    title: 2x1 x .125 Punched Tube, 1" Pattern Bundle
+  variant:
+    id: 68703062786260
+    options:
+      - Default Title
+      - null
+      - null
+    sku: BND-0067
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/bnd-0068?variant=68703063146708
+  product:
+    handle: bnd-0068
+    id: 15624664056020
+    title: 2x1 x .062 Punched Tube, 1" Pattern Bundle
+  variant:
+    id: 68703063146708
+    options:
+      - Default Title
+      - null
+      - null
+    sku: BND-0068
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/bnd-0069?variant=68703063179476
+  product:
+    handle: bnd-0069
+    id: 15624664088788
+    title: 2x1 x .062 Plain Tube Bundle
+  variant:
+    id: 68703063179476
+    options:
+      - Default Title
+      - null
+      - null
+    sku: BND-0069
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/bnd-0070?variant=68703063212244
+  product:
+    handle: bnd-0070
+    id: 15624664121556
+    title: 2x1 x .125 Plain Tube Bundle
+  variant:
+    id: 68703063212244
+    options:
+      - Default Title
+      - null
+      - null
+    sku: BND-0070
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/bnd-0071?variant=68703063245012
+  product:
+    handle: bnd-0071
+    id: 15624664154324
+    title: Frame Tube Bundle (2x1 .062 + 2x1 .125, 2" pattern)
+  variant:
+    id: 68703063245012
+    options:
+      - Default Title
+      - null
+      - null
+    sku: BND-0071
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/bnd-0072?variant=68703063376084
+  product:
+    handle: bnd-0072
+    id: 15624664187092
+    title: Superstructure Tube Bundle (2x1 .062 + 1x1 .062)
+  variant:
+    id: 68703063376084
+    options:
+      - Default Title
+      - null
+      - null
+    sku: BND-0072
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/bnd-0073?variant=68703063408852
+  product:
+    handle: bnd-0073
+    id: 15624664252628
+    title: Full Robot Tube Bundle (The Big One)
+  variant:
+    id: 68703063408852
+    options:
+      - Default Title
+      - null
+      - null
+    sku: BND-0073
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/wcp-1632?variant=68743630422228
+  product:
+    handle: wcp-1632
+    id: 15632643522772
+    title: '#10-32 x .313" L BHCS (Steel, Black Oxide) (50-Pack)'
+  variant:
+    id: 68743630422228
+    options:
+      - Default Title
+      - null
+      - null
+    sku: WCP-1632
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/wcp-1381?variant=68743924482260
+  product:
+    handle: wcp-1381
+    id: 15632688611540
+    title: '#10-32 x 6.000" L SHCS (Steel, Black Oxide) (25-Pack)'
+  variant:
+    id: 68743924482260
+    options:
+      - Default Title
+      - null
+      - null
+    sku: WCP-1381
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/wcp-2865?variant=68763841724628
+  product:
+    handle: wcp-2865
+    id: 15635645235412
+    title: Bambu Lab Red PLA Basic (1.75mm, 1KG Refill)
+  variant:
+    id: 68763841724628
+    options:
+      - Default Title
+      - null
+      - null
+    sku: WCP-2865
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/wcp-2866?variant=68763841888468
+  product:
+    handle: wcp-2866
+    id: 15635645399252
+    title: Bambu Lab White PETG Basic (1.75mm, 1KG Refill)
+  variant:
+    id: 68763841888468
+    options:
+      - Default Title
+      - null
+      - null
+    sku: WCP-2866
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/wcp-2867?variant=68763843133652
+  product:
+    handle: wcp-2867
+    id: 15635645694164
+    title: Bambu Lab White PETG Basic (1.75mm, 1KG Spool)
+  variant:
+    id: 68763843133652
+    options:
+      - Default Title
+      - null
+      - null
+    sku: WCP-2867
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/wcp-2869?variant=68763843723476
+  product:
+    handle: wcp-2869
+    id: 15635646054612
+    title: Bambu Lab Navy Blue PETG Basic (1.75mm, 1KG Spool)
+  variant:
+    id: 68763843723476
+    options:
+      - Default Title
+      - null
+      - null
+    sku: WCP-2869
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/wcp-2870?variant=68763844116692
+  product:
+    handle: wcp-2870
+    id: 15635646251220
+    title: Bambu Lab Titan Gray PETG-CF (1.75mm, 1KG Spool)
+  variant:
+    id: 68763844116692
+    options:
+      - Default Title
+      - null
+      - null
+    sku: WCP-2870
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
+- vendor: WCP
+  # https://wcproducts.com/products/wcp-2871?variant=68763845230804
+  product:
+    handle: wcp-2871
+    id: 15635646447828
+    title: Bambu Lab Indigo Blue PETG-CF (1.75mm, 1KG Spool)
+  variant:
+    id: 68763845230804
+    options:
+      - Default Title
+      - null
+      - null
+    sku: WCP-2871
+    title: Default Title
+  firstSeen: 2026-12-13T13:38:00.172Z
