@@ -68,7 +68,7 @@
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "cf": "1.0.0",
+    "cf": "1.1.0",
     "commander": "15.1.0",
     "eslint-plugin-no-relative-import-paths": "1.7.3",
     "eslint-plugin-zod": "5.4.0",
