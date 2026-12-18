@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import revPlanetaries from '~/genData/REV/planetaries.json';
+import sdsPlanetaries from '~/genData/SDS/planetaries.json';
 import thriftyPlanetaries from '~/genData/Thrifty/planetaries.json';
 import wcpPlanetaries from '~/genData/WCP/planetaries.json';
 import { zJSONPlanetaryInstanceSchema } from '~/lib/types/planetary';
@@ -8,6 +9,7 @@ import { zJSONPlanetaryInstanceSchema } from '~/lib/types/planetary';
 describe('planetary genData integrity', () => {
   describe.each([
     ['REV', revPlanetaries],
+    ['SDS', sdsPlanetaries],
     ['Thrifty', thriftyPlanetaries],
     ['WCP', wcpPlanetaries],
   ])('%s/planetaries.json', (_vendorName, entries) => {
@@ -75,6 +77,27 @@ describe('planetary genData integrity', () => {
             6,
           );
         }
+      }
+    });
+  });
+
+  describe('SDS Cyclone 32 (SDS-CYCLONE32)', () => {
+    const entries = sdsPlanetaries.filter((p) => p.sku === 'SDS-CYCLONE32');
+
+    it('is a single 32:1 stage', () => {
+      for (const entry of entries) {
+        expect(entry.slices).toEqual([32]);
+        expect(entry.ratio).toBe(32);
+      }
+    });
+
+    it('only uses the 1/2" Hex input bore', () => {
+      expect(entries.map((e) => e.inputBore)).toEqual(['1/2" Hex']);
+    });
+
+    it('only uses the Custom output bore', () => {
+      for (const entry of entries) {
+        expect(entry.outputBore).toBe('Custom');
       }
     });
   });

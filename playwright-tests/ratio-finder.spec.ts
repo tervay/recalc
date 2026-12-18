@@ -109,3 +109,21 @@ test.describe('Ratio Finder - per-stage transmission type', () => {
     await expect(list.getByText(/Stage 3\s*\(/).first()).toBeVisible();
   });
 });
+
+test.describe('Ratio Finder - starting bores', () => {
+  const startingBores = (page: Page) =>
+    page.getByRole('button', { name: 'Starting Bores' });
+
+  test('defaults to 1/2" Hex and SplineXS', async ({ page }) => {
+    await page.goto('/ratio-finder');
+    await expect(startingBores(page)).toContainText('1/2" Hex');
+    await expect(startingBores(page)).toContainText('SplineXS');
+  });
+
+  test('a legacy single-bore link restores only that bore', async ({
+    page,
+  }) => {
+    await page.goto('/ratio-finder?startingBore=Falcon');
+    await expect(startingBores(page)).toHaveText('Falcon');
+  });
+});

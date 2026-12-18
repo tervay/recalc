@@ -10,7 +10,7 @@ import Measurement from '~/lib/models/Measurement';
 import Motor, { ALL_MOTORS } from '~/lib/models/Motor';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
 import type { Bore, StageFamily } from '~/lib/types/common';
-import { zStageFamilySchema } from '~/lib/types/common';
+import { zBoreSchema, zStageFamilySchema } from '~/lib/types/common';
 
 export const StringParam = parseAsString;
 
@@ -140,11 +140,20 @@ export const StageConstraintListParam = createParser<StageFamily[][]>({
   },
 });
 
-export const BoreParam = createParser<Bore>({
+/**
+ * A comma-separated list of bores. A single bore serializes as the bare name,
+ * which is the format links used before the starting bore became multi-select,
+ * so those links still restore. No bore name contains a comma.
+ */
+export const BoreListParam = createParser<Bore[]>({
   parse(value) {
-    return value as Bore;
+    const bores = value.split(',').flatMap((name) => {
+      const parsed = zBoreSchema.safeParse(name);
+      return parsed.success ? [parsed.data] : [];
+    });
+    return bores.length > 0 ? bores : null;
   },
   serialize(value) {
-    return value;
+    return value.join(',');
   },
 });

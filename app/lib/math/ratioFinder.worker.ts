@@ -170,7 +170,7 @@ function generateCustomSprockets(
 export async function findGearboxes(
   targetReduction_: RatioDict,
   targetReductionErrorThreshold: number,
-  startingBore: Bore,
+  startingBores: Bore[],
   filters: FindGearboxesFilters,
   // Ceiling on stages to search. Three-stage gearboxes are only ever returned
   // as an automatic fallback when no one- or two-stage option exists; pass 2 to
@@ -215,6 +215,7 @@ export async function findGearboxes(
 
   const allPlanetaries: JSONPlanetaryInstance[] = await Promise.all([
     import('~/genData/REV/planetaries.json').then((m) => m.default),
+    import('~/genData/SDS/planetaries.json').then((m) => m.default),
     import('~/genData/Thrifty/planetaries.json').then((m) => m.default),
     import('~/genData/WCP/planetaries.json').then((m) => m.default),
   ]).then((planetariesByVendor) =>
@@ -584,7 +585,7 @@ export async function findGearboxes(
     bore: Bore,
     sku: SkuInfo,
   ) => {
-    if (bore === startingBore) pushInto(bucket.first, teeth, sku);
+    if (startingBores.includes(bore)) pushInto(bucket.first, teeth, sku);
     if (!MOTOR_BORES.includes(bore)) pushInto(bucket.nonMotor, teeth, sku);
   };
 
@@ -640,7 +641,7 @@ export async function findGearboxes(
     // match the motor's own bore. Its output is allowed to be a motor bore too
     // (e.g. Thrifty's cycloidal gearbox re-cuts a SplineXS on its output stage
     // so downstream SplineXS-bore parts can still mount to it).
-    if (p.inputBore === startingBore)
+    if (startingBores.includes(p.inputBore))
       pushPlanet(planetaryFirst, p.ratio, { from, to });
     // An inner-stage planetary's input already came from a prior reduction, so
     // neither its input nor output should still look like a raw motor bore.
@@ -828,8 +829,14 @@ export async function findGearboxes(
     autoExpandedToThreeStage = solutions.length > 0;
   }
 
+  // A stage is planetary or toothed, never both: planetaries always start from
+  // the 1-tooth placeholder that no gear, pulley or sprocket can match.
+  const isPlanetaryOnly = (s: GearboxSolution) =>
+    s.stages.every((stage) => stage.from.teeth === 1);
+
   solutions.sort(
     (a, b) =>
+      Number(isPlanetaryOnly(b)) - Number(isPlanetaryOnly(a)) ||
       Math.abs(a.ratio - targetReduction.asNumber()) -
         Math.abs(b.ratio - targetReduction.asNumber()) ||
       a.stages.length - b.stages.length ||

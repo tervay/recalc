@@ -6,6 +6,7 @@ import {
   type GearboxSolution,
 } from '~/lib/math/ratioFinder.worker';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
+import type { Bore } from '~/lib/types/common';
 
 const filters: FindGearboxesFilters = {
   enableREV: true,
@@ -69,7 +70,7 @@ const searches = [
 let results: {
   target: number;
   threshold: number;
-  bore: string;
+  bore: Bore;
   solutions: GearboxSolution[];
 }[];
 
@@ -79,7 +80,7 @@ beforeAll(async () => {
     const { solutions } = await findGearboxes(
       target.toDict(),
       threshold,
-      bore,
+      [bore],
       filters,
     );
     results.push({ target: target.asNumber(), threshold, bore, solutions });
@@ -113,13 +114,29 @@ describe('ratio finder invariants', () => {
     expect(violations).toEqual([]);
   });
 
-  it('sorts solutions from smallest to largest error', () => {
+  // Planetary-only solutions lead the list; error ordering applies within each
+  // group.
+  const planetaryOnly = (s: GearboxSolution) =>
+    s.stages.every((stage) => stage.from.teeth === 1);
+
+  it('sorts solutions from smallest to largest error within planetary-only and other groups', () => {
     const violations = results.filter(({ target, solutions }) =>
       solutions.some(
         (s, i) =>
           i > 0 &&
+          planetaryOnly(s) === planetaryOnly(solutions[i - 1]) &&
           Math.abs(s.ratio - target) <
             Math.abs(solutions[i - 1].ratio - target) - 1e-12,
+      ),
+    );
+
+    expect(violations).toEqual([]);
+  });
+
+  it('lists planetary-only solutions before all others', () => {
+    const violations = results.filter(({ solutions }) =>
+      solutions.some(
+        (s, i) => i > 0 && planetaryOnly(s) && !planetaryOnly(solutions[i - 1]),
       ),
     );
 
@@ -173,7 +190,7 @@ describe('ratio finder vendor filters', () => {
       const { solutions } = await findGearboxes(
         new Ratio(12, RatioType.REDUCTION).toDict(),
         0.5,
-        'Falcon',
+        ['Falcon'],
         { ...filters, [flag]: false },
       );
       const offered = solutions.flatMap((s) =>

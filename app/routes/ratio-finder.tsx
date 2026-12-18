@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import IOLine from '~/components/recalc/blocks';
 import CalcHeading from '~/components/recalc/calcHeading';
 import Divider from '~/components/recalc/divider';
-import BoreInput from '~/components/recalc/io/bore';
+import BoreMultiInput from '~/components/recalc/io/boreMulti';
 import CheckboxBooleanInput from '~/components/recalc/io/checkboxBoolean';
 import NumberInput from '~/components/recalc/io/number';
 import { RatioInput } from '~/components/recalc/io/ratio';
@@ -18,11 +18,11 @@ import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import type * as RatioFinderWorker from '~/lib/math/ratioFinder.worker';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
-import type { Bore, StageFamily } from '~/lib/types/common';
+import type { StageFamily } from '~/lib/types/common';
 import { STAGE_FAMILIES } from '~/lib/types/common';
 import {
   BooleanParam,
-  BoreParam,
+  BoreListParam,
   NumberParam,
   RatioParam,
   StageConstraintListParam,
@@ -94,7 +94,7 @@ const DEFAULT_PARAMS = {
   enableCustomGears: BooleanParam.withDefault(false),
   enableCustomPulleys: BooleanParam.withDefault(false),
   enableCustomSprockets: BooleanParam.withDefault(false),
-  startingBore: BoreParam.withDefault('SplineXS' as Bore),
+  startingBore: BoreListParam.withDefault(['1/2" Hex', 'SplineXS']),
   // Empty array == "Auto" (unconstrained stage count and per-stage type).
   stageConstraints: StageConstraintListParam.withDefault([]),
 };
@@ -194,7 +194,7 @@ export default function RatioFinder() {
   const [enableCustomSprockets, setEnableCustomSprockets] = useState(
     queryParams.enableCustomSprockets,
   );
-  const [startingBore, setStartingBore] = useState(queryParams.startingBore);
+  const [startingBores, setStartingBores] = useState(queryParams.startingBore);
 
   // Per-stage transmission-type filters, applied positionally: the Stage 1
   // filter governs every solution's first stage, Stage 2 the second, Stage 3 a
@@ -294,7 +294,7 @@ export default function RatioFinder() {
   const findGearboxesKey = JSON.stringify([
     targetReduction.toDict(),
     targetReductionErrorThreshold,
-    startingBore,
+    startingBores,
     filters,
   ]);
 
@@ -304,7 +304,7 @@ export default function RatioFinder() {
       getWorker().findGearboxes(
         targetReduction.toDict(),
         targetReductionErrorThreshold,
-        startingBore,
+        startingBores,
         filters,
       ),
   );
@@ -349,7 +349,8 @@ export default function RatioFinder() {
     enableCustomGears,
     enableCustomPulleys,
     enableCustomSprockets,
-    startingBore,
+    // The URL key stays `startingBore` so links from before multi-select work.
+    startingBore: startingBores,
     stageConstraints,
   });
 
@@ -373,9 +374,9 @@ export default function RatioFinder() {
                   labelAbove
                   testId="reduction-magnitude"
                 />
-                <BoreInput
-                  stateHook={[startingBore, setStartingBore]}
-                  label="Starting Bore"
+                <BoreMultiInput
+                  stateHook={[startingBores, setStartingBores]}
+                  label="Starting Bores"
                   labelAbove
                 />
                 <NumberInput

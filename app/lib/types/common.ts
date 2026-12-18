@@ -17,6 +17,7 @@ export const zBoreSchema = z.enum([
   'Vortex',
   '5mm Hex',
   'HXL',
+  'Custom',
 ] as const);
 export type Bore = z.infer<typeof zBoreSchema>;
 

@@ -24,6 +24,7 @@ const BORE_OPTIONS: Bore[] = [
   'Vortex',
   '5mm Hex',
   'HXL',
+  'Custom',
 ];
 
 export default function BoreInput({
