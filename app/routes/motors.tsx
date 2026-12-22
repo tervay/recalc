@@ -21,6 +21,7 @@ import { Button } from '~/components/ui/button';
 import { ButtonGroup } from '~/components/ui/button-group';
 import { type ChartConfig, ChartContainer } from '~/components/ui/chart';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
+import { fieldProps } from '~/lib/calculators';
 import { motorsCalculator } from '~/lib/calculators/motors';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
@@ -245,7 +246,7 @@ export default function Motors() {
               <IOLine>
                 <MotorNameSelect
                   stateHook={[selectedMotor, setSelectedMotor]}
-                  label="Motor"
+                  label={motorsCalculator.fields.motor.label}
                   testId="motor"
                   labelAbove
                 />
@@ -255,7 +256,7 @@ export default function Motors() {
                 <div className="flex flex-row items-end gap-2">
                   <MotorNameSelect
                     stateHook={[selectedMotorB, setSelectedMotorB]}
-                    label="Compare To"
+                    label={motorsCalculator.fields.motorB.label}
                     testId="motorB"
                     labelAbove
                     triggerClassName="w-full"
@@ -292,14 +293,12 @@ export default function Motors() {
               <IOLine>
                 <MeasurementInput
                   stateHook={[statorLimit, setStatorLimit]}
-                  label="Stator Limit"
-                  testId="statorLimit"
+                  {...fieldProps(motorsCalculator, 'statorLimit')}
                   labelAbove
                 />
                 <MeasurementInput
                   stateHook={[supplyLimit, setSupplyLimit]}
-                  label="Supply Limit"
-                  testId="supplyLimit"
+                  {...fieldProps(motorsCalculator, 'supplyLimit')}
                   labelAbove
                 />
               </IOLine>
@@ -314,14 +313,12 @@ export default function Motors() {
               <IOLine>
                 <MeasurementInput
                   stateHook={[statorVoltage, setStatorVoltage]}
-                  label="Stator Voltage"
-                  testId="statorVoltage"
+                  {...fieldProps(motorsCalculator, 'statorVoltage')}
                   labelAbove
                 />
                 <MeasurementInput
                   stateHook={[supplyVoltage, setSupplyVoltage]}
-                  label="Supply Voltage"
-                  testId="supplyVoltage"
+                  {...fieldProps(motorsCalculator, 'supplyVoltage')}
                   labelAbove
                 />
               </IOLine>
