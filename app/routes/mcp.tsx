@@ -6,7 +6,7 @@ import CopyIcon from '~icons/lucide/copy';
 import { Button } from '~/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
 import { buildJsonLd, buildWebPage } from '~/lib/jsonld';
-import { MCP_URL, TOOLS } from '~/lib/mcp/catalog';
+import { CALCULATORS_WITHOUT_TOOLS, MCP_URL, TOOLS } from '~/lib/mcp/registry';
 import { buildMeta, pageUrl } from '~/lib/seo';
 
 import type { Route } from '.react-router/types/app/routes/+types/mcp';
@@ -139,9 +139,20 @@ export default function Mcp() {
         </CardHeader>
         <CardContent className="space-y-2 text-sm leading-relaxed text-muted-foreground">
           <p>
-            The server covers the basic calculators for now. Motor, flywheel,
-            arm, and linear mechanism simulations are not available through it
-            yet.
+            Each tool runs one ReCalc calculator. These calculators are not
+            available to agents yet:{' '}
+            {CALCULATORS_WITHOUT_TOOLS.map((id, i) => (
+              <span key={id}>
+                {i > 0 && ', '}
+                <a
+                  href={`/${id}`}
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {id}
+                </a>
+              </span>
+            ))}
+            .
           </p>
           <p>
             Each connection can make up to 120 requests per minute. ReCalc

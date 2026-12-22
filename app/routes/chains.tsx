@@ -15,6 +15,7 @@ import { SprocketTable } from '~/components/recalc/sprocketTable';
 import { Button } from '~/components/ui/button';
 import { ButtonGroup } from '~/components/ui/button-group';
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
+import { chainsCalculator } from '~/lib/calculators/chains';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
@@ -26,15 +27,10 @@ import Measurement from '~/lib/models/Measurement';
 import { sprocketPitchDiameter } from '~/lib/models/Sprocket';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
 import type { StateHook } from '~/lib/types/common';
-import {
-  BooleanParam,
-  MeasurementParam,
-  NumberParam,
-} from '~/lib/types/queryParams';
 
 type ChainResult = ChainClosestCentersResult['smaller'];
 
-const CHAINS_PATH = '/chains';
+const CHAINS_PATH = chainsCalculator.path;
 const CHAINS_TITLE = calcTitle('Chain Calculator');
 const CHAINS_NAME = 'Chain Calculator';
 const CHAINS_DESCRIPTION =
@@ -82,14 +78,7 @@ export function meta() {
   ];
 }
 
-const DEFAULT_PARAMS = {
-  pitch: MeasurementParam.withDefault(new Measurement(0.25, 'in')),
-  p1Teeth: NumberParam.withDefault(16),
-  p2Teeth: NumberParam.withDefault(36),
-  desiredCenter: MeasurementParam.withDefault(new Measurement(5, 'in')),
-  extraCenter: MeasurementParam.withDefault(new Measurement(0, 'in')),
-  allowHalfLinks: BooleanParam.withDefault(false),
-};
+const DEFAULT_PARAMS = chainsCalculator.params;
 
 export default function Chains() {
   const queryParams = useQueryParams(DEFAULT_PARAMS);

@@ -1,0 +1,70 @@
+import { createSerializer, type inferParserType, type ParserMap } from 'nuqs';
+import * as z from 'zod';
+
+import type { Calculator } from '~/lib/calculators';
+import { strictlyEncodeQueryString } from '~/lib/copyLink';
+import { ToolInputError } from '~/lib/mcp/tool';
+import Measurement from '~/lib/models/Measurement';
+
+/**
+ * Conversions between MCP tool JSON and the calculator models. Agents send and
+ * receive lengths as `{ value, unit }` with a fixed unit list, which is easier
+ * for them to produce correctly than js-quantities strings.
+ */
+
+const SITE = 'https://reca.lc';
+const DECIMALS = 4;
+
+export const LENGTH_UNITS = ['in', 'mm', 'cm', 'm', 'ft'] as const;
+export const lengthUnitSchema = z.enum(LENGTH_UNITS);
+export type LengthUnit = z.infer<typeof lengthUnitSchema>;
+
+export const lengthSchema = z.object({
+  value: z.number().finite(),
+  unit: lengthUnitSchema,
+});
+export type Length = z.infer<typeof lengthSchema>;
+
+export const teethSchema = (description: string) =>
+  z.int().positive().max(1000).meta({ description });
+
+export const toMeasurement = ({ value, unit }: Length) =>
+  new Measurement(value, unit);
+
+export function toLength(m: Measurement, unit: LengthUnit): Length {
+  const value = Number(m.to(unit).scalar.toFixed(DECIMALS));
+  if (!Number.isFinite(value)) {
+    throw new ToolInputError(
+      'The inputs produced an undefined result; check for zero or extreme values.',
+    );
+  }
+  return { value, unit };
+}
+
+/**
+ * Link that opens the calculator page with this state. It serializes with the
+ * page's own parsers, as the page's copy-link button does, so the two cannot
+ * drift apart.
+ */
+export function calculatorLink<M extends ParserMap>(
+  calculator: Calculator<M>,
+  state: inferParserType<M>,
+): string {
+  const query = createSerializer(calculator.params, { clearOnDefault: false })(
+    state,
+  );
+  return `${SITE}${calculator.path}?${strictlyEncodeQueryString(query.replace(/^\?/, ''))}`;
+}
+
+/** Picks the option whose result lands closest to the target. */
+export function closestToTarget<C extends string>(
+  options: { choice: C; differenceFromTarget: Length }[],
+): C {
+  const [best] = options.toSorted(
+    (a, b) =>
+      Math.abs(a.differenceFromTarget.value) -
+      Math.abs(b.differenceFromTarget.value),
+  );
+  if (!best) throw new ToolInputError('No option fits.');
+  return best.choice;
+}

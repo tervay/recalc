@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
-import { TOOLS } from '~/lib/mcp/catalog';
-import { ToolInputError } from '~/lib/mcp/tools';
+import { TOOLS } from '~/lib/mcp/registry';
+import { ToolInputError } from '~/lib/mcp/tool';
 
 export type ToolCallRecord = { tool: string; ok: boolean };
 

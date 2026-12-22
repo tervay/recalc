@@ -25,13 +25,13 @@ const text = (result: Awaited<ReturnType<Client['callTool']>>) => {
 };
 
 describe('MCP server', () => {
-  it('lists the calculator tools', async () => {
+  it('lists one tool per exposed calculator', async () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
-      'belt_centers',
-      'chain_centers',
-      'gear_center_distance',
+      'belts',
+      'chains',
+      'gears',
       'ratio',
     ]);
   });
@@ -39,7 +39,7 @@ describe('MCP server', () => {
   it('publishes input descriptions so agents know the units', async () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
-    const belt = tools.find((t) => t.name === 'belt_centers');
+    const belt = tools.find((t) => t.name === 'belts');
     expect(JSON.stringify(belt?.inputSchema)).toContain(
       'HTD is 5 mm, GT2 is 3 mm',
     );
@@ -48,7 +48,7 @@ describe('MCP server', () => {
   it('runs a tool and records the call', async () => {
     const { client, calls } = await connect();
     const result = await client.callTool({
-      name: 'gear_center_distance',
+      name: 'gears',
       arguments: { gear1Teeth: 16, gear2Teeth: 36 },
     });
     expect(result.isError).toBeFalsy();
@@ -56,18 +56,18 @@ describe('MCP server', () => {
       value: 1.3,
       unit: 'in',
     });
-    expect(calls).toEqual([{ tool: 'gear_center_distance', ok: true }]);
+    expect(calls).toEqual([{ tool: 'gears', ok: true }]);
   });
 
   it('returns a tool error for an impossible setup', async () => {
     const { client, calls } = await connect();
     const result = await client.callTool({
-      name: 'belt_centers',
+      name: 'belts',
       arguments: { pulley1Teeth: 20, pulley2Teeth: 30, beltTeeth: 20 },
     });
     expect(result.isError).toBe(true);
     expect(text(result)).toContain('too short');
-    expect(calls).toEqual([{ tool: 'belt_centers', ok: false }]);
+    expect(calls).toEqual([{ tool: 'belts', ok: false }]);
   });
 
   it('rejects zero teeth instead of returning NaN', async () => {

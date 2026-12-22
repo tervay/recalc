@@ -40,7 +40,7 @@ const rpc = (
 
 const callGear = () =>
   rpc('tools/call', {
-    name: 'gear_center_distance',
+    name: 'gears',
     arguments: { gear1Teeth: 16, gear2Teeth: 36 },
   });
 
@@ -75,7 +75,7 @@ describe('MCP worker', () => {
         name: 'tool-call',
         path: '/api/mcp',
         props: {
-          tool: 'gear_center_distance',
+          tool: 'gears',
           client: 'claude-code',
           ok: true,
         },
