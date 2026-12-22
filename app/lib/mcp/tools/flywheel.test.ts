@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import * as z from 'zod';
 
 import { flywheelCalculator } from '~/lib/calculators/flywheel';
-import { ToolInputError } from '~/lib/mcp/tool';
 import { flywheel, flywheelInputSchema } from '~/lib/mcp/tools/flywheel';
 
 const run = async (input: object) => flywheel(flywheelInputSchema.parse(input));
@@ -56,7 +55,9 @@ describe('flywheel tool', () => {
   });
 
   it('caps the target at the shooter free speed and says so', async () => {
-    const result = await run({ targetSpeedRpm: 9000 });
+    const result = await run({
+      shooterTargetSpeed: { value: 9000, unit: 'rpm' },
+    });
     expect(result.targetSpeedUsed.value).toBeCloseTo(5784, 0);
     expect(result.warnings.join(' ')).toContain('free speed');
   });
@@ -64,13 +65,10 @@ describe('flywheel tool', () => {
   it('reports a target it cannot reach in time', async () => {
     const result = await run({
       motor: { name: 'NEO', quantity: 1 },
-      statorLimitAmps: 5,
-      supplyLimitAmps: 5,
-      shooter: {
-        diameter: { value: 4, unit: 'in' },
-        weight: { value: 1, unit: 'lb' },
-        moi: { value: 10000, unit: 'lb*in^2' },
-      },
+      statorLimit: { value: 5, unit: 'A' },
+      supplyLimit: { value: 5, unit: 'A' },
+      useCustomShooterMoi: true,
+      customShooterMoi: { value: 10000, unit: 'in2*lbs' },
     });
     expect(result.spinUp.reachedTarget).toBe(false);
     expect(result.warnings.join(' ')).toContain('did not reach');
@@ -79,11 +77,10 @@ describe('flywheel tool', () => {
   it('accounts for a geared flywheel in the combined MOI', async () => {
     const plain = await run({});
     const withFlywheel = await run({
-      flywheel: {
-        diameter: { value: 4, unit: 'in' },
-        weight: { value: 1.5, unit: 'lb' },
-        shooterTurnsPerFlywheelTurn: 1,
-      },
+      flywheelEnabled: true,
+      flywheelDiameter: { value: 4, unit: 'in' },
+      flywheelWeight: { value: 1.5, unit: 'lbs' },
+      flywheelToShooterRatio: 1,
     });
     // A 1.5 lb, 4 in disk adds 3 in2*lbs at 1:1.
     expect(withFlywheel.effectiveMoi.value).toBeCloseTo(5, 3);
@@ -95,8 +92,8 @@ describe('flywheel tool', () => {
   it('links to the page with the same setup', async () => {
     const result = await run({
       motor: { name: 'NEO Vortex', quantity: 1 },
-      reduction: 0.5,
-      targetSpeedRpm: 4000,
+      ratio: 0.5,
+      shooterTargetSpeed: { value: 4000, unit: 'rpm' },
     });
     const url = new URL(result.link);
     expect(url.pathname).toBe(flywheelCalculator.path);
@@ -114,30 +111,21 @@ describe('flywheel tool', () => {
       { motor: { name: 'Warp Drive', quantity: 1 } },
       z.ZodError,
     ],
-    ['zero efficiency', { efficiencyPercent: 0 }, z.ZodError],
+    ['zero efficiency', { efficiency: 0 }, z.ZodError],
     [
       'a zero custom MOI',
       {
-        shooter: {
-          diameter: { value: 4, unit: 'in' },
-          weight: { value: 1, unit: 'lb' },
-          moi: { value: 0, unit: 'lb*in^2' },
-        },
+        useCustomShooterMoi: true,
+        customShooterMoi: { value: 0, unit: 'in2*lbs' },
       },
-      ToolInputError,
+      z.ZodError,
+    ],
+    [
+      'a weightless shooter',
+      { shooterWeight: { value: 0, unit: 'lbs' } },
+      z.ZodError,
     ],
   ])('rejects %s', async (_, input, errorType) => {
     await expect(run(input)).rejects.toBeInstanceOf(errorType);
-  });
-
-  it('rejects a weightless shooter as a tool error, not zeros', async () => {
-    await expect(
-      run({
-        shooter: {
-          diameter: { value: 4, unit: 'in' },
-          weight: { value: 0, unit: 'lb' },
-        },
-      }),
-    ).rejects.toBeInstanceOf(ToolInputError);
   });
 });

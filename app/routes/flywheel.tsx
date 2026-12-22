@@ -34,7 +34,8 @@ import {
   CollapsibleTrigger,
 } from '~/components/ui/collapsible';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
-import { flywheelCalculator } from '~/lib/calculators/flywheel';
+import { fieldProps, outputProps } from '~/lib/calculators';
+import { flywheelCalculator, SHOOTER_MODES } from '~/lib/calculators/flywheel';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import { computeShotResult, type ShooterMode } from '~/lib/math/ballShot';
@@ -56,6 +57,9 @@ import { nominalVoltage } from '~/lib/models/Motor';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
 import { getPool } from '~/lib/pool';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
+
+const F = flywheelCalculator.fields;
+const OUT = flywheelCalculator.outputs;
 
 const FLYWHEEL_PATH = flywheelCalculator.path;
 const FLYWHEEL_TITLE = calcTitle('Flywheel Simulator');
@@ -90,7 +94,7 @@ export function meta() {
 
 const DEFAULT_PARAMS = flywheelCalculator.params;
 
-const ShooterModeSchema = z.enum(['single-hooded', 'dual-shooter', 'compound']);
+const ShooterModeSchema = z.enum(SHOOTER_MODES);
 
 const CHART_CONFIG = {} as const;
 
@@ -294,8 +298,8 @@ export default function Flywheel() {
   );
 
   const [feedforwardGains, setFeedforwardGains] = useState({
-    kV: new Measurement(0, 'V*s/rad'),
-    kA: new Measurement(0, 'V*s^2/rad'),
+    kV: new Measurement(0, OUT.kV.unit),
+    kA: new Measurement(0, OUT.kA.unit),
   });
 
   useEffect(() => {
@@ -308,8 +312,8 @@ export default function Flywheel() {
       )
       .then(({ kV, kA }) => {
         setFeedforwardGains({
-          kV: new Measurement(kV, 'V*s/rad'),
-          kA: new Measurement(kA, 'V*s^2/rad'),
+          kV: new Measurement(kV, OUT.kV.unit),
+          kA: new Measurement(kA, OUT.kA.unit),
         });
       })
       .catch((error: unknown) => {
@@ -318,7 +322,7 @@ export default function Flywheel() {
   }, [motor, ratio, combinedMOI, efficiency]);
 
   const [feedbackGains, setFeedbackGains] = useState({
-    kP: new Measurement(0, 'V*s/rad'),
+    kP: new Measurement(0, OUT.feedbackKP.unit),
   });
 
   useEffect(() => {
@@ -334,7 +338,7 @@ export default function Flywheel() {
         sensorDelay.toDict(),
       )
       .then(({ kP }) => {
-        setFeedbackGains({ kP: new Measurement(kP, 'V*s/rad') });
+        setFeedbackGains({ kP: new Measurement(kP, OUT.feedbackKP.unit) });
       })
       .catch((error: unknown) => {
         console.error(error);
@@ -669,8 +673,7 @@ export default function Flywheel() {
                   />
                   <NumberInput
                     stateHook={[efficiency, setEfficiency]}
-                    label="Efficiency (%)"
-                    testId="efficiency"
+                    {...fieldProps(flywheelCalculator, 'efficiency')}
                     labelAbove
                   />
                 </div>
@@ -684,28 +687,24 @@ export default function Flywheel() {
                 <IOLine>
                   <MeasurementInput
                     stateHook={[statorLimit, setStatorLimit]}
-                    label="Stator Limit"
-                    testId="statorLimit"
+                    {...fieldProps(flywheelCalculator, 'statorLimit')}
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[supplyLimit, setSupplyLimit]}
-                    label="Supply Limit"
-                    testId="supplyLimit"
+                    {...fieldProps(flywheelCalculator, 'supplyLimit')}
                     labelAbove
                   />
                 </IOLine>
                 <IOLine>
                   <MeasurementInput
                     stateHook={[supplyVoltage, setSupplyVoltage]}
-                    label="Supply Voltage"
-                    testId="supplyVoltage"
+                    {...fieldProps(flywheelCalculator, 'supplyVoltage')}
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[batteryResistance, setBatteryResistance]}
-                    label="Battery Resistance"
-                    testId="batteryResistance"
+                    {...fieldProps(flywheelCalculator, 'batteryResistance')}
                     labelAbove
                   />
                 </IOLine>
@@ -725,32 +724,24 @@ export default function Flywheel() {
                     <IOLine>
                       <MeasurementInput
                         stateHook={[qVelocity, setQVelocity]}
-                        label="Q Velocity"
-                        tooltip="Maximum tolerable velocity error (Bryson's rule). Smaller values make the controller more aggressive about correcting velocity error."
-                        testId="qVelocity"
+                        {...fieldProps(flywheelCalculator, 'qVelocity')}
                         labelAbove
                       />
                       <MeasurementInput
                         stateHook={[rVolts, setRVolts]}
-                        label="R (Volts)"
-                        tooltip="Maximum tolerable control effort in volts (Bryson's rule). Larger values reduce aggressiveness and limit output voltage."
-                        testId="rVolts"
+                        {...fieldProps(flywheelCalculator, 'rVolts')}
                         labelAbove
                       />
                     </IOLine>
                     <IOLine>
                       <MeasurementInput
                         stateHook={[sensorDelay, setSensorDelay]}
-                        label="Sensor Delay"
-                        tooltip="The delay time for the sensor. This is used to compensate for the sensor delay."
-                        testId="sensorDelay"
+                        {...fieldProps(flywheelCalculator, 'sensorDelay')}
                         labelAbove
                       />
                       <MeasurementInput
                         stateHook={[feedbackDt, setFeedbackDt]}
-                        label="Control Loop Period"
-                        tooltip="The period of the control loop that will run the PID controller (e.g. the main robot loop, or a faster onboard motor controller loop). Used to compute the discrete-time Feedback Gains below."
-                        testId="feedbackDt"
+                        {...fieldProps(flywheelCalculator, 'feedbackDt')}
                         labelAbove
                       />
                     </IOLine>
@@ -773,7 +764,7 @@ export default function Flywheel() {
                           ShooterModeSchema.catch('single-hooded').parse(v),
                         ),
                     ]}
-                    label="Type"
+                    label={F.shooterMode.label}
                     choices={[
                       {
                         label: 'Single Shooter Wheel + Hood',
@@ -792,28 +783,27 @@ export default function Flywheel() {
                 <IOLine>
                   <MeasurementInput
                     stateHook={[shooterDiameter, setShooterDiameter]}
-                    label="Shooter Diameter"
-                    testId="shooterDiameter"
+                    {...fieldProps(flywheelCalculator, 'shooterDiameter')}
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[shooterTargetSpeed, setShooterTargetSpeed]}
-                    label="Shooter Target Speed"
-                    testId="shooterTargetSpeed"
+                    {...fieldProps(flywheelCalculator, 'shooterTargetSpeed')}
                     labelAbove
                   />
                 </IOLine>
                 <IOLine>
                   <MeasurementInput
                     stateHook={[shooterWeight, setShooterWeight]}
-                    label="Shooter Weight"
-                    testId="shooterWeight"
+                    {...fieldProps(flywheelCalculator, 'shooterWeight')}
                     labelAbove
                   />
                   <MeasurementOutput
                     state={maxAchievableShooterRPM}
-                    label="Max Achievable RPM"
-                    defaultUnit="rpm"
+                    {...outputProps(
+                      flywheelCalculator,
+                      'maxAchievableShooterRpm',
+                    )}
                     roundTo={0}
                     testId="maxAchievableShooterRpm"
                     labelAbove
@@ -824,16 +814,17 @@ export default function Flywheel() {
                     {useCustomShooterMoi ? (
                       <MeasurementInput
                         stateHook={[customShooterMoi, setCustomShooterMoi]}
-                        label="Custom Shooter MOI"
+                        {...fieldProps(flywheelCalculator, 'customShooterMoi')}
                         disabled={() => !useCustomShooterMoi}
-                        testId="customShooterMoi"
                         labelAbove
                       />
                     ) : (
                       <MeasurementOutput
                         state={derivedShooterMOI}
-                        label="Shooter MOI"
-                        defaultUnit="in2*lbs"
+                        {...outputProps(
+                          flywheelCalculator,
+                          'derivedShooterMoi',
+                        )}
                         testId="derivedShooterMoi"
                         labelAbove
                       />
@@ -842,7 +833,7 @@ export default function Flywheel() {
                   <div className="flex h-9 flex-1 items-center">
                     <BooleanInput
                       stateHook={[useCustomShooterMoi, setUseCustomShooterMoi]}
-                      label="Use Custom Shooter MOI"
+                      label={F.useCustomShooterMoi.label}
                       testId="useCustomShooterMoi"
                     />
                   </div>
@@ -863,8 +854,10 @@ export default function Flywheel() {
                           secondaryShooterDiameter,
                           setSecondaryShooterDiameter,
                         ]}
-                        label="Secondary Shooter Diameter"
-                        testId="secondaryShooterDiameter"
+                        {...fieldProps(
+                          flywheelCalculator,
+                          'secondaryShooterDiameter',
+                        )}
                         labelAbove
                       />
                       <MeasurementInput
@@ -872,14 +865,16 @@ export default function Flywheel() {
                           secondaryShooterWeight,
                           setSecondaryShooterWeight,
                         ]}
-                        label="Secondary Shooter Weight"
-                        testId="secondaryShooterWeight"
+                        {...fieldProps(
+                          flywheelCalculator,
+                          'secondaryShooterWeight',
+                        )}
                         labelAbove
                       />
                     </IOLine>
                     <IOLine>
                       <RatioInput
-                        label="Secondary to Primary Ratio"
+                        label={F.secondaryShooterToShooterRatio.label}
                         stateHook={[
                           secondaryShooterToShooterRatio,
                           setSecondaryShooterToShooterRatio,
@@ -896,16 +891,20 @@ export default function Flywheel() {
                               customSecondaryShooterMoi,
                               setCustomSecondaryShooterMoi,
                             ]}
-                            label="Custom Secondary Shooter MOI"
+                            {...fieldProps(
+                              flywheelCalculator,
+                              'customSecondaryShooterMoi',
+                            )}
                             disabled={() => !useCustomSecondaryShooterMoi}
-                            testId="customSecondaryShooterMoi"
                             labelAbove
                           />
                         ) : (
                           <MeasurementOutput
                             state={derivedSecondaryShooterMOI}
-                            label="Secondary Shooter MOI"
-                            defaultUnit="in2*lbs"
+                            {...outputProps(
+                              flywheelCalculator,
+                              'derivedSecondaryShooterMoi',
+                            )}
                             testId="derivedSecondaryShooterMoi"
                             labelAbove
                           />
@@ -917,7 +916,7 @@ export default function Flywheel() {
                             useCustomSecondaryShooterMoi,
                             setUseCustomSecondaryShooterMoi,
                           ]}
-                          label="Use Custom Secondary Shooter MOI"
+                          label={F.useCustomSecondaryShooterMoi.label}
                           testId="useCustomSecondaryShooterMoi"
                         />
                       </div>
@@ -935,7 +934,7 @@ export default function Flywheel() {
                   </h2>
                   <BooleanInput
                     stateHook={[flywheelEnabled, setFlywheelEnabled]}
-                    label="Enabled"
+                    label={F.flywheelEnabled.label}
                     testId="flywheelEnabled"
                   />
                 </div>
@@ -944,20 +943,18 @@ export default function Flywheel() {
                     <IOLine>
                       <MeasurementInput
                         stateHook={[flywheelDiameter, setFlywheelDiameter]}
-                        label="Flywheel Diameter"
-                        testId="flywheelDiameter"
+                        {...fieldProps(flywheelCalculator, 'flywheelDiameter')}
                         labelAbove
                       />
                       <MeasurementInput
                         stateHook={[flywheelWeight, setFlywheelWeight]}
-                        label="Flywheel Weight"
-                        testId="flywheelWeight"
+                        {...fieldProps(flywheelCalculator, 'flywheelWeight')}
                         labelAbove
                       />
                     </IOLine>
                     <IOLine>
                       <RatioInput
-                        label="Flywheel to Shooter Ratio"
+                        label={F.flywheelToShooterRatio.label}
                         stateHook={[
                           flywheelToShooterRatio,
                           setflywheelToShooterRatio,
@@ -974,16 +971,20 @@ export default function Flywheel() {
                               customFlywheelMoi,
                               setCustomFlywheelMoi,
                             ]}
-                            label="Custom Flywheel MOI"
+                            {...fieldProps(
+                              flywheelCalculator,
+                              'customFlywheelMoi',
+                            )}
                             disabled={() => !useCustomFlywheelMoi}
-                            testId="customFlywheelMoi"
                             labelAbove
                           />
                         ) : (
                           <MeasurementOutput
                             state={derivedFlywheelMOI}
-                            label="Flywheel MOI"
-                            defaultUnit="in2*lbs"
+                            {...outputProps(
+                              flywheelCalculator,
+                              'derivedFlywheelMoi',
+                            )}
                             testId="derivedFlywheelMoi"
                             labelAbove
                           />
@@ -995,7 +996,7 @@ export default function Flywheel() {
                             useCustomFlywheelMoi,
                             setUseCustomFlywheelMoi,
                           ]}
-                          label="Use Custom Flywheel MOI"
+                          label={F.useCustomFlywheelMoi.label}
                           testId="useCustomFlywheelMoi"
                         />
                       </div>
@@ -1013,28 +1014,24 @@ export default function Flywheel() {
                 <IOLine>
                   <MeasurementInput
                     stateHook={[projectileDiameter, setProjectileDiameter]}
-                    label="Projectile Diameter"
-                    testId="projectileDiameter"
+                    {...fieldProps(flywheelCalculator, 'projectileDiameter')}
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[projectileWeight, setProjectileWeight]}
-                    label="Projectile Weight"
-                    testId="projectileWeight"
+                    {...fieldProps(flywheelCalculator, 'projectileWeight')}
                     labelAbove
                   />
                 </IOLine>
                 <IOLine>
                   <MeasurementInput
                     stateHook={[ballInitialVelocity, setBallInitialVelocity]}
-                    label="Ball Initial Velocity"
-                    testId="ballInitialVelocity"
+                    {...fieldProps(flywheelCalculator, 'ballInitialVelocity')}
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[ballInitialSpin, setBallInitialSpin]}
-                    label="Ball Initial Spin"
-                    testId="ballInitialSpin"
+                    {...fieldProps(flywheelCalculator, 'ballInitialSpin')}
                     labelAbove
                   />
                 </IOLine>
@@ -1043,16 +1040,14 @@ export default function Flywheel() {
                     {useCustomBallMoi ? (
                       <MeasurementInput
                         stateHook={[customBallMoi, setCustomBallMoi]}
-                        label="Custom Ball MOI"
+                        {...fieldProps(flywheelCalculator, 'customBallMoi')}
                         disabled={() => !useCustomBallMoi}
-                        testId="customBallMoi"
                         labelAbove
                       />
                     ) : (
                       <MeasurementOutput
                         state={derivedBallMOI}
-                        label="Ball MOI"
-                        defaultUnit="in2*lbs"
+                        {...outputProps(flywheelCalculator, 'derivedBallMoi')}
                         testId="derivedBallMoi"
                         labelAbove
                       />
@@ -1061,7 +1056,7 @@ export default function Flywheel() {
                   <div className="flex h-9 flex-1 items-center">
                     <BooleanInput
                       stateHook={[useCustomBallMoi, setUseCustomBallMoi]}
-                      label="Use Custom Ball MOI"
+                      label={F.useCustomBallMoi.label}
                       testId="useCustomBallMoi"
                     />
                   </div>
@@ -1077,14 +1072,12 @@ export default function Flywheel() {
               <div className="grid grid-cols-2 gap-2 p-4">
                 <MeasurementDisplayOutput
                   state={spinupTime}
-                  label="Spinup Time"
-                  defaultUnit="s"
+                  {...outputProps(flywheelCalculator, 'spinupTime')}
                   testId="spinupTime"
                 />
                 <MeasurementDisplayOutput
                   state={recoveryTime}
-                  label="Recovery Time"
-                  defaultUnit="s"
+                  {...outputProps(flywheelCalculator, 'recoveryTime')}
                   testId="recoveryTime"
                 />
               </div>
@@ -1201,20 +1194,17 @@ export default function Flywheel() {
               <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2 p-4">
                 <MeasurementDisplayOutput
                   state={feedforwardGains.kV}
-                  label="kV"
-                  defaultUnit="V*s/rad"
+                  {...outputProps(flywheelCalculator, 'kV')}
                   testId="kV"
                 />
                 <MeasurementDisplayOutput
                   state={feedforwardGains.kA}
-                  label="kA"
-                  defaultUnit="V*s^2/rad"
+                  {...outputProps(flywheelCalculator, 'kA')}
                   testId="kA"
                 />
                 <MeasurementDisplayOutput
                   state={effectiveMOI}
-                  label="Effective MOI"
-                  defaultUnit="in2*lbs"
+                  {...outputProps(flywheelCalculator, 'effectiveMoi')}
                   testId="effectiveMoi"
                 />
               </div>
@@ -1224,8 +1214,7 @@ export default function Flywheel() {
               <div className="grid grid-cols-1 gap-2 p-4">
                 <MeasurementDisplayOutput
                   state={feedbackGains.kP}
-                  label="Feedback kP"
-                  defaultUnit="V*s/rad"
+                  {...outputProps(flywheelCalculator, 'feedbackKP')}
                   roundTo={4}
                   testId="feedbackKP"
                 />
@@ -1242,16 +1231,14 @@ export default function Flywheel() {
                     state={
                       shotAnalysis?.exitVelocity ?? new Measurement(0, 'ft/s')
                     }
-                    label="Ball Exit Velocity"
-                    defaultUnit="ft/s"
+                    {...outputProps(flywheelCalculator, 'ballExitVelocity')}
                     testId="ballExitVelocity"
                   />
                   <MeasurementDisplayOutput
                     state={
                       shotAnalysis?.exitSpinRate ?? new Measurement(0, 'rpm')
                     }
-                    label="Ball Spin Rate"
-                    defaultUnit="rpm"
+                    {...outputProps(flywheelCalculator, 'ballSpinRate')}
                     roundTo={0}
                     testId="ballSpinRate"
                   />
@@ -1259,8 +1246,7 @@ export default function Flywheel() {
                     state={
                       shotAnalysis?.ballKineticEnergy ?? new Measurement(0, 'J')
                     }
-                    label="Energy to Ball"
-                    defaultUnit="J"
+                    {...outputProps(flywheelCalculator, 'energyToBall')}
                     testId="energyToBall"
                   />
                   <MeasurementDisplayOutput
@@ -1271,8 +1257,7 @@ export default function Flywheel() {
                           )
                         : new Measurement(0, 'rpm')
                     }
-                    label="Speed Drop"
-                    defaultUnit="rpm"
+                    {...outputProps(flywheelCalculator, 'speedDrop')}
                     roundTo={0}
                     testId="speedDrop"
                   />
@@ -1281,8 +1266,7 @@ export default function Flywheel() {
                       shotAnalysis?.postShotOmega.to('rpm') ??
                       new Measurement(0, 'rpm')
                     }
-                    label="Post-Shot Speed"
-                    defaultUnit="rpm"
+                    {...outputProps(flywheelCalculator, 'postShotSpeed')}
                     roundTo={0}
                     testId="postShotSpeed"
                   />
