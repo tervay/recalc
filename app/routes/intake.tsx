@@ -12,6 +12,7 @@ import { RatioInput } from '~/components/recalc/io/ratio';
 import { SwerveQuickSet } from '~/components/recalc/swerveQuickSet';
 import { WheelTable } from '~/components/recalc/wheelTable';
 import { Button } from '~/components/ui/button';
+import { intakeCalculator } from '~/lib/calculators/intake';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
@@ -19,19 +20,13 @@ import {
   calculateLinearSurfaceSpeed,
 } from '~/lib/math/intake';
 import Measurement from '~/lib/models/Measurement';
-import Motor from '~/lib/models/Motor';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
 import Wheel from '~/lib/models/Wheel';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
-import {
-  MeasurementParam,
-  MotorParam,
-  RatioParam,
-} from '~/lib/types/queryParams';
 
 const ROLLER_DIAMETER_TOLERANCE = new Measurement(0.1, 'in');
 
-const INTAKE_PATH = '/intake';
+const INTAKE_PATH = intakeCalculator.path;
 const INTAKE_TITLE = calcTitle('Intake Calculator');
 const INTAKE_NAME = 'Intake Calculator';
 const INTAKE_DESCRIPTION =
@@ -62,15 +57,7 @@ export function meta() {
   ];
 }
 
-const DEFAULT_PARAMS = {
-  motor: MotorParam.withDefault(Motor.KrakenX60sFOC(1)),
-  ratio: RatioParam.withDefault(new Ratio(1.5, RatioType.REDUCTION)),
-  driveMotor: MotorParam.withDefault(Motor.KrakenX60(1)),
-  rollerDiameter: MeasurementParam.withDefault(new Measurement(2, 'in')),
-  travelDistance: MeasurementParam.withDefault(new Measurement(15, 'in')),
-  drivetrainSpeed: MeasurementParam.withDefault(new Measurement(17.6, 'ft/s')),
-  statorCurrentLimit: MeasurementParam.withDefault(new Measurement(30, 'A')),
-};
+const DEFAULT_PARAMS = intakeCalculator.params;
 
 export default function Intake() {
   const queryParams = useQueryParams(DEFAULT_PARAMS);

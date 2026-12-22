@@ -27,6 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from '~/components/ui/table';
+import { calculatePowerAtCurrent } from '~/lib/math/motors';
 import Measurement from '~/lib/models/Measurement';
 import {
   ALL_MOTORS,
@@ -86,22 +87,6 @@ function SortableHeader({
       )}
     </Button>
   );
-}
-
-function calculatePowerAtCurrent(
-  current: Measurement,
-  motor: Motor,
-): Measurement {
-  const tApplied = Measurement.min(
-    current.mul(motor.kT),
-    motor.stallTorque.div(2),
-  );
-
-  const wApplied = motor.freeSpeed.mul(
-    new Measurement(1).sub(tApplied.div(motor.stallTorque)),
-  );
-
-  return tApplied.mul(wApplied).removeRad();
 }
 
 export default function MotorTable() {

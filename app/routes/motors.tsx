@@ -21,6 +21,7 @@ import { Button } from '~/components/ui/button';
 import { ButtonGroup } from '~/components/ui/button-group';
 import { type ChartConfig, ChartContainer } from '~/components/ui/chart';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
+import { motorsCalculator } from '~/lib/calculators/motors';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
@@ -29,16 +30,10 @@ import {
   gearMotorChartDataToSameSpeed,
 } from '~/lib/math/motors';
 import type * as MotorsWorker from '~/lib/math/motors.worker';
-import Measurement from '~/lib/models/Measurement';
 import Motor, { ALL_MOTORS } from '~/lib/models/Motor';
 import { buildMeta, pageUrl } from '~/lib/seo';
-import {
-  MeasurementParam,
-  MotorNameParam,
-  StringParam,
-} from '~/lib/types/queryParams';
 
-const MOTORS_PATH = '/motors';
+const MOTORS_PATH = motorsCalculator.path;
 const MOTORS_TITLE = 'FRC Motor Comparison & Specs | ReCalc';
 const MOTORS_NAME = 'Motors Reference';
 const MOTORS_DESCRIPTION =
@@ -69,15 +64,7 @@ export function meta() {
   ];
 }
 
-const DEFAULT_PARAMS = {
-  motor: MotorNameParam.withDefault(ALL_MOTORS[0].name),
-  motorB: MotorNameParam.withDefault(''),
-  xAxisMode: StringParam.withDefault('absolute'),
-  statorLimit: MeasurementParam.withDefault(new Measurement(90, 'A')),
-  supplyLimit: MeasurementParam.withDefault(new Measurement(60, 'A')),
-  supplyVoltage: MeasurementParam.withDefault(new Measurement(12, 'V')),
-  statorVoltage: MeasurementParam.withDefault(new Measurement(12, 'V')),
-};
+const DEFAULT_PARAMS = motorsCalculator.params;
 
 const XAxisModeSchema = z.enum(['absolute', 'relative', 'geared']);
 type XAxisMode = z.infer<typeof XAxisModeSchema>;

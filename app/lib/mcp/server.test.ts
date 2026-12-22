@@ -34,8 +34,11 @@ describe('MCP server', () => {
       'chains',
       'flywheel',
       'gears',
+      'intake',
       'linear',
+      'motors',
       'ratio',
+      'ratio_finder',
     ]);
   });
 

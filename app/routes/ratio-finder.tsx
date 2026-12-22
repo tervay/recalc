@@ -13,22 +13,15 @@ import { Checkbox } from '~/components/ui/checkbox';
 import { Label } from '~/components/ui/label';
 import { Spinner } from '~/components/ui/spinner';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
+import { ratioFinderCalculator } from '~/lib/calculators/ratio-finder';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import type * as RatioFinderWorker from '~/lib/math/ratioFinder.worker';
-import Ratio, { RatioType } from '~/lib/models/Ratio';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
 import type { StageFamily } from '~/lib/types/common';
 import { STAGE_FAMILIES } from '~/lib/types/common';
-import {
-  BooleanParam,
-  BoreListParam,
-  NumberParam,
-  RatioParam,
-  StageConstraintListParam,
-} from '~/lib/types/queryParams';
 
-const RATIO_FINDER_PATH = '/ratio-finder';
+const RATIO_FINDER_PATH = ratioFinderCalculator.path;
 const RATIO_FINDER_TITLE = calcTitle('Gear Ratio Finder');
 const RATIO_FINDER_NAME = 'Ratio Finder';
 const RATIO_FINDER_DESCRIPTION =
@@ -59,45 +52,7 @@ export function meta() {
   ];
 }
 
-const DEFAULT_PARAMS = {
-  minGearTeeth: NumberParam.withDefault(6),
-  maxGearTeeth: NumberParam.withDefault(84),
-  minPulleyTeeth: NumberParam.withDefault(8),
-  maxPulleyTeeth: NumberParam.withDefault(84),
-  minSprocketTeeth: NumberParam.withDefault(8),
-  maxSprocketTeeth: NumberParam.withDefault(84),
-  enableREV: BooleanParam.withDefault(true),
-  enableWCP: BooleanParam.withDefault(true),
-  enableAM: BooleanParam.withDefault(true),
-  enableTTB: BooleanParam.withDefault(true),
-  enableLastAnvil: BooleanParam.withDefault(true),
-  enableSDS: BooleanParam.withDefault(true),
-  enableSwyft: BooleanParam.withDefault(true),
-  enablePlanetaries: BooleanParam.withDefault(true),
-  enable20DP: BooleanParam.withDefault(true),
-  enable32DP: BooleanParam.withDefault(false),
-  enableGT2: BooleanParam.withDefault(false),
-  enableHTD: BooleanParam.withDefault(true),
-  enableRT25: BooleanParam.withDefault(true),
-  enable25Chain: BooleanParam.withDefault(true),
-  enable35Chain: BooleanParam.withDefault(true),
-  enableBore12Hex: BooleanParam.withDefault(true),
-  enableBore38Hex: BooleanParam.withDefault(false),
-  enableBore1125: BooleanParam.withDefault(false),
-  enableBoreMAXSpline: BooleanParam.withDefault(true),
-  enableBoreSplineXL: BooleanParam.withDefault(true),
-  enableBore5mmHex: BooleanParam.withDefault(false),
-  enableBore14Round: BooleanParam.withDefault(false),
-  enableBoreHXL: BooleanParam.withDefault(true),
-  targetReduction: RatioParam.withDefault(new Ratio(20, RatioType.REDUCTION)),
-  targetReductionErrorThreshold: NumberParam.withDefault(0.25),
-  enableCustomGears: BooleanParam.withDefault(false),
-  enableCustomPulleys: BooleanParam.withDefault(false),
-  enableCustomSprockets: BooleanParam.withDefault(false),
-  startingBore: BoreListParam.withDefault(['1/2" Hex', 'SplineXS']),
-  // Empty array == "Auto" (unconstrained stage count and per-stage type).
-  stageConstraints: StageConstraintListParam.withDefault([]),
-};
+const DEFAULT_PARAMS = ratioFinderCalculator.params;
 
 // Constructed lazily (not at module scope) so importing this route module
 // never touches the `Worker` global — required for prerendering, where the

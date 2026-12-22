@@ -5,8 +5,11 @@ import { beltsTool } from '~/lib/mcp/tools/belts';
 import { chainsTool } from '~/lib/mcp/tools/chains';
 import { flywheelTool } from '~/lib/mcp/tools/flywheel';
 import { gearsTool } from '~/lib/mcp/tools/gears';
+import { intakeTool } from '~/lib/mcp/tools/intake';
 import { linearTool } from '~/lib/mcp/tools/linear';
+import { motorsTool } from '~/lib/mcp/tools/motors';
 import { ratioTool } from '~/lib/mcp/tools/ratio';
+import { ratioFinderTool } from '~/lib/mcp/tools/ratio-finder';
 
 export const MCP_URL = 'https://reca.lc/api/mcp';
 
@@ -14,10 +17,6 @@ export const MCP_URL = 'https://reca.lc/api/mcp';
  * The MCP tool for each calculator page, or null where agents cannot use that
  * calculator yet. Keyed by every calculator id, so adding a calculator fails
  * typecheck until it is listed here.
- *
- * The other motor-based calculators (intake, motors, ratio-finder) also run on
- * the WPILib WASM. The MCP Worker already loads it for the arm, flywheel, and
- * linear tools, so they need only a tool definition each.
  *
  * This module does not import the MCP SDK, so the /mcp docs page can use it
  * without adding the SDK to the site bundle.
@@ -28,11 +27,11 @@ const TOOL_FOR_CALCULATOR: Record<CalculatorId, CalculatorTool | null> = {
   chains: chainsTool,
   flywheel: flywheelTool,
   gears: gearsTool,
-  intake: null,
+  intake: intakeTool,
   linear: linearTool,
-  motors: null,
+  motors: motorsTool,
   ratio: ratioTool,
-  'ratio-finder': null,
+  'ratio-finder': ratioFinderTool,
 };
 
 const entries = Object.entries(TOOL_FOR_CALCULATOR);

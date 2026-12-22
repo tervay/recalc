@@ -1,5 +1,11 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useAnalytics } from '~/hooks/useAnalytics';
@@ -10,6 +16,7 @@ vi.mock('~/hooks/useAnalytics', () => ({
 }));
 
 afterEach(() => {
+  cleanup();
   vi.resetAllMocks();
 });
 
@@ -32,5 +39,13 @@ describe('/mcp page', () => {
         client: 'Codex',
       });
     });
+  });
+
+  it('does not announce missing calculators once every one has a tool', () => {
+    vi.mocked(useAnalytics).mockReturnValue({
+      track: vi.fn<ReturnType<typeof useAnalytics>['track']>(),
+    });
+    render(<Mcp />);
+    expect(screen.queryByText(/not available to agents yet/)).toBeNull();
   });
 });

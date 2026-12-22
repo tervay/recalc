@@ -1,4 +1,6 @@
 import type { WpilibMotorSimState } from '~/lib/math/motors.worker';
+import Measurement from '~/lib/models/Measurement';
+import type Motor from '~/lib/models/Motor';
 
 export interface MotorChartRow {
   angularVelocityRPM: number;
@@ -18,6 +20,26 @@ interface GearMotorChartDataParams {
 interface GearedMotorChartData {
   motorARows: readonly MotorChartRow[];
   motorBRows: readonly MotorChartRow[];
+}
+
+/**
+ * Output power at `current`, capped at the stall-torque midpoint where a DC
+ * motor's power peaks. The motor table's Peak Power column.
+ */
+export function calculatePowerAtCurrent(
+  current: Measurement,
+  motor: Motor,
+): Measurement {
+  const tApplied = Measurement.min(
+    current.mul(motor.kT),
+    motor.stallTorque.div(2),
+  );
+
+  const wApplied = motor.freeSpeed.mul(
+    new Measurement(1).sub(tApplied.div(motor.stallTorque)),
+  );
+
+  return tApplied.mul(wApplied).removeRad();
 }
 
 export function buildMotorChartData(

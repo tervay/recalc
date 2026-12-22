@@ -1,0 +1,53 @@
+import { defineCalculator } from '~/lib/calculators';
+import Ratio, { RatioType } from '~/lib/models/Ratio';
+import {
+  BooleanParam,
+  BoreListParam,
+  NumberParam,
+  RatioParam,
+  StageConstraintListParam,
+} from '~/lib/types/queryParams';
+
+export const ratioFinderCalculator = defineCalculator({
+  id: 'ratio-finder',
+  path: '/ratio-finder',
+  params: {
+    minGearTeeth: NumberParam.withDefault(6),
+    maxGearTeeth: NumberParam.withDefault(84),
+    minPulleyTeeth: NumberParam.withDefault(8),
+    maxPulleyTeeth: NumberParam.withDefault(84),
+    minSprocketTeeth: NumberParam.withDefault(8),
+    maxSprocketTeeth: NumberParam.withDefault(84),
+    enableREV: BooleanParam.withDefault(true),
+    enableWCP: BooleanParam.withDefault(true),
+    enableAM: BooleanParam.withDefault(true),
+    enableTTB: BooleanParam.withDefault(true),
+    enableLastAnvil: BooleanParam.withDefault(true),
+    enableSDS: BooleanParam.withDefault(true),
+    enableSwyft: BooleanParam.withDefault(true),
+    enablePlanetaries: BooleanParam.withDefault(true),
+    enable20DP: BooleanParam.withDefault(true),
+    enable32DP: BooleanParam.withDefault(false),
+    enableGT2: BooleanParam.withDefault(false),
+    enableHTD: BooleanParam.withDefault(true),
+    enableRT25: BooleanParam.withDefault(true),
+    enable25Chain: BooleanParam.withDefault(true),
+    enable35Chain: BooleanParam.withDefault(true),
+    enableBore12Hex: BooleanParam.withDefault(true),
+    enableBore38Hex: BooleanParam.withDefault(false),
+    enableBore1125: BooleanParam.withDefault(false),
+    enableBoreMAXSpline: BooleanParam.withDefault(true),
+    enableBoreSplineXL: BooleanParam.withDefault(true),
+    enableBore5mmHex: BooleanParam.withDefault(false),
+    enableBore14Round: BooleanParam.withDefault(false),
+    enableBoreHXL: BooleanParam.withDefault(true),
+    targetReduction: RatioParam.withDefault(new Ratio(20, RatioType.REDUCTION)),
+    targetReductionErrorThreshold: NumberParam.withDefault(0.25),
+    enableCustomGears: BooleanParam.withDefault(false),
+    enableCustomPulleys: BooleanParam.withDefault(false),
+    enableCustomSprockets: BooleanParam.withDefault(false),
+    startingBore: BoreListParam.withDefault(['1/2" Hex', 'SplineXS']),
+    // Empty array == "Auto" (unconstrained stage count and per-stage type).
+    stageConstraints: StageConstraintListParam.withDefault([]),
+  },
+});
