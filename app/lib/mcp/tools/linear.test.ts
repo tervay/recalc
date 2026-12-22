@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import * as z from 'zod';
 
 import { linearCalculator } from '~/lib/calculators/linear';
-import { ToolInputError } from '~/lib/mcp/tool';
 import { linear, linearInputSchema } from '~/lib/mcp/tools/linear';
 
 const run = async (input: object) => linear(linearInputSchema.parse(input));
@@ -29,10 +28,10 @@ const offBy = (actual: { value: number }, expected: number) =>
 // playwright-tests/linear.spec.ts-snapshots/*.yaml.
 const PAGE_DEFAULTS = [
   ['time to goal', timeToGoal, 0.471, 's'],
-  ['stall load', stallLoad, 53.653, 'lb'],
+  ['stall load', stallLoad, 53.653, 'lbs'],
   ['end error', endError, -0.019, 'in'],
   ['guessed max velocity', guessedVelocity, 134.226, 'in/s'],
-  ['guessed max acceleration', guessedAcceleration, 3005.522, 'in/s^2'],
+  ['guessed max acceleration', guessedAcceleration, 3005.522, 'in/s2'],
   ['kA', kA, 0.018, 'V*s^2/m'],
   ['kV', kV, 3.097, 'V*s/m'],
   ['kG', kG, 0.181, 'V'],
@@ -58,27 +57,27 @@ describe('linear tool', () => {
       { cascade: true },
       [
         [timeToGoal, 0.393, 's'],
-        [stallLoad, 26.827, 'lb'],
+        [stallLoad, 26.827, 'lbs'],
         [kG, 0.362, 'V'],
         [kP, 193.461, 'V/m'],
       ],
     ],
     [
       'spoolType-htd-22',
-      { spool: { type: 'HTD', teeth: 22 } },
+      { spoolType: 'HTD', spoolTeeth: 22 },
       [
         [timeToGoal, 0.389, 's'],
-        [stallLoad, 38.921, 'lb'],
+        [stallLoad, 38.921, 'lbs'],
         [kG, 0.25, 'V'],
         [kD, 5.24, 'V*s/m'],
       ],
     ],
     [
       'angle-magnitude-changed',
-      { angleDegrees: 45 },
+      { angle: { value: 45, unit: 'deg' } },
       [
         [timeToGoal, 0.468, 's'],
-        [stallLoad, 75.877, 'lb'],
+        [stallLoad, 75.877, 'lbs'],
         [kG, 0.128, 'V'],
       ],
     ],
@@ -92,7 +91,7 @@ describe('linear tool', () => {
   });
 
   it('reports the HTD spool pitch diameter it used', async () => {
-    const result = await run({ spool: { type: 'HTD', teeth: 22 } });
+    const result = await run({ spoolType: 'HTD', spoolTeeth: 22 });
     expect(result.spoolDiameter.unit).toBe('in');
     expect(offBy(result.spoolDiameter, 1.379)).toBeLessThanOrEqual(
       PAGE_TOLERANCE,
@@ -108,12 +107,15 @@ describe('linear tool', () => {
   });
 
   it('reports no stall load for a horizontal slide', async () => {
-    const result = await run({ angleDegrees: 0 });
+    const result = await run({ angle: { value: 0, unit: 'deg' } });
     expect(result.stallLoad).toBeNull();
   });
 
   it('uses a custom max velocity and warns when it is above what the motor can do', async () => {
-    const slow = await run({ maxVelocity: { value: 20, unit: 'in/s' } });
+    const slow = await run({
+      enableCustomMaxVelocity: true,
+      maxVelocity: { value: 20, unit: 'in/s' },
+    });
     expect(slow.profileLimitsUsed.maxVelocity).toEqual({
       value: 20,
       unit: 'in/s',
@@ -123,16 +125,20 @@ describe('linear tool', () => {
     );
     expect(slow.warnings).toEqual([]);
 
-    const fast = await run({ maxVelocity: { value: 1000, unit: 'in/s' } });
+    const fast = await run({
+      enableCustomMaxVelocity: true,
+      maxVelocity: { value: 1000, unit: 'in/s' },
+    });
     expect(fast.warnings.join(' ')).toContain('maximum velocity is higher');
   });
 
   it('warns when the load cannot reach the goal in the simulated time', async () => {
     const result = await run({
       motor: { name: 'NEO', quantity: 1 },
-      load: { value: 30, unit: 'lb' },
-      reduction: 1,
-      spool: { type: 'custom', diameter: { value: 3, unit: 'in' } },
+      load: { value: 30, unit: 'lbs' },
+      ratio: 1,
+      spoolType: 'custom',
+      spoolDiameter: { value: 3, unit: 'in' },
     });
     expect(result.reachedGoal).toBe(false);
     expect(result.warnings.join(' ')).toContain('did not reach');
@@ -141,10 +147,12 @@ describe('linear tool', () => {
   it('links to the page with the same setup', async () => {
     const result = await run({
       motor: { name: 'NEO Vortex', quantity: 2 },
-      reduction: 9,
+      ratio: 9,
       cascade: true,
-      spool: { type: '#25', teeth: 16 },
-      maxAcceleration: { value: 100, unit: 'in/s^2' },
+      spoolType: '#25',
+      spoolTeeth: 16,
+      enableCustomMaxAcceleration: true,
+      maxAcceleration: { value: 100, unit: 'in/s2' },
     });
     const url = new URL(result.link);
     expect(url.pathname).toBe(linearCalculator.path);
@@ -166,19 +174,15 @@ describe('linear tool', () => {
       { motor: { name: 'Warp Drive', quantity: 1 } },
       z.ZodError,
     ],
-    ['zero efficiency', { efficiencyPercent: 0 }, z.ZodError],
-    ['a zero reduction', { reduction: 0 }, z.ZodError],
-    ['zero load', { load: { value: 0, unit: 'lb' } }, ToolInputError],
+    ['zero efficiency', { efficiency: 0 }, z.ZodError],
+    ['a zero ratio', { ratio: 0 }, z.ZodError],
+    ['zero load', { load: { value: 0, unit: 'lbs' } }, z.ZodError],
     [
       'a zero spool diameter',
-      { spool: { type: 'custom', diameter: { value: 0, unit: 'in' } } },
-      ToolInputError,
+      { spoolDiameter: { value: 0, unit: 'in' } },
+      z.ZodError,
     ],
-    [
-      'zero travel',
-      { travelDistance: { value: 0, unit: 'in' } },
-      ToolInputError,
-    ],
+    ['zero travel', { travelDistance: { value: 0, unit: 'in' } }, z.ZodError],
   ])('rejects %s', async (_, input, errorType) => {
     await expect(run(input)).rejects.toBeInstanceOf(errorType);
   });

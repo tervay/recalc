@@ -61,6 +61,16 @@ describe('measurement field', () => {
     expect(angle.validate(new Measurement(0.05, 'rad'))).toContain('5 deg');
   });
 
+  // The linear page lets people type a speed in motor rotations per second.
+  it('does not check a value in a unit of another kind', () => {
+    const speed = measurement(new Measurement(2, 'm/s'), {
+      label: 'Speed',
+      min: 0,
+      minExclusive: true,
+    });
+    expect(speed.validate(new Measurement(0, 'rpm'))).toBeUndefined();
+  });
+
   it('carries the description and the agent note to the schema', () => {
     const load = measurement(new Measurement(5, 'lb'), {
       label: 'Load',
