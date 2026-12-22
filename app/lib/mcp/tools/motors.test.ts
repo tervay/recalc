@@ -62,15 +62,16 @@ describe('motors tool', () => {
   });
 
   it('keeps the curve current under the stator limit', async () => {
-    const [motor] = (await run({ motor: 'Kraken X60', statorLimitAmps: 20 }))
-      .motors;
+    const [motor] = (
+      await run({ motor: 'Kraken X60', statorLimit: { value: 20, unit: 'A' } })
+    ).motors;
     for (const row of motor?.curve ?? []) {
       expect(row.currentAmps).toBeLessThanOrEqual(20 + 1e-6);
     }
   });
 
   it('compares a second motor and links both', async () => {
-    const result = await run({ motor: 'NEO', compareWith: 'NEO Vortex' });
+    const result = await run({ motor: 'NEO', motorB: 'NEO Vortex' });
     expect(result.motors.map((m) => m.name)).toEqual(['NEO', 'NEO Vortex']);
     const url = new URL(result.link);
     expect(url.pathname).toBe(motorsCalculator.path);
@@ -80,8 +81,8 @@ describe('motors tool', () => {
 
   it.each([
     ['an unknown motor', { motor: 'Warp Drive' }],
-    ['an unknown comparison motor', { compareWith: 'Warp Drive' }],
-    ['a zero stator voltage', { statorVoltage: 0 }],
+    ['an unknown comparison motor', { motorB: 'Warp Drive' }],
+    ['a zero stator voltage', { statorVoltage: { value: 0, unit: 'V' } }],
     ['a zero current draw', { currentDrawAmps: 0 }],
   ])('rejects %s', async (_, input) => {
     await expect(run(input)).rejects.toBeInstanceOf(z.ZodError);

@@ -7,6 +7,7 @@ import Ratio, { RatioType } from '~/lib/models/Ratio';
 import {
   BooleanParam,
   MeasurementParam,
+  MotorNameParam,
   MotorParam,
   NumberParam,
   RatioParam,
@@ -147,6 +148,21 @@ export function motor(defaultValue: Motor, meta: FieldMeta) {
         name: defaultValue.identifier,
         quantity: defaultValue.quantity,
       }),
+  );
+}
+
+/** A motor model by name. With `noneAllowed`, an empty string means none. */
+export function motorName(
+  defaultValue: string,
+  meta: FieldMeta & { noneAllowed?: boolean },
+) {
+  const options = meta.noneAllowed ? ['', ...MOTOR_NAMES] : MOTOR_NAMES;
+  return defineField(
+    meta,
+    MotorNameParam.withDefault(defaultValue),
+    (name: string) =>
+      options.includes(name) ? undefined : `Unknown motor ${name}.`,
+    (): z.ZodType<string> => z.enum(options).default(defaultValue),
   );
 }
 
