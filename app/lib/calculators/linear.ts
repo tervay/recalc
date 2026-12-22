@@ -6,8 +6,11 @@ import {
   choice,
   measurement,
   motor,
+  nonNegative,
   number,
+  positive,
   ratio,
+  wholeCount,
 } from '~/lib/calculators/fields';
 import Measurement from '~/lib/models/Measurement';
 import Motor from '~/lib/models/Motor';
@@ -22,9 +25,6 @@ const SPOOL_TYPES = [
   ...zChainTypeSchema.options,
 ] as const;
 export const zSpoolTypeSchema = z.enum(SPOOL_TYPES);
-
-const positive = { min: 0, minExclusive: true };
-const nonNegative = { min: 0 };
 
 export const linearCalculator = defineCalculator({
   id: 'linear',
@@ -56,8 +56,7 @@ export const linearCalculator = defineCalculator({
       label: 'Teeth',
       agentNote:
         'Pulley or sprocket tooth count, used when spoolType is not custom.',
-      min: 1,
-      int: true,
+      ...wholeCount,
     }),
     load: measurement(new Measurement(5, 'lb'), {
       label: 'Load',

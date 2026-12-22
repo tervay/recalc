@@ -1,10 +1,8 @@
 import { defineCalculator } from '~/lib/calculators';
-import { measurement, motor, ratio } from '~/lib/calculators/fields';
+import { measurement, motor, positive, ratio } from '~/lib/calculators/fields';
 import Measurement from '~/lib/models/Measurement';
 import Motor from '~/lib/models/Motor';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
-
-const positive = { min: 0, minExclusive: true };
 
 export const intakeCalculator = defineCalculator({
   id: 'intake',

@@ -1,7 +1,14 @@
 import * as z from 'zod';
 
 import { defineCalculator } from '~/lib/calculators';
-import { boolean, defineField, number, ratio } from '~/lib/calculators/fields';
+import {
+  boolean,
+  defineField,
+  nonNegative,
+  number,
+  ratio,
+  wholeCount,
+} from '~/lib/calculators/fields';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
 import {
   type Bore,
@@ -20,7 +27,7 @@ const allow = (label: string, defaultValue: boolean, what = label) =>
   boolean(defaultValue, { label, agentNote: `Allow ${what}.` });
 
 const teeth = (label: string, defaultValue: number) =>
-  number(defaultValue, { label, min: 1, max: 200, int: true });
+  number(defaultValue, { label, ...wholeCount, max: 200 });
 
 const DEFAULT_BORES: Bore[] = ['1/2" Hex', 'SplineXS'];
 
@@ -80,7 +87,7 @@ export const ratioFinderCalculator = defineCalculator({
       label: 'Target Error Threshold',
       agentNote:
         'Largest accepted difference between a solution and the target, in ratio units (0.25 accepts 19.75:1 to 20.25:1 for a 20:1 target).',
-      min: 0,
+      ...nonNegative,
     }),
     enableCustomGears: allow(
       'Custom Gears',

@@ -1,7 +1,7 @@
 import * as z from 'zod';
 
 import { defineCalculator } from '~/lib/calculators';
-import { boundsError, defineField } from '~/lib/calculators/fields';
+import { boundsError, defineField, positive } from '~/lib/calculators/fields';
 import { type RatioPair, RatioPairListParam } from '~/lib/types/queryParams';
 
 const DEFAULT_STAGES: RatioPair[] = [
@@ -9,9 +9,8 @@ const DEFAULT_STAGES: RatioPair[] = [
   [24, 48],
 ];
 
-const TEETH = { min: 0, minExclusive: true };
 /** Checks one tooth count; the page runs it on each box. */
-export const validateTeeth = (teeth: number) => boundsError(teeth, TEETH);
+export const validateTeeth = (teeth: number) => boundsError(teeth, positive);
 
 export const ratioCalculator = defineCalculator({
   id: 'ratio',
@@ -26,7 +25,7 @@ export const ratioCalculator = defineCalculator({
       RatioPairListParam.withDefault(DEFAULT_STAGES),
       (pairs: RatioPair[]) => pairs.flat().map(validateTeeth).find(Boolean),
       () => {
-        const teethSchema = z.number().gt(TEETH.min);
+        const teethSchema = z.number().positive();
         return z
           .array(z.tuple([teethSchema, teethSchema]))
           .min(1)

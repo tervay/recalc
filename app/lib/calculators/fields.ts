@@ -28,6 +28,11 @@ export type Bounds = {
   int?: boolean;
 };
 
+export const positive: Bounds = { min: 0, minExclusive: true };
+export const nonNegative: Bounds = { min: 0 };
+/** A count of teeth, links, or parts. */
+export const wholeCount: Bounds = { min: 1, int: true };
+
 export type FieldMeta = Bounds & {
   label: string;
   /** Shown to people as a tooltip and to agents as the field description. */
@@ -134,7 +139,6 @@ export function number(defaultValue: number, meta: FieldMeta) {
   );
 }
 
-const POSITIVE: Bounds = { min: 0, minExclusive: true };
 const MOTOR_NAMES = ALL_MOTORS.map((m) => m.name);
 const MOTOR_QUANTITY: Bounds = { min: 1, max: 12, int: true };
 
@@ -175,7 +179,7 @@ export function motorName(
  * reduction and below 1 a step-up.
  */
 export function ratio(defaultValue: Ratio, meta: FieldMeta) {
-  const validate = (r: Ratio) => boundsError(r.asNumber(), POSITIVE);
+  const validate = (r: Ratio) => boundsError(r.asNumber(), positive);
   const agentNote = [
     meta.agentNote,
     'Input turns per output turn: above 1 is a reduction, below 1 a step-up.',
@@ -187,7 +191,7 @@ export function ratio(defaultValue: Ratio, meta: FieldMeta) {
     RatioParam.withDefault(defaultValue),
     validate,
     () =>
-      boundedNumber(POSITIVE)
+      boundedNumber(positive)
         .transform((turns) =>
           turns >= 1
             ? new Ratio(turns, RatioType.REDUCTION)

@@ -1,9 +1,13 @@
 import { defineCalculator } from '~/lib/calculators';
-import { boolean, measurement, number } from '~/lib/calculators/fields';
+import {
+  boolean,
+  measurement,
+  nonNegative,
+  number,
+  positive,
+  wholeCount,
+} from '~/lib/calculators/fields';
 import Measurement from '~/lib/models/Measurement';
-
-const teeth = { min: 1, int: true };
-const positive = { min: 0, minExclusive: true };
 
 export const beltsCalculator = defineCalculator({
   id: 'belts',
@@ -13,7 +17,7 @@ export const beltsCalculator = defineCalculator({
       label: 'Custom Belt Teeth',
       agentNote:
         'Teeth on a belt you already chose. Used when useCustomBelt is true.',
-      ...teeth,
+      ...wholeCount,
     }),
     desiredCenter: measurement(new Measurement(5, 'in'), {
       label: 'Target Center',
@@ -24,17 +28,17 @@ export const beltsCalculator = defineCalculator({
     extraCenter: measurement(new Measurement(0, 'mm'), {
       label: 'Extra Center',
       agentNote: 'Extra center distance added for belt tension.',
-      min: 0,
+      ...nonNegative,
     }),
     p1Teeth: number(16, {
       label: 'Teeth',
       agentNote: 'Teeth on the first pulley.',
-      ...teeth,
+      ...wholeCount,
     }),
     p2Teeth: number(24, {
       label: 'Teeth',
       agentNote: 'Teeth on the second pulley.',
-      ...teeth,
+      ...wholeCount,
     }),
     pitch: measurement(new Measurement(5, 'mm'), {
       label: 'Pitch',
@@ -45,7 +49,7 @@ export const beltsCalculator = defineCalculator({
       label: 'Tooth Increment',
       agentNote:
         'Belts come in tooth counts that are multiples of this. 5 for HTD and GT2, 8 for RT25.',
-      ...teeth,
+      ...wholeCount,
     }),
     useCustomBelt: boolean(false, {
       label: 'Use Custom Belt',
