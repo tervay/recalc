@@ -5,6 +5,7 @@ import type { Calculator } from '~/lib/calculators';
 import { strictlyEncodeQueryString } from '~/lib/copyLink';
 import { ToolInputError } from '~/lib/mcp/tool';
 import Measurement from '~/lib/models/Measurement';
+import type Motor from '~/lib/models/Motor';
 
 /**
  * Conversions between MCP tool JSON and the calculator models. Agents send and
@@ -30,6 +31,21 @@ export const teethSchema = (description: string) =>
 
 export const toMeasurement = ({ value, unit }: Length) =>
   new Measurement(value, unit);
+
+/**
+ * A page param's default as tool JSON, in the unit the tool's schema uses.
+ * Tools take their defaults from the page's params this way, so a tool run
+ * with no arguments always matches the page as it first opens.
+ */
+export const quantityDefault = <U extends string>(
+  m: Measurement,
+  unit: U,
+): { value: number; unit: U } => ({ value: m.to(unit).scalar, unit });
+
+export const motorDefault = (motor: Motor) => ({
+  name: motor.identifier,
+  quantity: motor.quantity,
+});
 
 export function toLength(m: Measurement, unit: LengthUnit): Length {
   const value = Number(m.to(unit).scalar.toFixed(DECIMALS));

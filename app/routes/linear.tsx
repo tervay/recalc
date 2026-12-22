@@ -37,6 +37,7 @@ import { linearCalculator, zSpoolTypeSchema } from '~/lib/calculators/linear';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
+  BATTERY_VOLTAGE_FILTER_SECONDS,
   calculateGuessedLimits,
   calculateStallLoad,
   carriageSpoolDiameter,
@@ -97,7 +98,6 @@ export function meta() {
   ];
 }
 
-const BATTERY_VOLTAGE_FILTER_TC_S = 0.1;
 const MOTOR_ROTATION_TOOLTIP =
   'Rotation units are per motor shaft rotation, not per spool rotation.';
 
@@ -388,7 +388,7 @@ export default function Linear() {
         batteryVoltage: supplyVoltage.toDict(),
         angle: angle.toDict(),
         efficiency: efficiency / 100,
-        batteryVoltageFilterTimeConstantSeconds: BATTERY_VOLTAGE_FILTER_TC_S,
+        batteryVoltageFilterTimeConstantSeconds: BATTERY_VOLTAGE_FILTER_SECONDS,
         maxVelocityDict: effectiveMaxVelocity.toDict(),
         maxAccelerationDict: effectiveMaxAcceleration.toDict(),
         qPositionMeters: qPosition.to('m').scalar,
@@ -525,7 +525,7 @@ export default function Linear() {
     supplyInputAmps: userSupplyAmps,
     angleDict: angle.toDict(),
     efficiency: efficiency / 100,
-    batteryVoltageFilterTimeConstantSeconds: BATTERY_VOLTAGE_FILTER_TC_S,
+    batteryVoltageFilterTimeConstantSeconds: BATTERY_VOLTAGE_FILTER_SECONDS,
     maxVelocityMPS: enableCustomMaxVelocity
       ? toLinear(maxVelocity, 'm/s', rotationFactor).scalar
       : null,

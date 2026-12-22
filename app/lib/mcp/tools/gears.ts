@@ -13,10 +13,14 @@ import { defineCalculatorTool } from '~/lib/mcp/tool';
 export const gearsInputSchema = z.object({
   gear1Teeth: teethSchema('Teeth on the first gear'),
   gear2Teeth: teethSchema('Teeth on the second gear'),
-  diametralPitch: z.number().positive().default(20).meta({
-    description:
-      'Diametral pitch (teeth per inch of pitch diameter). FRC gears are usually 20 DP.',
-  }),
+  diametralPitch: z
+    .number()
+    .positive()
+    .default(gearsCalculator.params.gearDP.defaultValue)
+    .meta({
+      description:
+        'Diametral pitch (teeth per inch of pitch diameter). FRC gears are usually 20 DP.',
+    }),
   outputUnit: lengthUnitSchema.default('in'),
 });
 

@@ -18,7 +18,7 @@ The MCP server is its own Worker (`mcp/worker.ts`, config in `mcp/wrangler.jsonc
 Each calculator gets one MCP tool, named after its page. To expose a calculator:
 
 1. Move the page's query-param map into `app/lib/calculators/<id>.ts` and import it in the route, so the page and the tool share it.
-2. Add `app/lib/mcp/tools/<id>.ts` with `defineCalculatorTool`, calling the same math the page uses, plus a test beside it.
+2. Add `app/lib/mcp/tools/<id>.ts` with `defineCalculatorTool`, calling the same math the page uses, plus a test beside it. Take input defaults from the calculator's params (`params.<name>.defaultValue`, with `quantityDefault` and `motorDefault` from `~/lib/mcp/io`) rather than repeating the values.
 3. Replace `null` with the tool in `app/lib/mcp/registry.ts`. The `/mcp` page and the server pick it up from there.
 
 ## Quick Start

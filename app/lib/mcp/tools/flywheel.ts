@@ -22,6 +22,8 @@ import {
   calculatorLink,
   downsample,
   lengthSchema,
+  motorDefault,
+  quantityDefault,
   toMeasurement,
 } from '~/lib/mcp/io';
 import { defineCalculatorTool, ToolInputError } from '~/lib/mcp/tool';
@@ -50,8 +52,13 @@ const speedSchema = z.object({
   value: z.number().finite(),
   unit: z.enum(['ft/s', 'm/s']),
 });
-const turnsSchema = (description: string) =>
-  z.number().positive().default(1).meta({ description });
+const PAGE = flywheelCalculator.params;
+const BALL_SPIN_RPM = PAGE.ballInitialSpin.defaultValue.to('rpm').scalar;
+const MODES = ['single-hooded', 'dual-shooter', 'compound'] as const;
+const modeSchema = z.enum(MODES);
+
+const turnsSchema = (description: string, pageDefault: Ratio) =>
+  z.number().positive().default(pageDefault.asNumber()).meta({ description });
 
 const wheelSchema = z.object({
   diameter: lengthSchema,
@@ -65,49 +72,69 @@ export const flywheelInputSchema = z.object({
       name: z.enum(MOTOR_NAMES),
       quantity: z.int().min(1).max(12),
     })
-    .default({ name: 'Kraken X60 (FOC)', quantity: 2 })
+    .default(motorDefault(PAGE.motor.defaultValue))
     .meta({ description: 'Motor model and how many drive the shooter' }),
-  reduction: z.number().positive().default(1).meta({
-    description:
-      'Motor turns per shooter-wheel turn. Above 1 is a reduction, below 1 an overdrive.',
-  }),
-  targetSpeedRpm: z.number().positive().default(3000).meta({
-    description: 'Shooter-wheel speed to spin up to, in rpm',
-  }),
+  reduction: z
+    .number()
+    .positive()
+    .default(PAGE.ratio.defaultValue.asNumber())
+    .meta({
+      description:
+        'Motor turns per shooter-wheel turn. Above 1 is a reduction, below 1 an overdrive.',
+    }),
+  targetSpeedRpm: z
+    .number()
+    .positive()
+    .default(PAGE.shooterTargetSpeed.defaultValue.to('rpm').scalar)
+    .meta({
+      description: 'Shooter-wheel speed to spin up to, in rpm',
+    }),
   statorLimitAmps: z
     .number()
     .positive()
-    .default(80)
+    .default(PAGE.statorLimit.defaultValue.to('A').scalar)
     .meta({ description: 'Stator current limit per motor' }),
   supplyLimitAmps: z
     .number()
     .positive()
-    .default(60)
+    .default(PAGE.supplyLimit.defaultValue.to('A').scalar)
     .meta({ description: 'Supply current limit per motor' }),
-  supplyVoltage: z.number().positive().default(12.6).meta({
-    description: 'Battery voltage at rest, in volts',
-  }),
-  batteryResistanceOhms: z.number().nonnegative().default(0.015),
-  efficiencyPercent: z.number().positive().max(100).default(100).meta({
-    description: 'Drivetrain efficiency from motor to shooter wheel',
-  }),
-  mode: z
-    .enum(['single-hooded', 'dual-shooter', 'compound'])
-    .default('single-hooded')
+  supplyVoltage: z
+    .number()
+    .positive()
+    .default(PAGE.supplyVoltage.defaultValue.to('V').scalar)
+    .meta({
+      description: 'Battery voltage at rest, in volts',
+    }),
+  batteryResistanceOhms: z
+    .number()
+    .nonnegative()
+    .default(PAGE.batteryResistance.defaultValue.to('Ohm').scalar),
+  efficiencyPercent: z
+    .number()
+    .positive()
+    .max(100)
+    .default(PAGE.efficiency.defaultValue)
+    .meta({
+      description: 'Drivetrain efficiency from motor to shooter wheel',
+    }),
+  mode: modeSchema
+    .default(modeSchema.parse(PAGE.shooterMode.defaultValue))
     .meta({
       description:
         'single-hooded: one wheel and a hood. dual-shooter: two wheels on opposite sides of the ball. compound: two wheels on the same side.',
     }),
   shooter: wheelSchema
     .default({
-      diameter: { value: 4, unit: 'in' },
-      weight: { value: 1, unit: 'lb' },
+      diameter: quantityDefault(PAGE.shooterDiameter.defaultValue, 'in'),
+      weight: quantityDefault(PAGE.shooterWeight.defaultValue, 'lb'),
     })
     .meta({ description: 'The wheel that touches the ball' }),
   secondaryShooter: wheelSchema
     .extend({
       shooterTurnsPerSecondaryTurn: turnsSchema(
         'Shooter-wheel turns per secondary-wheel turn',
+        PAGE.secondaryShooterToShooterRatio.defaultValue,
       ),
     })
     .optional()
@@ -119,6 +146,7 @@ export const flywheelInputSchema = z.object({
     .extend({
       shooterTurnsPerFlywheelTurn: turnsSchema(
         'Shooter-wheel turns per flywheel turn',
+        PAGE.flywheelToShooterRatio.defaultValue,
       ),
     })
     .optional()
@@ -131,12 +159,12 @@ export const flywheelInputSchema = z.object({
       weight: massSchema,
       moi: moiSchema.optional(),
       initialVelocity: speedSchema.optional(),
-      initialSpinRpm: z.number().finite().default(0),
+      initialSpinRpm: z.number().finite().default(BALL_SPIN_RPM),
     })
     .default({
-      diameter: { value: 5, unit: 'in' },
-      weight: { value: 0.5, unit: 'lb' },
-      initialSpinRpm: 0,
+      diameter: quantityDefault(PAGE.projectileDiameter.defaultValue, 'in'),
+      weight: quantityDefault(PAGE.projectileWeight.defaultValue, 'lb'),
+      initialSpinRpm: BALL_SPIN_RPM,
     })
     .meta({
       description:
@@ -144,17 +172,25 @@ export const flywheelInputSchema = z.object({
     }),
   control: z
     .object({
-      velocityToleranceRpm: z.number().positive().default(50),
-      maxVoltage: z.number().positive().default(12),
-      sensorDelayMs: z.number().nonnegative().default(1),
-      loopPeriodMs: z.number().positive().default(1),
+      velocityToleranceRpm: z
+        .number()
+        .positive()
+        .default(PAGE.qVelocity.defaultValue.to('rpm').scalar),
+      maxVoltage: z
+        .number()
+        .positive()
+        .default(PAGE.rVolts.defaultValue.to('V').scalar),
+      sensorDelayMs: z
+        .number()
+        .nonnegative()
+        .default(PAGE.sensorDelay.defaultValue.to('ms').scalar),
+      loopPeriodMs: z
+        .number()
+        .positive()
+        .default(PAGE.feedbackDt.defaultValue.to('ms').scalar),
     })
-    .default({
-      velocityToleranceRpm: 50,
-      maxVoltage: 12,
-      sensorDelayMs: 1,
-      loopPeriodMs: 1,
-    })
+    // Parse {} so the field defaults above fill in.
+    .prefault({})
     .meta({
       description: 'LQR tuning inputs for the feedback kP',
     }),

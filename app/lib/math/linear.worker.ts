@@ -13,7 +13,7 @@ export type { FeedbackGains, FeedforwardGains };
 
 const SIM_TIMESTEP_S = 0.0001;
 const SIM_DECIMATION = 10;
-const SIM_MAX_SECONDS = 3.0;
+export const ELEVATOR_SIM_MAX_SECONDS = 3.0;
 
 export type WpilibElevatorSimState = ElevatorSimRow;
 
@@ -193,7 +193,7 @@ export async function simulateElevatorWpilib({
       batteryVoltageVolts: Measurement.fromDict(batteryVoltage).to('V').scalar,
       simTimestep: SIM_TIMESTEP_S,
       decimation: SIM_DECIMATION,
-      maxSimSeconds: SIM_MAX_SECONDS,
+      maxSimSeconds: ELEVATOR_SIM_MAX_SECONDS,
       angleRadians: Measurement.fromDict(angle).to('rad').scalar,
       efficiency,
       batteryVoltageFilterTimeConstantSeconds,

@@ -1,7 +1,8 @@
 import * as z from 'zod';
 
-import { linearCalculator } from '~/lib/calculators/linear';
+import { linearCalculator, zSpoolTypeSchema } from '~/lib/calculators/linear';
 import {
+  BATTERY_VOLTAGE_FILTER_SECONDS,
   calculateGuessedLimits,
   calculateStallLoad,
   carriageSpoolDiameter,
@@ -10,12 +11,15 @@ import {
 import {
   computeElevatorFeedbackGains,
   computeElevatorFeedforwardGains,
+  ELEVATOR_SIM_MAX_SECONDS,
   simulateElevatorWpilib,
 } from '~/lib/math/linear.worker';
 import {
   calculatorLink,
   downsample,
   lengthSchema,
+  motorDefault,
+  quantityDefault,
   teethSchema,
   toMeasurement,
 } from '~/lib/mcp/io';
@@ -30,15 +34,22 @@ import { zChainTypeSchema } from '~/lib/types/sprockets';
 const MOTOR_NAMES = ALL_MOTORS.map((m) => m.name);
 const CURVE_SAMPLES = 20;
 const DECIMALS = 4;
-// Same as the page: the battery sag filter and the sim's 3 s cap.
-const BATTERY_VOLTAGE_FILTER_SECONDS = 0.1;
-const SIM_MAX_SECONDS = 3;
-// The page's defaults; agents rarely know their encoder noise.
+const PAGE = linearCalculator.params;
+// Not exposed: agents rarely know their encoder noise.
 const KALMAN = {
-  position: new Measurement(2, 'in'),
-  velocity: new Measurement(40, 'in/s'),
-  encoderPosition: new Measurement(0.001, 'in'),
+  position: PAGE.kalmanFilterPositionStdDev.defaultValue,
+  velocity: PAGE.kalmanFilterVelocityStdDev.defaultValue,
+  encoderPosition: PAGE.kalmanFilterEncoderPositionStdDev.defaultValue,
 };
+
+const pageSpoolType = zSpoolTypeSchema.parse(PAGE.spoolType.defaultValue);
+const PAGE_SPOOL =
+  pageSpoolType === 'custom'
+    ? {
+        type: pageSpoolType,
+        diameter: quantityDefault(PAGE.spoolDiameter.defaultValue, 'in'),
+      }
+    : { type: pageSpoolType, teeth: PAGE.spoolTeeth.defaultValue };
 
 const massSchema = z.object({
   value: z.number().finite(),
@@ -61,7 +72,7 @@ const spoolSchema = z
       teeth: teethSchema('Pulley or sprocket tooth count'),
     }),
   ])
-  .default({ type: 'custom', diameter: { value: 1, unit: 'in' } })
+  .default(PAGE_SPOOL)
   .meta({
     description:
       'The drum, pulley, or sprocket that pulls the carriage. custom takes a diameter; GT2, HTD, RT25, #25, and #35 take a tooth count and use its pitch diameter.',
@@ -73,44 +84,64 @@ export const linearInputSchema = z.object({
       name: z.enum(MOTOR_NAMES),
       quantity: z.int().min(1).max(12),
     })
-    .default({ name: 'Kraken X60 (FOC)', quantity: 1 })
+    .default(motorDefault(PAGE.motor.defaultValue))
     .meta({ description: 'Motor model and how many drive the mechanism' }),
-  reduction: z.number().positive().default(2).meta({
-    description:
-      'Motor turns per spool turn. Above 1 is a reduction, below 1 an overdrive.',
-  }),
+  reduction: z
+    .number()
+    .positive()
+    .default(PAGE.ratio.defaultValue.asNumber())
+    .meta({
+      description:
+        'Motor turns per spool turn. Above 1 is a reduction, below 1 an overdrive.',
+    }),
   spool: spoolSchema,
-  cascade: z.boolean().default(false).meta({
+  cascade: z.boolean().default(PAGE.cascade.defaultValue).meta({
     description:
       'Two-stage cascade elevator: the carriage moves twice as far and twice as fast as the driven first stage. Load and outputs are for the carriage. Stage weight, three-stage cascades, and continuous rigging are not modeled.',
   }),
   load: massSchema
-    .default({ value: 5, unit: 'lb' })
+    .default(quantityDefault(PAGE.load.defaultValue, 'lb'))
     .meta({ description: 'Mass of the carriage and everything it carries' }),
   travelDistance: lengthSchema
-    .default({ value: 60, unit: 'in' })
+    .default(quantityDefault(PAGE.travelDistance.defaultValue, 'in'))
     .meta({ description: 'How far the carriage moves' }),
-  angleDegrees: z.number().finite().default(90).meta({
-    description:
-      'Angle of travel from horizontal: 90 is a vertical elevator, 0 a horizontal slide.',
-  }),
-  efficiencyPercent: z.number().positive().max(100).default(100).meta({
-    description: 'Drivetrain efficiency from motor to carriage',
-  }),
+  angleDegrees: z
+    .number()
+    .finite()
+    .default(PAGE.angle.defaultValue.to('deg').scalar)
+    .meta({
+      description:
+        'Angle of travel from horizontal: 90 is a vertical elevator, 0 a horizontal slide.',
+    }),
+  efficiencyPercent: z
+    .number()
+    .positive()
+    .max(100)
+    .default(PAGE.efficiency.defaultValue)
+    .meta({
+      description: 'Drivetrain efficiency from motor to carriage',
+    }),
   statorLimitAmps: z
     .number()
     .positive()
-    .default(80)
+    .default(PAGE.statorLimit.defaultValue.to('A').scalar)
     .meta({ description: 'Stator current limit per motor' }),
   supplyLimitAmps: z
     .number()
     .positive()
-    .default(60)
+    .default(PAGE.supplyLimit.defaultValue.to('A').scalar)
     .meta({ description: 'Supply current limit per motor' }),
-  supplyVoltage: z.number().positive().default(12).meta({
-    description: 'Battery voltage, in volts',
-  }),
-  batteryResistanceOhms: z.number().nonnegative().default(0.015),
+  supplyVoltage: z
+    .number()
+    .positive()
+    .default(PAGE.supplyVoltage.defaultValue.to('V').scalar)
+    .meta({
+      description: 'Battery voltage, in volts',
+    }),
+  batteryResistanceOhms: z
+    .number()
+    .nonnegative()
+    .default(PAGE.batteryResistance.defaultValue.to('Ohm').scalar),
   maxVelocity: speedSchema.optional().meta({
     description:
       'Trapezoidal profile cruise velocity. Omit to use the fastest the motor can track.',
@@ -121,19 +152,29 @@ export const linearInputSchema = z.object({
   }),
   control: z
     .object({
-      positionToleranceM: z.number().positive().default(0.02),
-      velocityToleranceMps: z.number().positive().default(0.4),
-      maxVoltage: z.number().positive().default(12),
-      sensorDelayMs: z.number().nonnegative().default(1),
-      loopPeriodMs: z.number().positive().default(1),
+      positionToleranceM: z
+        .number()
+        .positive()
+        .default(PAGE.qPosition.defaultValue.to('m').scalar),
+      velocityToleranceMps: z
+        .number()
+        .positive()
+        .default(PAGE.qVelocity.defaultValue.to('m/s').scalar),
+      maxVoltage: z
+        .number()
+        .positive()
+        .default(PAGE.rVolts.defaultValue.to('V').scalar),
+      sensorDelayMs: z
+        .number()
+        .nonnegative()
+        .default(PAGE.sensorDelay.defaultValue.to('ms').scalar),
+      loopPeriodMs: z
+        .number()
+        .positive()
+        .default(PAGE.feedbackDt.defaultValue.to('ms').scalar),
     })
-    .default({
-      positionToleranceM: 0.02,
-      velocityToleranceMps: 0.4,
-      maxVoltage: 12,
-      sensorDelayMs: 1,
-      loopPeriodMs: 1,
-    })
+    // Parse {} so the field defaults above fill in.
+    .prefault({})
     .meta({
       description:
         'LQR tuning inputs for the feedback kP and kD, also used by the simulated controller',
@@ -301,7 +342,7 @@ export async function linear(input: Input) {
   }
   if (!last.success) {
     warnings.push(
-      `The carriage did not reach the goal and settle within ${SIM_MAX_SECONDS} s. Try a higher reduction, higher current limits, more motors, or a lighter load.`,
+      `The carriage did not reach the goal and settle within ${ELEVATOR_SIM_MAX_SECONDS} s. Try a higher reduction, higher current limits, more motors, or a lighter load.`,
     );
   }
 
