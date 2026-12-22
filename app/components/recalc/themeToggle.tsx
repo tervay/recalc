@@ -1,4 +1,5 @@
 import { cn } from 'cn';
+import Cat from '~icons/lucide/cat';
 import Moon from '~icons/lucide/moon';
 import Sparkles from '~icons/lucide/sparkles';
 import Sun from '~icons/lucide/sun';
@@ -18,6 +19,7 @@ const THEME_OPTIONS = [
   { value: 'light', label: 'Light', Icon: Sun },
   { value: 'dark', label: 'Dark', Icon: Moon },
   { value: 'starry', label: 'Starry', Icon: Sparkles },
+  { value: 'catppuccin', label: 'Catppuccin', Icon: Cat },
 ] satisfies { value: Theme; label: string; Icon: typeof Sun }[];
 
 export function ThemeToggle({ className }: { className?: string }) {

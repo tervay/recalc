@@ -3,6 +3,7 @@
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant starry (&:is(.starry *));
+@custom-variant catppuccin (&:is(.catppuccin *));
 @custom-variant hover {
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -226,6 +227,46 @@
   --sidebar-ring: #739df7;
   --nav: rgb(22 22 30 / 0.55);
   --nav-foreground: #eef1fd;
+}
+
+/* Catppuccin Mocha (catppuccin.com/palette). Like starry, it sits on top
+   of .dark, so this block only overrides colors. Muted text uses subtext1
+   because subtext0 and the overlays fall short of AA on surface0. */
+.catppuccin {
+  --background: #1e1e2e;
+  --foreground: #cdd6f4;
+  --card: #181825;
+  --card-foreground: #cdd6f4;
+  --popover: #181825;
+  --popover-foreground: #cdd6f4;
+  --primary: #89b4fa;
+  --primary-foreground: #11111b;
+  --secondary: #313244;
+  --secondary-foreground: #cdd6f4;
+  --muted: #313244;
+  --muted-foreground: #bac2de;
+  --accent: #313244;
+  --accent-foreground: #cdd6f4;
+  --destructive: #f38ba8;
+  --destructive-foreground: #11111b;
+  --border: #45475a;
+  --input: #585b70;
+  --ring: #b4befe;
+  --chart-1: #89b4fa;
+  --chart-2: #a6e3a1;
+  --chart-3: #f38ba8;
+  --chart-4: #f9e2af;
+  --chart-5: #cba6f7;
+  --sidebar: #181825;
+  --sidebar-foreground: #cdd6f4;
+  --sidebar-primary: #89b4fa;
+  --sidebar-primary-foreground: #11111b;
+  --sidebar-accent: #313244;
+  --sidebar-accent-foreground: #cdd6f4;
+  --sidebar-border: #45475a;
+  --sidebar-ring: #b4befe;
+  --nav: #11111b;
+  --nav-foreground: #cdd6f4;
 }
 
 /* The dark theme's bg-input/30 is nearly clear over the starfield. Inputs
