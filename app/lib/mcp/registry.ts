@@ -7,6 +7,7 @@ import { flywheelTool } from '~/lib/mcp/tools/flywheel';
 import { gearsTool } from '~/lib/mcp/tools/gears';
 import { intakeTool } from '~/lib/mcp/tools/intake';
 import { linearTool } from '~/lib/mcp/tools/linear';
+import { motorsTool } from '~/lib/mcp/tools/motors';
 import { ratioTool } from '~/lib/mcp/tools/ratio';
 
 export const MCP_URL = 'https://reca.lc/api/mcp';
@@ -27,7 +28,7 @@ const TOOL_FOR_CALCULATOR: Record<CalculatorId, CalculatorTool | null> = {
   gears: gearsTool,
   intake: intakeTool,
   linear: linearTool,
-  motors: null,
+  motors: motorsTool,
   ratio: ratioTool,
   'ratio-finder': null,
 };

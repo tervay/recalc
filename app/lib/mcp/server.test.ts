@@ -36,6 +36,7 @@ describe('MCP server', () => {
       'gears',
       'intake',
       'linear',
+      'motors',
       'ratio',
     ]);
   });
