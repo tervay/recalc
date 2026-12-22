@@ -92,7 +92,7 @@ describe('MCP server', () => {
     const { client } = await connect();
     const result = await client.callTool({
       name: 'ratio',
-      arguments: { stages: [[12, 0]] },
+      arguments: { ratioPairs: [[12, 0]] },
     });
     expect(result.isError).toBe(true);
     expect(text(result)).not.toContain('NaN');
