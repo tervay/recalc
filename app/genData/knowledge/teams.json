@@ -3,9 +3,8 @@
     "team": 254,
     "year": 2026,
     "binder": "https://media.team254.com/2026/12/c0cb3d22-2026-technical-binder.pdf",
-    "discussion": [
-      "https://www.chiefdelphi.com/t/team-254-presents-overload/516252"
-    ],
+    "reveal": "https://www.chiefdelphi.com/t/team-254-presents-overload/516252",
+    "behindTheBumpers": "https://youtu.be/TTjfNHw9jxM",
     "tags": [],
     "rating": {
       "xp": 307.2129,
@@ -19,8 +18,11 @@
     "year": 2026,
     "code": "https://github.com/Simbotics/2026-Simbot-Tim",
     "cad": "https://cad.onshape.com/documents/7959d159451177786d52dd9a/w/535bc31b66b0cc442967f1d0/e/a263c1a625ed8cf2484ae82f",
+    "reveal": "https://www.chiefdelphi.com/t/team-1114-simbot-tim/516924",
+    "behindTheBumpers": "https://youtu.be/ksvuenS2gGY",
     "discussion": [
-      "https://www.chiefdelphi.com/t/team-1114-simbotics-2026-simbot-tim-code-release/524512"
+      "https://www.chiefdelphi.com/t/team-1114-simbotics-2026-simbot-tim-code-release/524512",
+      "https://www.chiefdelphi.com/t/team-1114-simbotics-2026-simbot-tim-cad-release/522887"
     ],
     "tags": [],
     "rating": {
@@ -35,8 +37,11 @@
     "year": 2026,
     "code": "https://github.com/frc1678/C2026-Public",
     "cad": "https://1678.onshape.com/documents/acdaaf42764a293a9452326d/w/f887ef4c6a254c09c73344c3/e/a9684fa7665096e977b19c44?aa=true",
+    "reveal": "https://www.chiefdelphi.com/t/1678-2026-robot-limestone/515709",
+    "behindTheBumpers": "https://youtu.be/wsAJGi3yxSk",
     "discussion": [
-      "https://www.chiefdelphi.com/t/1678-citrus-circuits-2026-cad-and-robot-code-release/521535"
+      "https://www.chiefdelphi.com/t/1678-citrus-circuits-2026-cad-and-robot-code-release/521535",
+      "https://www.chiefdelphi.com/t/1678-citrus-circuits-2026-scouting-and-strategy-release/521537"
     ],
     "tags": [],
     "rating": {
@@ -50,6 +55,8 @@
     "team": 1690,
     "year": 2026,
     "cad": "https://orbit1690.onshape.com/documents/d09a47dbfc1b125f63a78ac7/w/d71d2275472653904f9b717a/e/03166dd8363262636c9f6b66?configuration=List_vaYWRXCz26a9mL%3DFloating&renderMode=0&uiState=6a0300881d9a2a1f825ea5a8",
+    "reveal": "https://www.chiefdelphi.com/t/orbit-1690-2026-robot-reveal-kepler/515277",
+    "behindTheBumpers": "https://youtu.be/n5HWLSWU4eg",
     "discussion": [
       "https://www.chiefdelphi.com/t/frc-orbit-1690-2026-robot-cad-release/520673"
     ],
@@ -65,6 +72,7 @@
     "team": 1706,
     "year": 2026,
     "cad": "https://cad.onshape.com/documents/23ba2ed5b3893ab97929c8b6/w/d7012e1e8978e09c9756ee4c/e/70526e43c92b434a946b53a6?renderMode=0&uiState=6a4551305d34dab275300f85",
+    "behindTheBumpers": "https://youtu.be/O2KMy1tlU9M",
     "discussion": [
       "https://www.chiefdelphi.com/t/1706-ratchet-rockers-2026-cad-release-mirage-champs-version/522276"
     ],
@@ -82,6 +90,8 @@
     "code": "https://github.com/Nashoba-Robotics/2026NashobaRobotics",
     "cad": "https://cad.onshape.com/documents/e69560710e95d0bc44da43f0/w/71df5c3fa572bfe86d193027/e/1a245beba64a947322a8cdd1?renderMode=0&uiState=6aae8e7288662ba647ed55cc",
     "binder": "https://www.chiefdelphi.com/uploads/short-url/cSkTBJjJHHz68cz8b3rYZHDueja.pdf",
+    "reveal": "https://www.chiefdelphi.com/t/team-1768-nashoba-robotics-2026-robot-reveal-nightshift/519386",
+    "behindTheBumpers": "https://youtu.be/zxBvVSZtS3E",
     "discussion": [
       "https://www.chiefdelphi.com/t/team-1768-2026-cad-release/525192"
     ],
@@ -99,6 +109,8 @@
     "code": "https://github.com/FRCTeam1987/Robot2026",
     "cad": "https://cad.onshape.com/documents/7f7a0e7897e017a2df0e247c/w/510b18fb1ae56f683adfc249/e/bf0a353c4f33ce0507c5c152",
     "binder": "https://teambroncobots.com/robots/Technical%20Books/Technical%20Book%202026.pdf",
+    "reveal": "https://www.chiefdelphi.com/t/team-1987-broncobots-2026-robot-cyclone/517100",
+    "behindTheBumpers": "https://youtu.be/FbkE2kAgKQE",
     "discussion": [
       "https://www.chiefdelphi.com/t/1987-broncobots-2026-cad-code-resources-release/524348"
     ],
@@ -116,6 +128,7 @@
     "code": "https://github.com/Team2056/PublicCodeBank",
     "cad": "https://2056.ca/wp-content/uploads/2026/10/OPR26-B-2056-Drawing-Package.pdf",
     "binder": "https://2056.ca/wp-content/uploads/2026/10/OPR26-B-2056-Technical-Binder.pdf",
+    "behindTheBumpers": "https://youtu.be/iruLnDDMKRs",
     "discussion": [
       "https://www.chiefdelphi.com/t/team-2056-op-robotics-2026-technical-binder-release/525183"
     ],
@@ -133,8 +146,11 @@
     "code": "https://github.com/FRCTeam2910/2026CompetitionRobot-Public",
     "cad": "https://2910.onshape.com/documents/dfb391aac173a4555d00a5b5/w/3dc64f602735252892b0e47b/e/6c654da4eb6b1710fb0900bd?configuration=List_gTJHVM5EzW0JZB%3DMax_Hood_Angle&renderMode=0&uiState=6a23004ccae613be8b3519ec",
     "binder": "https://drive.google.com/file/d/1r-6zR4afbr_BpeZfWwcM5XL1N74FjScI/view?usp=sharing",
+    "reveal": "https://www.chiefdelphi.com/t/2910-robot-reveal-2026-blitz/516325",
+    "behindTheBumpers": "https://youtu.be/tKCFKqK_sXs",
     "discussion": [
-      "https://www.chiefdelphi.com/t/2910-cad-and-tech-binder-release-2026/521705"
+      "https://www.chiefdelphi.com/t/2910-cad-and-tech-binder-release-2026/521705",
+      "https://www.chiefdelphi.com/t/team-2910-code-release-2026/521778"
     ],
     "tags": [],
     "rating": {
@@ -149,6 +165,10 @@
     "year": 2026,
     "code": "https://github.com/WHS-FRC-3467/Skip-5.16-Platypus",
     "cad": "https://cad.onshape.com/documents/7ef2c49c5bb48212a6b180ee/w/d8d5e96ccea2e7e9ddb671f1/e/3bb7ae382c1b69362e43a3bc",
+    "behindTheBumpers": "https://youtu.be/XXEyiGw7u54",
+    "discussion": [
+      "https://www.chiefdelphi.com/t/3467-windham-windup-2026-build-blog/508474"
+    ],
     "tags": [],
     "rating": {
       "xp": 256.4227,
@@ -161,6 +181,8 @@
     "team": 4414,
     "year": 2026,
     "binder": "https://2026.team4414.com",
+    "reveal": "https://www.chiefdelphi.com/t/team-4414-2026-reveal-merch-warning/518974",
+    "behindTheBumpers": "https://youtu.be/XM7l9Z1HiDs",
     "discussion": [
       "https://www.chiefdelphi.com/t/team-4414-hightide-2026-tech-binder-ripcurrent/519602"
     ],
@@ -176,6 +198,7 @@
     "team": 5687,
     "year": 2026,
     "code": "https://github.com/frc5687/2026-robot",
+    "reveal": "https://www.chiefdelphi.com/t/team-5687-presents-glenn/515683",
     "discussion": [
       "https://www.chiefdelphi.com/t/team-5687-the-outliers-code-release/524737"
     ],
@@ -192,6 +215,11 @@
     "year": 2026,
     "cad": "https://cad.onshape.com/documents/15cd41462dc24ff986a4e549/w/1b79a7ae373e0026664ccfff/e/8fdecbfb5ab3c774cb6a4551?configuration=default&renderMode=0&uiState=6a03d46676e39c6e5b24e23c",
     "binder": "https://drive.google.com/file/d/11rQrMwCIseY18JbKFytGLXSd__x1JP1S/view",
+    "reveal": "https://www.chiefdelphi.com/t/frc-6800-valor-2026-robot/515759",
+    "behindTheBumpers": "https://youtu.be/mPNj9xn-3dk",
+    "discussion": [
+      "https://www.chiefdelphi.com/t/frc-6800-valor-2026-robot-cad-release/520715"
+    ],
     "tags": [],
     "rating": {
       "xp": 280.7252,
@@ -206,6 +234,7 @@
     "code": "https://github.com/Team7769/2026-Season",
     "cad": "https://ostcse.onshape.com/documents/692fc43a78732f76f6a7fc01/w/68c7f5631809df4361fcb808/e/ae1887b4c2531db24673e5e9?renderMode=0&uiState=6a0b15866b77a2ef44500831",
     "binder": "https://docs.google.com/presentation/d/19V4ULNr7_ooZ6yJXtI6NRUoB1uEt86Wnw5UOy8DofH0/edit?usp=sharing",
+    "behindTheBumpers": "https://youtu.be/6BrndIrOmgU",
     "discussion": [
       "https://www.chiefdelphi.com/t/frc-7769-cad-tech-slides-chunk/521008"
     ],
@@ -223,6 +252,7 @@
     "code": "https://github.com/frc9470/Alpha2026",
     "cad": "https://cad.onshape.com/documents/df5df9d647afc82eacfe76aa/w/20fc10e9586929e958bf55cb/e/e5fa7af36676060afb455bc2",
     "binder": "https://9470techbinder.vercel.app/",
+    "behindTheBumpers": "https://youtu.be/XGmvdWVnzsw",
     "tags": [],
     "rating": {
       "xp": 267.2094,
@@ -236,6 +266,8 @@
     "year": 2026,
     "code": "https://github.com/LynkRobotics/RobotCode2026Public",
     "cad": "https://cad.onshape.com/documents/768d7890bafac55a2a891aae/w/a270c1901be101ad8a97909d/e/df73afab8b112242516b9ad0?renderMode=0&uiState=6a30d9fa36b7550873989259",
+    "reveal": "https://youtu.be/Tbclswg5LmA",
+    "behindTheBumpers": "https://youtu.be/FEDqE4uE8Dg",
     "discussion": [
       "https://www.chiefdelphi.com/t/lynk-9496-build-log-2026/511797/152"
     ],
@@ -252,6 +284,8 @@
     "year": 2025,
     "cad": "https://grabcad.com/library/robonauts-118-2025-robot-firefly-1",
     "binder": "https://www.chiefdelphi.com/uploads/short-url/5VYfconlxrh4QdiOcvuLGWunsv1.pdf",
+    "reveal": "https://www.chiefdelphi.com/t/the-robonauts-118-2025-video/493588",
+    "behindTheBumpers": "https://youtu.be/UQoFvZiMdpA",
     "discussion": [
       "https://www.chiefdelphi.com/t/2025-robonauts-cad-and-code-release/502317"
     ],
@@ -267,6 +301,8 @@
     "team": 180,
     "year": 2025,
     "code": "https://github.com/frc180/2025-public",
+    "reveal": "https://youtu.be/FAaUCeUP4qE",
+    "behindTheBumpers": "https://youtu.be/sgTeheZy33I",
     "discussion": [
       "https://www.chiefdelphi.com/t/frc-180-s-p-a-m-2025-code-release/501667"
     ],
@@ -283,6 +319,8 @@
     "year": 2025,
     "code": "https://github.com/Team254/FRC-2025-Public",
     "binder": "https://media.team254.com/2025/09/985607eb-2025-Tech-Binder-254.pdf",
+    "reveal": "https://www.chiefdelphi.com/t/team-254-presents-undertow/495497",
+    "behindTheBumpers": "https://youtu.be/oAOJTfFOP9I",
     "discussion": [
       "https://www.chiefdelphi.com/t/team-254-presents-2025-undertow-technical-binder-code-q-a/506115"
     ],
@@ -317,6 +355,7 @@
     "code": "https://github.com/team422/FRC-25",
     "cad": "https://cad.onshape.com/documents/2bae4024a467119e47dc96b0/w/6c850cd2bf85d2162a5bb7d6/e/b4c78beff50beb69b98ad0b6?renderMode=0&uiState=6813b0c22a917549817ba5a7",
     "binder": "https://docs.google.com/document/d/1Fhp4H-w_I4jzhz4UQr-Fuc_QHvmCqR_VZn1Xp1W15vE/edit?usp=sharing",
+    "reveal": "https://www.chiefdelphi.com/t/frc-422-robot-reveal/497928",
     "discussion": [
       "https://www.chiefdelphi.com/t/422-mech-tech-dragons-cad-tech-binder-release/501340"
     ],
@@ -333,6 +372,7 @@
     "year": 2025,
     "code": "https://github.com/frc604/2025-public",
     "cad": "https://cad.onshape.com/documents/456258752934a9d51b4e2c35/w/fc69fa497b3a80cf764a6ecd/e/946f925a33bc7c7ba6066a21",
+    "behindTheBumpers": "https://youtu.be/vNXxb_Tdr4w",
     "discussion": [
       "https://www.chiefdelphi.com/t/team-604-quixilver-cad-code-release-for-our-2025-robot-the-flush/502824"
     ],
@@ -349,6 +389,11 @@
     "year": 2025,
     "code": "https://github.com/StuyPulse/Aunt-Mary",
     "cad": "https://cad.onshape.com/documents/18f50fd4a2add97e0a4e653f/w/4b4f1ebd5782c937c9d60635/e/0ea3046218c2a2321d4d3068",
+    "reveal": "https://www.chiefdelphi.com/t/stuypulse-694-presents-aunt-mary-2025-robot-reveal/494300",
+    "behindTheBumpers": "https://youtu.be/6-vO7mRoTBc",
+    "discussion": [
+      "https://www.chiefdelphi.com/t/frc-694-stuypulse-2025-build-thread-open-alliance/477433"
+    ],
     "tags": [],
     "rating": {
       "xp": 102.2338,
@@ -361,6 +406,8 @@
     "team": 1323,
     "year": 2025,
     "binder": "https://drive.google.com/file/d/1Y2ooTZMBNoViMZ6R4wYOkom1mhIIqF-R/view?usp=sharing",
+    "reveal": "https://www.chiefdelphi.com/t/1323-madtown-robot-reveal/495568",
+    "behindTheBumpers": "https://youtu.be/Kdzjr_WtiFU",
     "discussion": [
       "https://www.chiefdelphi.com/t/1323-2025-tech-binder/500435"
     ],
@@ -377,6 +424,8 @@
     "year": 2025,
     "code": "https://github.com/frc1678/C2025-Public",
     "cad": "https://1678.onshape.com/documents/0d5fb3dc444f66866c3df100/w/3aa4dce6ea2c22f3ef57d096/e/0f84fb27f2a02ead9cf842de?aa=true",
+    "reveal": "https://www.chiefdelphi.com/t/1678-citrus-circuits-2025-robot-sublime/493150",
+    "behindTheBumpers": "https://youtu.be/gUJUAoHRq8I",
     "discussion": [
       "https://www.chiefdelphi.com/t/1678-citrus-circuits-2025-cad-code-and-strategy-release/502199"
     ],
@@ -392,6 +441,8 @@
     "team": 1690,
     "year": 2025,
     "cad": "https://cad.onshape.com/documents/76609fe05a6594c5f9c4062a/w/437a97728f1629348e9dd7cf/e/465d3a35c190dab8355f1e5c",
+    "reveal": "https://www.chiefdelphi.com/t/orbit-1690-2025-robot-reveal-whisper/492064",
+    "behindTheBumpers": "https://youtu.be/cR4SveW2Rjc",
     "discussion": [
       "https://www.chiefdelphi.com/t/frc-orbit-1690-2025-robot-cad-release/501057"
     ],
@@ -408,6 +459,8 @@
     "year": 2025,
     "code": "https://github.com/rr1706/konshu",
     "cad": "https://cad.onshape.com/documents/4b02abefda59b1f999042049/w/bf40141578ddedca6b900af0/e/5e919c0d868af85f4440ce2a?renderMode=0&uiState=69613fa25b253e82ceb9a9c1",
+    "reveal": "https://www.chiefdelphi.com/t/1706-ratchet-rockers-2025-robot-teaser-singularity/495400",
+    "behindTheBumpers": "https://youtu.be/SvBYbyf57zo",
     "discussion": [
       "https://www.chiefdelphi.com/t/1706-2025-cad-code-release/510177"
     ],
@@ -424,6 +477,8 @@
     "year": 2025,
     "code": "https://github.com/FIRST1778/2025-Robot-Code-Public",
     "cad": "https://cad.onshape.com/documents/07beed2a16f5d7898cc42c9c/w/a74e4d796ba952dabae8ff7e/e/42c6b0e68334934d197bf369?renderMode=0&uiState=681d78400ee2693e5d5605f0",
+    "reveal": "https://www.chiefdelphi.com/t/1778-chill-out-reefscape-robot-reveal/493591",
+    "behindTheBumpers": "https://youtu.be/pStoPwcBj98",
     "discussion": [
       "https://www.chiefdelphi.com/t/1778-2025-cad-code-release/501460"
     ],
@@ -440,6 +495,8 @@
     "year": 2025,
     "cad": "https://2056.ca/wp-content/uploads/2025/05/OPR25-2056-Drawing-Package-comp.pdf",
     "binder": "https://2056.ca/wp-content/uploads/2025/05/OPR25-2056-Technical-Binder.pdf",
+    "reveal": "https://www.chiefdelphi.com/t/frc-2056-robot-reveal-lightning/494583",
+    "behindTheBumpers": "https://youtu.be/qcZ93ukPebg",
     "discussion": [
       "https://www.chiefdelphi.com/t/team-2056-op-robotics-2025-technical-binder-release/502550"
     ],
@@ -455,6 +512,8 @@
     "team": 2481,
     "year": 2025,
     "code": "https://github.com/Frc2481/frc-2025",
+    "reveal": "https://www.chiefdelphi.com/t/roboteers-team-2481-2025-robot-reveal/498753",
+    "behindTheBumpers": "https://youtu.be/9T0oLjzN-Go",
     "tags": [],
     "rating": {
       "xp": 98.7796,
@@ -469,8 +528,11 @@
     "code": "https://github.com/FRCTeam2910/2025CompetitionRobot-Public",
     "cad": "https://2910.onshape.com/documents/f33ab032b00dc4b711aa86a6/w/951c0955d38b370eab02b587/e/415a66cb7efdf4aba6199086?configuration=default&renderMode=0&uiState=68091e6c81c18033fbb4fd25",
     "binder": "https://drive.google.com/file/d/1bjl1LJRS1vXOiLeVq6HdaQw0rmdQOUhk/view?usp=drivesdk",
+    "reveal": "https://www.chiefdelphi.com/t/2910-robot-reveal-2025-spectre/494648",
+    "behindTheBumpers": "https://youtu.be/tRGdwm2JD9c",
     "discussion": [
-      "https://www.chiefdelphi.com/t/2910-cad-and-tech-binder-release-2025/500310"
+      "https://www.chiefdelphi.com/t/2910-cad-and-tech-binder-release-2025/500310",
+      "https://www.chiefdelphi.com/t/team-2910-code-release-2025/503697"
     ],
     "tags": [],
     "rating": {
@@ -485,6 +547,11 @@
     "year": 2025,
     "code": "https://github.com/FRC3005/Reefscape-2025",
     "cad": "https://cad.onshape.com/documents/be7ecb57773083221899273d/w/3ffbf14ecde31212fdcb4a6a/e/fe6648ecf44d2b65b2b452a4",
+    "reveal": "https://www.chiefdelphi.com/t/3005-robochargers-2025-relay/493529",
+    "behindTheBumpers": "https://youtu.be/oTLDniUNgBQ",
+    "discussion": [
+      "https://www.chiefdelphi.com/t/3005-robochargers-cad-release-2025/504887"
+    ],
     "tags": [],
     "rating": {
       "xp": 95.8101,
@@ -497,6 +564,8 @@
     "team": 3683,
     "year": 2025,
     "code": "https://github.com/FRC3683/Dave2025Public",
+    "reveal": "https://www.chiefdelphi.com/t/3683-team-dave-robot-reveal-suzuki/493251",
+    "behindTheBumpers": "https://youtu.be/a8JU7LOml3Q",
     "discussion": [
       "https://www.chiefdelphi.com/t/3683-team-dave-code-release-2025/499594"
     ],
@@ -512,6 +581,7 @@
     "team": 4678,
     "year": 2025,
     "code": "https://github.com/Woodland4678/CyberCavs_2025",
+    "behindTheBumpers": "https://youtu.be/r0WVD0loIB8",
     "tags": [],
     "rating": {
       "xp": 100.9089,
@@ -556,6 +626,10 @@
     "code": "https://github.com/BREAD5940/2025-Public",
     "cad": "https://cad.onshape.com/documents/96a5f9f437337066b2987626/w/9644a0c5069d0349ab3cf5a6/e/01df3e1fb18f1f03077c9c5d",
     "binder": "https://drive.google.com/file/d/1_SqgJesNe7Tdq_ZP9_-2ZuEF4tBZFTFI/view?usp=sharing",
+    "discussion": [
+      "https://www.chiefdelphi.com/t/team-5940-bread-2025-cad-release/501347",
+      "https://www.chiefdelphi.com/t/the-cookbook-team-5940-2025-competition-documentation/505675"
+    ],
     "tags": [],
     "rating": {
       "xp": 99.1714,
@@ -568,6 +642,7 @@
     "team": 7457,
     "year": 2025,
     "code": "https://github.com/suPURDUEper/2025-Robot-Code",
+    "behindTheBumpers": "https://youtu.be/6BZlD7MsDrE",
     "tags": [],
     "rating": {
       "xp": 99.6556,
@@ -581,6 +656,8 @@
     "year": 2024,
     "code": "https://github.com/Team254/FRC-2024-Public",
     "binder": "https://media.team254.com/2024/10/8f2607a0-2024-Tech-Binder.pdf",
+    "reveal": "https://www.chiefdelphi.com/t/team-254-presents-vortex/458449",
+    "behindTheBumpers": "https://youtu.be/IykJdvD_h7k",
     "discussion": [
       "https://www.chiefdelphi.com/t/team-254-presents-2024-vortex-technical-binder-code-q-a/472576"
     ],
@@ -597,6 +674,7 @@
     "year": 2024,
     "code": "https://github.com/frc604/2024-public",
     "cad": "https://cad.onshape.com/documents/201f606d504f880810571715/w/853b3ad6f05fc11c952eff08/e/d5e7c596d3f7c0b01175d779",
+    "behindTheBumpers": "https://youtu.be/bGivb7bY7kI",
     "discussion": [
       "https://www.chiefdelphi.com/t/team-604-quixilver-presents-our-2024-robot-cad-and-code-release/477799"
     ],
@@ -613,6 +691,8 @@
     "year": 2024,
     "code": "https://github.com/frc1678/C2024-Public",
     "cad": "https://cad.onshape.com/documents/05760c4d8b40fba37db8fa48/w/f31b499c519e8471cced93dc/e/b53dde24ab8b46d679af9944",
+    "reveal": "https://www.chiefdelphi.com/t/team-1678-robot-reveal-20-years-of-citrus/456798",
+    "behindTheBumpers": "https://youtu.be/wmNuuUsm9GY",
     "discussion": [
       "https://www.chiefdelphi.com/t/citrus-circuits-2024-code-cad-and-strategy-release/466792"
     ],
@@ -628,6 +708,8 @@
     "team": 1690,
     "year": 2024,
     "cad": "https://cad.onshape.com/documents/065fb1a7f111b2de05ba208b/w/67f48a3bae8c68dc38e22239/e/e16d7c04df2851292695e2e5?renderMode=0&uiState=662f87733ccfb33e9a754b9c",
+    "reveal": "https://www.chiefdelphi.com/t/orbit-1690-presents-2024-robot-reveal-doppler/455350",
+    "behindTheBumpers": "https://youtu.be/jB7OqueRYf0",
     "discussion": [
       "https://www.chiefdelphi.com/t/frc-orbit-1690-2024-robot-cad-release/464838"
     ],
@@ -644,7 +726,12 @@
     "year": 2024,
     "code": "https://github.com/rr1706/2024-Riot",
     "cad": "https://cad.onshape.com/documents/a41c17fdc034d46f856ebcc7/w/934e52886a6f6873c4be7558/e/a351f37bcb33c52e479db756?renderMode=0&uiState=665dd1087662a93f584874ec",
-    "discussion": ["https://www.chiefdelphi.com/t/1706-cad-release/467163"],
+    "reveal": "https://www.chiefdelphi.com/t/1706-ratchet-rockers-2024-robot-reveal-riot/457440",
+    "behindTheBumpers": "https://youtu.be/C-kz6RLoH24",
+    "discussion": [
+      "https://www.chiefdelphi.com/t/1706-cad-release/467163",
+      "https://www.chiefdelphi.com/t/team-1706-pit-cad-release-writeup-2024/467117"
+    ],
     "tags": [],
     "rating": {
       "xp": 49.4945,
@@ -658,6 +745,8 @@
     "year": 2024,
     "code": "https://github.com/FRC1756-Argos/2024-Robot",
     "cad": "https://a360.co/3u6Vbgm",
+    "reveal": "https://www.chiefdelphi.com/t/team-1756-argos-2024-robot-reveal/457292",
+    "behindTheBumpers": "https://youtu.be/Vnbv20qEBwQ",
     "tags": [],
     "rating": {
       "xp": 53.1685,
@@ -671,6 +760,7 @@
     "year": 2024,
     "cad": "https://2056.ca/wp-content/uploads/2024/05/OPR24-2056-Drawing-Package.pdf",
     "binder": "https://2056.ca/wp-content/uploads/2024/05/OPR24-2056-Technical-Binder.pdf",
+    "behindTheBumpers": "https://youtu.be/IZindhVMrX0",
     "discussion": [
       "https://www.chiefdelphi.com/t/team-2056-op-robotics-2024-technical-binder-release/465867"
     ],
@@ -700,6 +790,8 @@
     "code": "https://github.com/FRCTeam2910/2024CompetitionRobot-Public",
     "cad": "https://2910.onshape.com/documents/b05af223ad0d2a358074cc0a/v/0769959730f43a1859a1f370/e/9d8b5a55e5c746878f41c2bc?configuration=default&renderMode=0&uiState=665d856d39a4630af3899e94",
     "binder": "https://drive.google.com/file/d/1-yNlq7gerI79VgLJUZdBnDqW3_aR58sh/view?usp=sharing",
+    "reveal": "https://www.chiefdelphi.com/t/2910-robot-reveal-2024/456845",
+    "behindTheBumpers": "https://youtu.be/AefyOa_38F8",
     "discussion": [
       "https://www.chiefdelphi.com/t/2910-cad-code-and-tech-binder-release-2024/467192"
     ],
@@ -715,6 +807,9 @@
     "team": 2974,
     "year": 2024,
     "code": "https://github.com/WaltonRobotics/Crescendo",
+    "discussion": [
+      "https://www.chiefdelphi.com/t/2974-walton-robotics-build-blog-2024/452466"
+    ],
     "tags": [],
     "rating": {
       "xp": 47.3033,
@@ -728,6 +823,8 @@
     "year": 2024,
     "code": "https://github.com/FRC3005/Crescendo-2024-Public",
     "cad": "https://cad.onshape.com/documents/f1c0c9ce2309b0be3a22a379/w/c8169ca8774f2b499875ab45/e/b1639093afdfd702347929f0",
+    "reveal": "https://www.chiefdelphi.com/t/3005-robochargers-2024-surge/456489",
+    "behindTheBumpers": "https://youtu.be/rmW-vyC5Gdo",
     "discussion": [
       "https://www.chiefdelphi.com/t/3005-robochargers-public-cad-release-2024/462933"
     ],
@@ -743,6 +840,8 @@
     "team": 3276,
     "year": 2024,
     "code": "https://github.com/Toolcats3276/2024CommandBased",
+    "reveal": "https://www.chiefdelphi.com/t/3276-toolcats-2024-piccolo/456555",
+    "behindTheBumpers": "https://youtu.be/1nv12rEbZDA",
     "tags": [],
     "rating": {
       "xp": 47.3816,
@@ -756,6 +855,10 @@
     "year": 2024,
     "code": "https://github.com/Spectrum3847/2024-Ultraviolet",
     "cad": "https://cad.onshape.com/documents/b6dec321d434a78b0c8b1f4a/w/e95933a4dd5ad878cfc66b01/e/273aa0ab00603937671346c1",
+    "behindTheBumpers": "https://youtu.be/Cze2rBjAatM",
+    "discussion": [
+      "https://www.chiefdelphi.com/t/spectrum-3847-build-blog-2024/447471"
+    ],
     "tags": [],
     "rating": {
       "xp": 48.6018,
@@ -768,6 +871,8 @@
     "team": 4613,
     "year": 2024,
     "code": "https://github.com/Team4613-BarkerRedbacks/Crescendo2024-Public",
+    "reveal": "https://www.chiefdelphi.com/t/2024-barker-redbacks-4613-frc-robot-reveal/455096",
+    "behindTheBumpers": "https://youtu.be/aDj71SWcmGA",
     "tags": [],
     "rating": {
       "xp": 48.5053,
@@ -782,6 +887,7 @@
     "code": "https://github.com/BREAD5940/2024-Onseason/",
     "cad": "https://5940.onshape.com/documents/fc2ed487a3bcc1f0e49a6d9d/w/6c480d72591c00009984731f/e/6eefccfefe0d553debd9163f?aa=true",
     "binder": "https://drive.google.com/file/d/1JueptXU9TRB6N2dDGX-fZ-d9fCz3nMKs/view",
+    "reveal": "https://www.chiefdelphi.com/t/5940-bread-presents-roti/457863",
     "discussion": [
       "https://www.chiefdelphi.com/t/5940-bread-2024-cad-and-code-release-uncensored-6-piece/466729"
     ],
@@ -798,6 +904,10 @@
     "year": 2024,
     "code": "https://github.com/Mechanical-Advantage/RobotCode2024Public",
     "cad": "https://cad.onshape.com/documents/9835aac8853d62a08e3c07ca/w/f30aeffcca5908da5dfd5c99/e/f183765154c242ac19e7644d?renderMode=0&uiState=65df7425df98f46477638551",
+    "behindTheBumpers": "https://youtu.be/4BlE5zDQwBE",
+    "discussion": [
+      "https://www.chiefdelphi.com/t/frc-6328-mechanical-advantage-2024-build-thread/442736"
+    ],
     "tags": [],
     "rating": {
       "xp": 55.9781,
@@ -811,6 +921,7 @@
     "year": 2024,
     "code": "https://github.com/Valor6800/FRC-6800-2024-code",
     "cad": "https://cad.onshape.com/documents/c709a8a2b09ce3f8b0616f4c/w/e0368584eea1e0f9366c5c4f/e/b86ffa468a720c4440bfb51f?renderMode=0&uiState=6772e1f48c26d951eaae4ff2",
+    "behindTheBumpers": "https://youtu.be/72MOFUOKDGw",
     "discussion": [
       "https://www.chiefdelphi.com/t/frc-6800-valor-2024-robot-flatline-cad-release/477631"
     ],
@@ -827,6 +938,9 @@
     "year": 2023,
     "code": "https://github.com/first95/FRC2023",
     "cad": "https://cad.onshape.com/documents/f39c65f0231d5f8868892a7b/w/992aa826d21f73a3e6208eac/e/baa93adb8eec6a291f849550",
+    "discussion": [
+      "https://www.chiefdelphi.com/t/frc-95-the-grasshoppers-2023-build-thread/419845"
+    ],
     "tags": [],
     "rating": {
       "xp": 67.085,
@@ -840,6 +954,8 @@
     "year": 2023,
     "code": "https://github.com/wildstang/2023_111_robot_software",
     "cad": "https://cad.onshape.com/documents/5ae68917e8b44208b1678234/w/287d82b951af3794d3b1c016/e/bf79886b638c39653e8df947",
+    "reveal": "https://www.chiefdelphi.com/t/wildstang-and-plus-one-2023-robot-reveals/429101",
+    "behindTheBumpers": "https://youtu.be/iKxRiTgii4k",
     "discussion": [
       "https://www.chiefdelphi.com/t/wildstang-robotics-program-team-111-and-112-build-blog-2023/420243/290"
     ],
@@ -855,6 +971,8 @@
     "team": 118,
     "year": 2023,
     "cad": "https://grabcad.com/library/robonauts-118-2023-robot-echo-1",
+    "reveal": "https://www.chiefdelphi.com/t/the-robonauts-118-2023-video/429565",
+    "behindTheBumpers": "https://youtu.be/bPuOgj_urzc",
     "tags": [],
     "rating": {
       "xp": 70.8897,
@@ -880,6 +998,8 @@
     "year": 2023,
     "code": "https://github.com/Team254/FRC-2023-Public",
     "binder": "https://media.team254.com/2023/10/90bc07c6-2023-Tech-Binder-V6.pdf",
+    "reveal": "https://www.chiefdelphi.com/t/team-254-presents-breakdown/431344",
+    "behindTheBumpers": "https://youtu.be/D_-aiikeOH8",
     "discussion": [
       "https://www.chiefdelphi.com/t/team-254-presents-2023-breakdown-technical-binder-code-q-a/443167"
     ],
@@ -896,6 +1016,7 @@
     "year": 2023,
     "code": "https://github.com/FRC930/Robot2023",
     "cad": "https://cad.onshape.com/documents/c02d314fb955418d5f9176cc/w/1f468cead8ba92a8e09e7cc6/e/5608fb91a179b13d7920985a?renderMode=0&uiState=649e12185a787636e420c899",
+    "behindTheBumpers": "https://youtu.be/wzWFWZzy9C8",
     "discussion": [
       "https://www.chiefdelphi.com/t/team-930-mukwonago-bears-cad-and-code-release/438584"
     ],
@@ -911,6 +1032,7 @@
     "team": 973,
     "year": 2023,
     "code": "https://github.com/Team973/2023-inseason",
+    "behindTheBumpers": "https://youtu.be/89oDWctl8AI",
     "tags": [],
     "rating": {
       "xp": 67.6391,
@@ -924,6 +1046,8 @@
     "year": 2023,
     "code": "https://github.com/frc1678/C2023-Public",
     "cad": "https://cad.onshape.com/documents/9ba9c21c35a06156e891cb3f/w/dce427c99c4c237d6c20ed2c/e/5ad5e173df9a364f40c65ca7?renderMode=0&uiState=646f8b23145fcb01bd11f259",
+    "reveal": "https://www.chiefdelphi.com/t/citrus-circuits-1678-2023-reveal/428718",
+    "behindTheBumpers": "https://youtu.be/r6JDy85dax8",
     "discussion": [
       "https://www.chiefdelphi.com/t/1678-citrus-circuits-2023-cad-and-code-release/437632"
     ],
@@ -939,6 +1063,8 @@
     "team": 1923,
     "year": 2023,
     "code": "https://github.com/Team1923/Charged-Up-2023",
+    "reveal": "https://www.chiefdelphi.com/t/frc-1923-the-midknight-inventors-2023-robot-overreach/429376",
+    "behindTheBumpers": "https://youtu.be/hX_xsmIae8w",
     "tags": [],
     "rating": {
       "xp": 68.98,
@@ -951,6 +1077,8 @@
     "team": 2046,
     "year": 2023,
     "code": "https://github.com/bear-metal-2046/robot-2023",
+    "behindTheBumpers": "https://youtu.be/2NLt-NnRgAo",
+    "discussion": ["https://www.chiefdelphi.com/t/team-2046-teaser/429375"],
     "tags": [],
     "rating": {
       "xp": 72.2096,
@@ -963,6 +1091,7 @@
     "team": 2056,
     "year": 2023,
     "binder": "https://2056.ca/wp-content/uploads/2023/05/2023_Tech_Binder_OPR2056.pdf",
+    "behindTheBumpers": "https://youtu.be/IfX5bYZahtg",
     "discussion": [
       "https://www.chiefdelphi.com/t/team-2056-op-robotics-technical-binder-release/437553"
     ],
@@ -979,6 +1108,8 @@
     "year": 2023,
     "code": "https://github.com/Enigma2075/FRC2023",
     "cad": "https://cad.onshape.com/publications/9f87591b1daa6346307adacc/w/a84fbcf600947d412a4a3069/e/4b568e79862905c1494a78c3?renderMode=0&uiState=6598b6e7c9b92b58c417fb0f",
+    "reveal": "https://youtu.be/0XiyocA1K-0",
+    "behindTheBumpers": "https://youtu.be/YCgAOm7wFq4",
     "discussion": [
       "https://www.chiefdelphi.com/t/team-2075-enigma-robotics-presents-cypher/430484"
     ],
@@ -996,8 +1127,11 @@
     "code": "https://github.com/FRCTeam2910/2023CompetitionRobot-Public",
     "cad": "https://cad.onshape.com/documents/28a885d3b8ad7de567efebbd/w/33b7dd39d54ec1ab15f2e2aa/e/3a56292a14fcabb1906c6575?renderMode=0&uiState=64548ff799fae410489d4d1f",
     "binder": "https://www.dropbox.com/s/ic16v0lwcwzk05g/JITB%202023%20Tech%20Binder.pdf?dl=1",
+    "reveal": "https://www.chiefdelphi.com/t/2910-robot-reveal-2023/428786",
+    "behindTheBumpers": "https://youtu.be/7ETEf__nD1I",
     "discussion": [
-      "https://www.chiefdelphi.com/t/2910-cad-and-tech-binder-release-2023/436653"
+      "https://www.chiefdelphi.com/t/2910-cad-and-tech-binder-release-2023/436653",
+      "https://www.chiefdelphi.com/t/team-2910-code-release-2023/443663"
     ],
     "tags": [],
     "rating": {
@@ -1012,6 +1146,8 @@
     "year": 2023,
     "code": "https://github.com/FRC3005/Charged-Up-2023-Public",
     "cad": "https://cad.onshape.com/documents/230339548ba1828471e00cef/w/7608c62ea34bc84ee4acccd6/e/6a002e572ec5e1812bae3918?renderMode=0&uiState=6436b79f99bcb7580ba64f8e",
+    "reveal": "https://www.chiefdelphi.com/t/3005-robochargers-2023-amp/428495",
+    "behindTheBumpers": "https://youtu.be/_k9of7qRoeY",
     "discussion": [
       "https://www.chiefdelphi.com/t/3005-robochargers-cad-release-2023/434083"
     ],
@@ -1027,6 +1163,10 @@
     "team": 3467,
     "year": 2023,
     "code": "https://github.com/WHS-FRC-3467/Skip-5.13",
+    "behindTheBumpers": "https://youtu.be/zqoVcHclGuM",
+    "discussion": [
+      "https://www.chiefdelphi.com/t/team-3467-2023-build-blog/417264"
+    ],
     "tags": [],
     "rating": {
       "xp": 67.8339,
@@ -1039,6 +1179,7 @@
     "team": 3538,
     "year": 2023,
     "code": "https://github.com/FRC-Team3538/FRC2023-beta",
+    "behindTheBumpers": "https://youtu.be/wmEajgIojAA",
     "tags": [],
     "rating": {
       "xp": 68.2003,
@@ -1063,6 +1204,7 @@
     "team": 4678,
     "year": 2023,
     "code": "https://github.com/Woodland4678/CyberCavs2023SwerveAuto",
+    "behindTheBumpers": "https://youtu.be/nZ6cJy5_MzA",
     "tags": [],
     "rating": {
       "xp": 67.865,
@@ -1076,6 +1218,7 @@
     "year": 2023,
     "code": "https://github.com/BREAD5940/2023-Onseason",
     "cad": "https://5940.onshape.com/documents/a08a30adff511fc3f6559ad9/w/364883dad964afea8a87f8e7/e/5cb282f738d376113dfcf023?configuration=default&renderMode=0&uiState=656bf51f24d383272640993b",
+    "behindTheBumpers": "https://youtu.be/merzyA-beto",
     "discussion": [
       "https://www.chiefdelphi.com/t/5940-bread-2023-cad-and-code-release/445374"
     ],
@@ -1104,9 +1247,8 @@
     "team": 148,
     "year": 2022,
     "code": "https://github.com/Team148/FRC-2022",
-    "discussion": [
-      "https://www.chiefdelphi.com/t/robowranglers-2022-quickdraw/404469"
-    ],
+    "reveal": "https://www.chiefdelphi.com/t/robowranglers-2022-quickdraw/404469",
+    "behindTheBumpers": "https://youtu.be/qvxmqMO1hv8",
     "tags": ["hood", "turret", "slap-down", "over-bumper-intake"],
     "rating": {
       "xp": 60.6327,
@@ -1120,8 +1262,11 @@
     "year": 2022,
     "code": "https://github.com/Team254/FRC-2022-Public",
     "binder": "https://media.team254.com/2022/10/8f2407a5-Team_254_Tech_Binder_2022.pdf",
+    "reveal": "https://www.chiefdelphi.com/t/team-254-presents-sideways/406523",
+    "behindTheBumpers": "https://youtu.be/cKDmHCTDQW8",
     "discussion": [
-      "https://www.chiefdelphi.com/t/team-254-presents-2022-recap-technical-binder-and-strategy-presentation/415951"
+      "https://www.chiefdelphi.com/t/team-254-presents-2022-recap-technical-binder-and-strategy-presentation/415951",
+      "https://www.chiefdelphi.com/t/team-254-presents-2022-code-for-sideways/420971"
     ],
     "tags": ["telescope", "four-bar", "over-bumper-intake", "hood", "turret"],
     "rating": {
@@ -1135,9 +1280,8 @@
     "team": 624,
     "year": 2022,
     "code": "https://github.com/Team624/2022Robot",
-    "discussion": [
-      "https://www.chiefdelphi.com/t/624-robot-reveal-talos/404584"
-    ],
+    "reveal": "https://www.chiefdelphi.com/t/624-robot-reveal-talos/404584",
+    "behindTheBumpers": "https://youtu.be/JhFD4KO5HRU",
     "tags": ["telescope", "through-bumper-intake", "hood"],
     "rating": {
       "xp": 59.2146,
@@ -1163,6 +1307,8 @@
     "year": 2022,
     "code": "https://github.com/frc1678/C2022-Public",
     "cad": "https://cad.onshape.com/documents/5171f477c0b2b518f0252641/w/cbf30882b3a7cbd588a0ad5a/e/a8d11c6d37daaefe163e2d01",
+    "reveal": "https://www.chiefdelphi.com/t/1678-robot-reveal-2022/404113",
+    "behindTheBumpers": "https://youtu.be/ijiDMVvGc_E",
     "discussion": [
       "https://www.chiefdelphi.com/t/citrus-circuits-2022-code-and-cad-release/412257"
     ],
@@ -1178,6 +1324,7 @@
     "team": 1771,
     "year": 2022,
     "code": "https://github.com/TEAM1771/Black-Widdow-2022-Update",
+    "behindTheBumpers": "https://youtu.be/ZYonfJLN_q8",
     "tags": [],
     "rating": {
       "xp": 57.6949,
@@ -1190,9 +1337,8 @@
     "team": 2481,
     "year": 2022,
     "code": "https://github.com/Frc2481/frc-2022",
-    "discussion": [
-      "https://www.chiefdelphi.com/t/roboteers-team-2481-2022-robot-reveal/405919"
-    ],
+    "reveal": "https://www.chiefdelphi.com/t/roboteers-team-2481-2022-robot-reveal/405919",
+    "behindTheBumpers": "https://youtu.be/oG17jVYqORY",
     "tags": ["turret", "four-bar", "over-bumper-intake", "telescope"],
     "rating": {
       "xp": 51.7168,
@@ -1205,9 +1351,7 @@
     "team": 2767,
     "year": 2022,
     "code": "https://github.com/strykeforce/rapidreact",
-    "discussion": [
-      "https://www.chiefdelphi.com/t/2767-stryke-force-2022-reveal/405347"
-    ],
+    "reveal": "https://www.chiefdelphi.com/t/2767-stryke-force-2022-reveal/405347",
     "tags": ["turret", "hood", "telescope", "through-bumper-intake"],
     "rating": {
       "xp": 53.0572,
@@ -1220,7 +1364,11 @@
     "team": 2910,
     "year": 2022,
     "code": "https://github.com/FRCTeam2910/2022CompetitionRobot",
-    "discussion": ["https://www.chiefdelphi.com/t/2910-robot-2022/404659"],
+    "reveal": "https://www.chiefdelphi.com/t/2910-robot-2022/404659",
+    "behindTheBumpers": "https://youtu.be/hP9RhZaW5fA",
+    "discussion": [
+      "https://www.chiefdelphi.com/t/team-2910-code-release-2022/417181"
+    ],
     "tags": ["slap-down", "through-bumper-intake", "hood", "telescope"],
     "rating": {
       "xp": 62.3528,
@@ -1245,6 +1393,10 @@
     "team": 3538,
     "year": 2022,
     "code": "https://github.com/FRC-Team3538/FRC2022",
+    "behindTheBumpers": "https://youtu.be/kw_W9d0TPX0",
+    "discussion": [
+      "https://www.chiefdelphi.com/t/robojackets-2022-season-short-film/420933"
+    ],
     "tags": [],
     "rating": {
       "xp": 52.6694,
@@ -1270,9 +1422,9 @@
     "year": 2022,
     "code": "https://github.com/frc4911/2022-RapidReact",
     "cad": "https://kingsschools.onshape.com/documents/7760fbbb0fdfa6cfa74a12e9/v/89b06307c1538b224c96c53c/e/623e071e1b5851315b197366?aa=true&configuration=default&renderMode=0&uiState=62b0cad030b6eb141705f296",
+    "reveal": "https://www.chiefdelphi.com/t/4911-cyberknights-presents-quickdrop/404720",
     "discussion": [
-      "https://www.chiefdelphi.com/t/4911-cyberknights-2022-cad-release/412974",
-      "https://www.chiefdelphi.com/t/4911-cyberknights-presents-quickdrop/404720"
+      "https://www.chiefdelphi.com/t/4911-cyberknights-2022-cad-release/412974"
     ],
     "tags": ["four-bar", "hood", "over-bumper-intake"],
     "rating": {
