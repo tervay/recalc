@@ -1,4 +1,4 @@
-import * as z from 'zod';
+import type * as z from 'zod';
 
 import { flywheelCalculator } from '~/lib/calculators/flywheel';
 import { computeShotResult } from '~/lib/math/ballShot';
@@ -20,271 +20,72 @@ import {
 } from '~/lib/math/flywheelModel';
 import {
   calculatorLink,
+  calculatorSchema,
   downsample,
-  lengthSchema,
-  motorDefault,
-  quantityDefault,
-  toMeasurement,
+  out,
+  round,
 } from '~/lib/mcp/io';
 import { defineCalculatorTool, ToolInputError } from '~/lib/mcp/tool';
 import Measurement from '~/lib/models/Measurement';
-import Motor, { ALL_MOTORS, nominalVoltage } from '~/lib/models/Motor';
-import Ratio, { RatioType } from '~/lib/models/Ratio';
+import { nominalVoltage } from '~/lib/models/Motor';
 
-const MOTOR_NAMES = ALL_MOTORS.map((m) => m.name);
 const CURVE_SAMPLES = 20;
-const DECIMALS = 4;
+const OUT = flywheelCalculator.outputs;
 
-const massSchema = z.object({
-  value: z.number().finite(),
-  unit: z.enum(['lb', 'oz', 'kg', 'g']),
-});
-const moiSchema = z
-  .object({
-    value: z.number().finite(),
-    unit: z.enum(['lb*in^2', 'kg*m^2']),
-  })
-  .meta({
-    description:
-      'Moment of inertia from CAD. Overrides the solid-disk estimate from diameter and weight.',
-  });
-const speedSchema = z.object({
-  value: z.number().finite(),
-  unit: z.enum(['ft/s', 'm/s']),
-});
-const PAGE = flywheelCalculator.params;
-const BALL_SPIN_RPM = PAGE.ballInitialSpin.defaultValue.to('rpm').scalar;
-const MODES = ['single-hooded', 'dual-shooter', 'compound'] as const;
-const modeSchema = z.enum(MODES);
-
-const turnsSchema = (description: string, pageDefault: Ratio) =>
-  z.number().positive().default(pageDefault.asNumber()).meta({ description });
-
-const wheelSchema = z.object({
-  diameter: lengthSchema,
-  weight: massSchema,
-  moi: moiSchema.optional(),
-});
-
-export const flywheelInputSchema = z.object({
-  motor: z
-    .object({
-      name: z.enum(MOTOR_NAMES),
-      quantity: z.int().min(1).max(12),
-    })
-    .default(motorDefault(PAGE.motor.defaultValue))
-    .meta({ description: 'Motor model and how many drive the shooter' }),
-  reduction: z
-    .number()
-    .positive()
-    .default(PAGE.ratio.defaultValue.asNumber())
-    .meta({
-      description:
-        'Motor turns per shooter-wheel turn. Above 1 is a reduction, below 1 an overdrive.',
-    }),
-  targetSpeedRpm: z
-    .number()
-    .positive()
-    .default(PAGE.shooterTargetSpeed.defaultValue.to('rpm').scalar)
-    .meta({
-      description: 'Shooter-wheel speed to spin up to, in rpm',
-    }),
-  statorLimitAmps: z
-    .number()
-    .positive()
-    .default(PAGE.statorLimit.defaultValue.to('A').scalar)
-    .meta({ description: 'Stator current limit per motor' }),
-  supplyLimitAmps: z
-    .number()
-    .positive()
-    .default(PAGE.supplyLimit.defaultValue.to('A').scalar)
-    .meta({ description: 'Supply current limit per motor' }),
-  supplyVoltage: z
-    .number()
-    .positive()
-    .default(PAGE.supplyVoltage.defaultValue.to('V').scalar)
-    .meta({
-      description: 'Battery voltage at rest, in volts',
-    }),
-  batteryResistanceOhms: z
-    .number()
-    .nonnegative()
-    .default(PAGE.batteryResistance.defaultValue.to('Ohm').scalar),
-  efficiencyPercent: z
-    .number()
-    .positive()
-    .max(100)
-    .default(PAGE.efficiency.defaultValue)
-    .meta({
-      description: 'Drivetrain efficiency from motor to shooter wheel',
-    }),
-  mode: modeSchema
-    .default(modeSchema.parse(PAGE.shooterMode.defaultValue))
-    .meta({
-      description:
-        'single-hooded: one wheel and a hood. dual-shooter: two wheels on opposite sides of the ball. compound: two wheels on the same side.',
-    }),
-  shooter: wheelSchema
-    .default({
-      diameter: quantityDefault(PAGE.shooterDiameter.defaultValue, 'in'),
-      weight: quantityDefault(PAGE.shooterWeight.defaultValue, 'lb'),
-    })
-    .meta({ description: 'The wheel that touches the ball' }),
-  secondaryShooter: wheelSchema
-    .extend({
-      shooterTurnsPerSecondaryTurn: turnsSchema(
-        'Shooter-wheel turns per secondary-wheel turn',
-        PAGE.secondaryShooterToShooterRatio.defaultValue,
-      ),
-    })
-    .optional()
-    .meta({
-      description:
-        'Second wheel touching the ball. Required for dual-shooter and compound modes; ignored otherwise.',
-    }),
-  flywheel: wheelSchema
-    .extend({
-      shooterTurnsPerFlywheelTurn: turnsSchema(
-        'Shooter-wheel turns per flywheel turn',
-        PAGE.flywheelToShooterRatio.defaultValue,
-      ),
-    })
-    .optional()
-    .meta({
-      description: 'Extra flywheel mass geared to the shooter, if any',
-    }),
-  ball: z
-    .object({
-      diameter: lengthSchema,
-      weight: massSchema,
-      moi: moiSchema.optional(),
-      initialVelocity: speedSchema.optional(),
-      initialSpinRpm: z.number().finite().default(BALL_SPIN_RPM),
-    })
-    .default({
-      diameter: quantityDefault(PAGE.projectileDiameter.defaultValue, 'in'),
-      weight: quantityDefault(PAGE.projectileWeight.defaultValue, 'lb'),
-      initialSpinRpm: BALL_SPIN_RPM,
-    })
-    .meta({
-      description:
-        'The game piece. MOI defaults to a solid sphere estimate from diameter and weight.',
-    }),
-  control: z
-    .object({
-      velocityToleranceRpm: z
-        .number()
-        .positive()
-        .default(PAGE.qVelocity.defaultValue.to('rpm').scalar),
-      maxVoltage: z
-        .number()
-        .positive()
-        .default(PAGE.rVolts.defaultValue.to('V').scalar),
-      sensorDelayMs: z
-        .number()
-        .nonnegative()
-        .default(PAGE.sensorDelay.defaultValue.to('ms').scalar),
-      loopPeriodMs: z
-        .number()
-        .positive()
-        .default(PAGE.feedbackDt.defaultValue.to('ms').scalar),
-    })
-    // Parse {} so the field defaults above fill in.
-    .prefault({})
-    .meta({
-      description: 'LQR tuning inputs for the feedback kP',
-    }),
-});
+export const flywheelInputSchema = calculatorSchema(flywheelCalculator);
 
 type Input = z.output<typeof flywheelInputSchema>;
-type Wheel = z.output<typeof wheelSchema>;
 
-const round = (value: number) => Number(value.toFixed(DECIMALS));
-
-function out(m: Measurement, unit: string) {
-  const value = round(m.to(unit).scalar);
-  if (!Number.isFinite(value)) {
-    throw new ToolInputError(
-      'The inputs produced an undefined result; check for zero or extreme values.',
-    );
-  }
-  return { value, unit };
-}
-
-const quantity = ({ value, unit }: { value: number; unit: string }) =>
-  new Measurement(value, unit);
-
-const toRatio = (turns: number) =>
-  turns >= 1
-    ? new Ratio(turns, RatioType.REDUCTION)
-    : new Ratio(1 / turns, RatioType.STEP_UP);
-
-function wheelMOI(wheel: Wheel, label: string) {
-  const moi = wheel.moi
-    ? quantity(wheel.moi)
-    : diskMOI(quantity(wheel.weight), toMeasurement(wheel.diameter));
-  if (!(moi.to('kg*m^2').scalar > 0)) {
-    throw new ToolInputError(
-      `The ${label} needs a positive weight and diameter, or a positive MOI.`,
-    );
-  }
-  return moi.to('in2*lbs');
-}
-
-function positiveLength(length: z.output<typeof lengthSchema>, label: string) {
-  if (!(length.value > 0)) {
-    throw new ToolInputError(`The ${label} diameter must be positive.`);
-  }
-  return toMeasurement(length);
-}
+/** The custom MOI if chosen, else a solid disk of this weight and diameter. */
+const wheelMOI = (
+  useCustom: boolean,
+  custom: Measurement,
+  weight: Measurement,
+  diameter: Measurement,
+) => (useCustom ? custom : diskMOI(weight, diameter)).to(OUT.effectiveMoi.unit);
 
 const finalTime = (states: WpilibFlywheelSimState[]) =>
-  new Measurement(states.at(-1)?.timeSeconds ?? 0, 's');
+  states.at(-1)?.timeSeconds ?? 0;
 
 export async function flywheel(input: Input) {
   const warnings: string[] = [];
-  const motor = Motor.fromName(input.motor.name, input.motor.quantity);
-  const ratio = toRatio(input.reduction);
-  const efficiency = input.efficiencyPercent / 100;
-  const statorLimit = new Measurement(input.statorLimitAmps, 'A');
-  const supplyLimit = new Measurement(input.supplyLimitAmps, 'A');
-  const supplyVoltage = new Measurement(input.supplyVoltage, 'V');
-  const batteryResistance = new Measurement(input.batteryResistanceOhms, 'Ohm');
-  const targetSpeed = new Measurement(input.targetSpeedRpm, 'rpm');
+  const { motor, ratio, shooterMode } = input;
+  const efficiency = input.efficiency / 100;
+  const targetSpeed = input.shooterTargetSpeed;
 
-  const shooterDiameter = positiveLength(input.shooter.diameter, 'shooter');
-  const shooterMOI = wheelMOI(input.shooter, 'shooter');
-  const ballDiameter = positiveLength(input.ball.diameter, 'ball');
-  const ballWeight = quantity(input.ball.weight);
-  if (!(ballWeight.to('kg').scalar > 0)) {
-    throw new ToolInputError('The ball weight must be positive.');
-  }
-  const ballMOI = input.ball.moi
-    ? quantity(input.ball.moi)
-    : sphereMOI(ballWeight, ballDiameter);
+  const shooterMOI = wheelMOI(
+    input.useCustomShooterMoi,
+    input.customShooterMoi,
+    input.shooterWeight,
+    input.shooterDiameter,
+  );
+  const ballMOI = input.useCustomBallMoi
+    ? input.customBallMoi
+    : sphereMOI(input.projectileWeight, input.projectileDiameter);
 
-  const needsSecondary =
-    input.mode === 'dual-shooter' || input.mode === 'compound';
-  const secondary = needsSecondary ? input.secondaryShooter : undefined;
-  if (needsSecondary && !secondary) {
-    throw new ToolInputError(
-      `Mode ${input.mode} needs secondaryShooter (diameter, weight, and shooterTurnsPerSecondaryTurn).`,
-    );
-  }
-  const secondaryRatio = secondary
-    ? toRatio(secondary.shooterTurnsPerSecondaryTurn)
-    : undefined;
+  const hasSecondary =
+    shooterMode === 'dual-shooter' || shooterMode === 'compound';
   const geared: GearedWheel[] = [];
-  if (input.flywheel) {
+  if (input.flywheelEnabled) {
     geared.push({
-      moi: wheelMOI(input.flywheel, 'flywheel'),
-      ratio: toRatio(input.flywheel.shooterTurnsPerFlywheelTurn),
+      moi: wheelMOI(
+        input.useCustomFlywheelMoi,
+        input.customFlywheelMoi,
+        input.flywheelWeight,
+        input.flywheelDiameter,
+      ),
+      ratio: input.flywheelToShooterRatio,
     });
   }
-  if (secondary && secondaryRatio) {
+  if (hasSecondary) {
     geared.push({
-      moi: wheelMOI(secondary, 'secondary shooter'),
-      ratio: secondaryRatio,
+      moi: wheelMOI(
+        input.useCustomSecondaryShooterMoi,
+        input.customSecondaryShooterMoi,
+        input.secondaryShooterWeight,
+        input.secondaryShooterDiameter,
+      ),
+      ratio: input.secondaryShooterToShooterRatio,
     });
   }
   const combinedMOI = combinedFlywheelMOI(shooterMOI, geared);
@@ -301,11 +102,11 @@ export async function flywheel(input: Input) {
     simulateFlywheelWpilib(
       motor.toDict(),
       ratio.toDict(),
-      statorLimit.toDict(),
-      supplyLimit.toDict(),
+      input.statorLimit.toDict(),
+      input.supplyLimit.toDict(),
       nominalVoltage.toDict(),
-      batteryResistance.toDict(),
-      supplyVoltage.toDict(),
+      input.batteryResistance.toDict(),
+      input.supplyVoltage.toDict(),
       combinedMOI.toDict(),
       targetSpeedUsed.toDict(),
       efficiency,
@@ -327,21 +128,21 @@ export async function flywheel(input: Input) {
   }
 
   const shot = computeShotResult({
-    mode: input.mode,
+    mode: shooterMode,
     flywheelOmega: targetSpeedUsed,
-    shooterRadius: shooterDiameter.div(2),
+    shooterRadius: input.shooterDiameter.div(2),
     combinedMOI,
-    ballMass: ballWeight,
-    ballRadius: ballDiameter.div(2),
+    ballMass: input.projectileWeight,
+    ballRadius: input.projectileDiameter.div(2),
     ballMOI,
-    ballInitialVelocity: input.ball.initialVelocity
-      ? quantity(input.ball.initialVelocity)
-      : new Measurement(0, 'ft/s'),
-    ballInitialSpin: new Measurement(input.ball.initialSpinRpm, 'rpm'),
-    secondaryRadius: secondary
-      ? positiveLength(secondary.diameter, 'secondary shooter').div(2)
+    ballInitialVelocity: input.ballInitialVelocity,
+    ballInitialSpin: input.ballInitialSpin,
+    secondaryRadius: hasSecondary
+      ? input.secondaryShooterDiameter.div(2)
       : undefined,
-    secondaryToShooterRatio: secondaryRatio?.inverse().asNumber(),
+    secondaryToShooterRatio: hasSecondary
+      ? input.secondaryShooterToShooterRatio.inverse().asNumber()
+      : undefined,
   });
   const recoveryStates = await simulate(shot.postShotOmega.to('rad/s').scalar);
 
@@ -357,68 +158,19 @@ export async function flywheel(input: Input) {
       ratio.toDict(),
       combinedMOI.toDict(),
       efficiency,
-      new Measurement(input.control.velocityToleranceRpm, 'rpm').toDict(),
-      new Measurement(input.control.maxVoltage, 'V').toDict(),
-      new Measurement(input.control.loopPeriodMs, 'ms').toDict(),
-      new Measurement(input.control.sensorDelayMs, 'ms').toDict(),
+      input.qVelocity.toDict(),
+      input.rVolts.toDict(),
+      input.feedbackDt.toDict(),
+      input.sensorDelay.toDict(),
     ),
   ]);
 
-  // Params left out keep the page's defaults.
-  const link = calculatorLink(flywheelCalculator, {
-    motor,
-    ratio,
-    statorLimit,
-    supplyLimit,
-    supplyVoltage,
-    batteryResistance,
-    efficiency: input.efficiencyPercent,
-    shooterTargetSpeed: targetSpeed,
-    shooterMode: input.mode,
-    shooterDiameter,
-    shooterWeight: quantity(input.shooter.weight),
-    useCustomShooterMoi: input.shooter.moi !== undefined,
-    ...(input.shooter.moi && { customShooterMoi: shooterMOI }),
-    flywheelEnabled: input.flywheel !== undefined,
-    ...(input.flywheel && {
-      flywheelDiameter: toMeasurement(input.flywheel.diameter),
-      flywheelWeight: quantity(input.flywheel.weight),
-      useCustomFlywheelMoi: input.flywheel.moi !== undefined,
-      ...(input.flywheel.moi && {
-        customFlywheelMoi: quantity(input.flywheel.moi),
-      }),
-      flywheelToShooterRatio: toRatio(
-        input.flywheel.shooterTurnsPerFlywheelTurn,
-      ),
-    }),
-    ...(secondary && {
-      secondaryShooterDiameter: toMeasurement(secondary.diameter),
-      secondaryShooterWeight: quantity(secondary.weight),
-      useCustomSecondaryShooterMoi: secondary.moi !== undefined,
-      ...(secondary.moi && {
-        customSecondaryShooterMoi: quantity(secondary.moi),
-      }),
-      secondaryShooterToShooterRatio: secondaryRatio,
-    }),
-    projectileDiameter: ballDiameter,
-    projectileWeight: ballWeight,
-    useCustomBallMoi: input.ball.moi !== undefined,
-    ...(input.ball.moi && { customBallMoi: ballMOI }),
-    ...(input.ball.initialVelocity && {
-      ballInitialVelocity: quantity(input.ball.initialVelocity),
-    }),
-    ballInitialSpin: new Measurement(input.ball.initialSpinRpm, 'rpm'),
-    qVelocity: new Measurement(input.control.velocityToleranceRpm, 'rpm'),
-    rVolts: new Measurement(input.control.maxVoltage, 'V'),
-    sensorDelay: new Measurement(input.control.sensorDelayMs, 'ms'),
-    feedbackDt: new Measurement(input.control.loopPeriodMs, 'ms'),
-  });
-
+  const rpm = OUT.postShotSpeed.unit;
   return {
-    maxShooterSpeed: out(maxSpeed, 'rpm'),
-    targetSpeedUsed: out(targetSpeedUsed, 'rpm'),
+    maxShooterSpeed: out(maxSpeed, OUT.maxAchievableShooterRpm.unit),
+    targetSpeedUsed: out(targetSpeedUsed, rpm),
     spinUp: {
-      time: out(finalTime(spinUpStates), 's'),
+      time: out(finalTime(spinUpStates), OUT.spinupTime.unit),
       reachedTarget: last.success,
       samples: downsample(spinUpStates, CURVE_SAMPLES).map((s) => ({
         time: round(s.timeSeconds),
@@ -428,25 +180,32 @@ export async function flywheel(input: Input) {
         batteryVoltage: round(s.batteryVoltageVolts),
       })),
     },
-    recoveryTime: out(finalTime(recoveryStates), 's'),
-    combinedMoi: out(combinedMOI, 'in2*lbs'),
-    effectiveMoi: out(effectiveFlywheelMOI(combinedMOI, ratio), 'in2*lbs'),
+    recoveryTime: out(finalTime(recoveryStates), OUT.recoveryTime.unit),
+    combinedMoi: out(combinedMOI, OUT.effectiveMoi.unit),
+    effectiveMoi: out(
+      effectiveFlywheelMOI(combinedMOI, ratio),
+      OUT.effectiveMoi.unit,
+    ),
     feedforward: {
-      kV: out(new Measurement(feedforward.kV, 'V*s/rad'), 'V*s/rad'),
-      kA: out(new Measurement(feedforward.kA, 'V*s^2/rad'), 'V*s^2/rad'),
+      kV: out(feedforward.kV, OUT.kV.unit),
+      kA: out(feedforward.kA, OUT.kA.unit),
     },
-    feedbackKP: out(new Measurement(feedback.kP, 'V*s/rad'), 'V*s/rad'),
+    feedbackKP: out(feedback.kP, OUT.feedbackKP.unit),
     shot: {
-      exitVelocity: out(shot.exitVelocity, 'ft/s'),
-      spinRate: out(shot.exitSpinRate, 'rpm'),
-      energyToBall: out(shot.ballKineticEnergy, 'J'),
-      speedDrop: out(targetSpeedUsed.sub(shot.postShotOmega.to('rpm')), 'rpm'),
-      postShotSpeed: out(shot.postShotOmega, 'rpm'),
+      exitVelocity: out(shot.exitVelocity, OUT.ballExitVelocity.unit),
+      spinRate: out(shot.exitSpinRate, OUT.ballSpinRate.unit),
+      energyToBall: out(shot.ballKineticEnergy, OUT.energyToBall.unit),
+      speedDrop: out(
+        targetSpeedUsed.sub(shot.postShotOmega.to(rpm)),
+        OUT.speedDrop.unit,
+      ),
+      postShotSpeed: out(shot.postShotOmega, rpm),
     },
     warnings,
-    link,
+    link: calculatorLink(flywheelCalculator, input),
   };
 }
+
 export const flywheelTool = defineCalculatorTool({
   calculator: flywheelCalculator,
   title: 'Flywheel calculator',
