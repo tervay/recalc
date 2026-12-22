@@ -33,6 +33,7 @@ import {
 import { Skeleton } from '~/components/ui/skeleton';
 import { useIsMobile } from '~/hooks/use-mobile';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
+import { fieldProps, outputProps } from '~/lib/calculators';
 import { linearCalculator, zSpoolTypeSchema } from '~/lib/calculators/linear';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
@@ -66,6 +67,9 @@ import Ratio, { RatioType } from '~/lib/models/Ratio';
 import { getPool } from '~/lib/pool';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
 import { spoolPitchDiameter } from '~/lib/spoolPitchDiameter';
+
+const F = linearCalculator.fields;
+const OUT = linearCalculator.outputs;
 
 const LINEAR_PATH = linearCalculator.path;
 const LINEAR_TITLE = calcTitle('Linear Mechanism Calculator');
@@ -441,9 +445,9 @@ export default function Linear() {
   }, [workerWpilibSimStates, travelDistance]);
 
   const [feedforwardGains, setFeedforwardGains] = useState({
-    kV: new Measurement(0, 'V*s/m'),
-    kA: new Measurement(0, 'V*s^2/m'),
-    kG: new Measurement(0, 'V'),
+    kV: new Measurement(0, OUT.kV.unit),
+    kA: new Measurement(0, OUT.kA.unit),
+    kG: new Measurement(0, OUT.kG.unit),
   });
 
   useEffect(() => {
@@ -458,9 +462,9 @@ export default function Linear() {
       })
       .then(({ kV, kA, kG }) => {
         setFeedforwardGains({
-          kV: new Measurement(kV, 'V*s/m'),
-          kA: new Measurement(kA, 'V*s^2/m'),
-          kG: new Measurement(kG, 'V'),
+          kV: new Measurement(kV, OUT.kV.unit),
+          kA: new Measurement(kA, OUT.kA.unit),
+          kG: new Measurement(kG, OUT.kG.unit),
         });
       })
       .catch((error: unknown) => {
@@ -471,8 +475,8 @@ export default function Linear() {
   const { kV, kA, kG } = feedforwardGains;
 
   const [feedbackGains, setFeedbackGains] = useState({
-    kP: new Measurement(0, 'V/m'),
-    kD: new Measurement(0, 'V*s/m'),
+    kP: new Measurement(0, OUT.feedbackKP.unit),
+    kD: new Measurement(0, OUT.feedbackKD.unit),
   });
 
   useEffect(() => {
@@ -491,8 +495,8 @@ export default function Linear() {
       })
       .then(({ kP, kD }) => {
         setFeedbackGains({
-          kP: new Measurement(kP, 'V/m'),
-          kD: new Measurement(kD, 'V*s/m'),
+          kP: new Measurement(kP, OUT.feedbackKP.unit),
+          kD: new Measurement(kD, OUT.feedbackKD.unit),
         });
       })
       .catch((error: unknown) => {
@@ -631,9 +635,9 @@ export default function Linear() {
                   </h2>
                   <BooleanInput
                     stateHook={[cascade, setCascade]}
-                    label="Cascade"
+                    label={F.cascade.label}
                     testId="cascade"
-                    tooltip="Enable for a two-stage cascade elevator, where the carriage moves twice as far and twice as fast as the driven first stage. Load and outputs are for the carriage. Stage weight, three-stage cascades, and continuous rigging are not modeled."
+                    tooltip={F.cascade.description}
                   />
                 </div>
                 {/* Motor gets its own full-width row on mobile; pairs with
@@ -646,9 +650,7 @@ export default function Linear() {
                   />
                   <NumberInput
                     stateHook={[efficiency, setEfficiency]}
-                    label="Efficiency %"
-                    tooltip="The efficiency of the motor and gearbox. Typically ~92-97% per stage."
-                    testId="efficiency"
+                    {...fieldProps(linearCalculator, 'efficiency')}
                     labelAbove
                   />
                 </div>
@@ -664,7 +666,7 @@ export default function Linear() {
                       (v) =>
                         setSpoolType(zSpoolTypeSchema.catch('custom').parse(v)),
                     ]}
-                    label="Spool"
+                    label={F.spoolType.label}
                     choices={SPOOL_TYPE_CHOICES}
                     testId="spoolType"
                     labelAbove
@@ -674,23 +676,19 @@ export default function Linear() {
                   {spoolType === 'custom' ? (
                     <MeasurementInput
                       stateHook={[customSpoolDiameter, setCustomSpoolDiameter]}
-                      label="Spool Diameter"
-                      tooltip="The diameter of the spool or wheel that the elevator rigging is wrapped around."
-                      testId="spoolDiameter"
+                      {...fieldProps(linearCalculator, 'spoolDiameter')}
                       labelAbove
                     />
                   ) : (
                     <>
                       <NumberInput
                         stateHook={[spoolTeeth, setSpoolTeeth]}
-                        label="Teeth"
-                        testId="spoolTeeth"
+                        {...fieldProps(linearCalculator, 'spoolTeeth')}
                         labelAbove
                       />
                       <MeasurementOutput
                         state={spoolDiameter}
-                        label="Pitch Diameter"
-                        defaultUnit="in"
+                        {...outputProps(linearCalculator, 'spoolPitchDiameter')}
                         testId="spoolPitchDiameter"
                         labelAbove
                       />
@@ -708,23 +706,19 @@ export default function Linear() {
                 <IOLine>
                   <MeasurementInput
                     stateHook={[load, setLoad]}
-                    label="Load"
-                    testId="load"
+                    {...fieldProps(linearCalculator, 'load')}
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[angle, setAngle]}
-                    label="Angle"
-                    testId="angle"
+                    {...fieldProps(linearCalculator, 'angle')}
                     labelAbove
                   />
                 </IOLine>
                 <IOLine>
                   <MeasurementInput
                     stateHook={[travelDistance, setTravelDistance]}
-                    label="Travel Distance"
-                    tooltip="The distance the elevator will travel. This is the distance from the starting position to the end position."
-                    testId="travelDistance"
+                    {...fieldProps(linearCalculator, 'travelDistance')}
                     labelAbove
                   />
                 </IOLine>
@@ -739,32 +733,24 @@ export default function Linear() {
                 <IOLine>
                   <MeasurementInput
                     stateHook={[statorLimit, setStatorLimit]}
-                    label="Stator Limit"
-                    tooltip="The current limit applied to the stator."
-                    testId="statorLimit"
+                    {...fieldProps(linearCalculator, 'statorLimit')}
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[supplyLimit, setSupplyLimit]}
-                    label="Supply Limit"
-                    tooltip="The current limit applied to the supply (battery). This is *not* supported by REVLib, so make sure the supply power limit is higher than the stator power limit for REV motors."
-                    testId="supplyLimit"
+                    {...fieldProps(linearCalculator, 'supplyLimit')}
                     labelAbove
                   />
                 </IOLine>
                 <IOLine>
                   <MeasurementInput
                     stateHook={[supplyVoltage, setSupplyVoltage]}
-                    label="Supply Voltage"
-                    tooltip="The voltage available from the supply (battery) at rest."
-                    testId="supplyVoltage"
+                    {...fieldProps(linearCalculator, 'supplyVoltage')}
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[batteryResistance, setBatteryResistance]}
-                    label="Battery Resistance"
-                    tooltip="The effective resistance of the battery. Includes wire runs."
-                    testId="batteryResistance"
+                    {...fieldProps(linearCalculator, 'batteryResistance')}
                     labelAbove
                   />
                 </IOLine>
@@ -776,24 +762,21 @@ export default function Linear() {
                         enableCustomMaxVelocity,
                         setEnableCustomMaxVelocity,
                       ]}
-                      label="Custom"
+                      label={F.enableCustomMaxVelocity.label}
                       testId="enableCustomMaxVelocity"
                     />
                   </div>
                   {enableCustomMaxVelocity ? (
                     <MeasurementInput
                       stateHook={[maxVelocity, setMaxVelocity]}
-                      label="Custom"
-                      tooltip="Maximum trapezoidal profile velocity. Choose motor rotations per second to enter it in rotor units."
+                      {...fieldProps(linearCalculator, 'maxVelocity')}
                       error={maxVelocityError}
-                      testId="maxVelocity"
                       units={VELOCITY_UNITS}
                     />
                   ) : (
                     <MeasurementDisplayOutput
                       state={effectiveMaxVelocity}
-                      label="Guessed"
-                      defaultUnit="in/s"
+                      {...outputProps(linearCalculator, 'guessedMaxVelocity')}
                       units={VELOCITY_UNITS}
                       conversionFactor={rotationFactor}
                     />
@@ -809,24 +792,24 @@ export default function Linear() {
                         enableCustomMaxAcceleration,
                         setEnableCustomMaxAcceleration,
                       ]}
-                      label="Custom"
+                      label={F.enableCustomMaxAcceleration.label}
                       testId="enableCustomMaxAcceleration"
                     />
                   </div>
                   {enableCustomMaxAcceleration ? (
                     <MeasurementInput
                       stateHook={[maxAcceleration, setMaxAcceleration]}
-                      label="Custom"
-                      tooltip="Maximum trapezoidal profile acceleration. Choose motor rotations per second squared to enter it in rotor units."
+                      {...fieldProps(linearCalculator, 'maxAcceleration')}
                       error={maxAccelerationError}
-                      testId="maxAcceleration"
                       units={ACCELERATION_UNITS}
                     />
                   ) : (
                     <MeasurementDisplayOutput
                       state={effectiveMaxAcceleration}
-                      label="Guessed"
-                      defaultUnit="in/s2"
+                      {...outputProps(
+                        linearCalculator,
+                        'guessedMaxAcceleration',
+                      )}
                       units={ACCELERATION_UNITS}
                       conversionFactor={rotationFactor}
                     />
@@ -848,41 +831,31 @@ export default function Linear() {
                     <IOLine>
                       <MeasurementInput
                         stateHook={[qPosition, setQPosition]}
-                        label="Q Position"
-                        tooltip="Maximum tolerable position error (Bryson's rule). Smaller values make the controller more aggressive about correcting position error."
-                        testId="qPosition"
+                        {...fieldProps(linearCalculator, 'qPosition')}
                         labelAbove
                       />
                       <MeasurementInput
                         stateHook={[qVelocity, setQVelocity]}
-                        label="Q Velocity"
-                        tooltip="Maximum tolerable velocity error (Bryson's rule). Smaller values make the controller more aggressive about correcting velocity error."
-                        testId="qVelocity"
+                        {...fieldProps(linearCalculator, 'qVelocity')}
                         labelAbove
                       />
                     </IOLine>
                     <IOLine>
                       <MeasurementInput
                         stateHook={[rVolts, setRVolts]}
-                        label="R (Volts)"
-                        tooltip="Maximum tolerable control effort in volts (Bryson's rule). Larger values reduce aggressiveness and limit output voltage."
-                        testId="rVolts"
+                        {...fieldProps(linearCalculator, 'rVolts')}
                         labelAbove
                       />
                       <MeasurementInput
                         stateHook={[sensorDelay, setSensorDelay]}
-                        label="Sensor Delay"
-                        tooltip="The delay time for the sensor. This is used to compensate for the sensor delay."
-                        testId="sensorDelay"
+                        {...fieldProps(linearCalculator, 'sensorDelay')}
                         labelAbove
                       />
                     </IOLine>
                     <IOLine>
                       <MeasurementInput
                         stateHook={[feedbackDt, setFeedbackDt]}
-                        label="Control Loop Period"
-                        tooltip="The period of the control loop that will run the PID controller (e.g. the main robot loop, or a faster onboard motor controller loop). Used to compute the discrete-time Feedback Gains below."
-                        testId="feedbackDt"
+                        {...fieldProps(linearCalculator, 'feedbackDt')}
                         labelAbove
                       />
                     </IOLine>
@@ -894,9 +867,10 @@ export default function Linear() {
                           kalmanFilterPositionStdDev,
                           setKalmanFilterPositionStdDev,
                         ]}
-                        label="Kalman Filter Position Std Dev"
-                        tooltip="The standard deviation of the position error for the Kalman filter."
-                        testId="kalmanFilterPositionStdDev"
+                        {...fieldProps(
+                          linearCalculator,
+                          'kalmanFilterPositionStdDev',
+                        )}
                         labelAbove
                       />
                       <MeasurementInput
@@ -904,9 +878,10 @@ export default function Linear() {
                           kalmanFilterVelocityStdDev,
                           setKalmanFilterVelocityStdDev,
                         ]}
-                        label="Kalman Filter Velocity Std Dev"
-                        tooltip="The standard deviation of the velocity error for the Kalman filter."
-                        testId="kalmanFilterVelocityStdDev"
+                        {...fieldProps(
+                          linearCalculator,
+                          'kalmanFilterVelocityStdDev',
+                        )}
                         labelAbove
                       />
                       <MeasurementInput
@@ -914,9 +889,10 @@ export default function Linear() {
                           kalmanFilterEncoderPositionStdDev,
                           setKalmanFilterEncoderPositionStdDev,
                         ]}
-                        label="Kalman Filter Encoder Position Std Dev"
-                        tooltip="The standard deviation of the encoder position error for the Kalman filter."
-                        testId="kalmanFilterEncoderPositionStdDev"
+                        {...fieldProps(
+                          linearCalculator,
+                          'kalmanFilterEncoderPositionStdDev',
+                        )}
                         labelAbove
                       />
                     </div>
@@ -950,22 +926,19 @@ export default function Linear() {
                   <>
                     <MeasurementDisplayOutput
                       state={timeToGoal}
-                      label="Time to Goal"
-                      defaultUnit="s"
+                      {...outputProps(linearCalculator, 'timeToGoal')}
                       testId="timeToGoal"
                     />
                     {stallLoad && (
                       <MeasurementDisplayOutput
                         state={stallLoad}
-                        label="Stall Load"
-                        defaultUnit="lbs"
+                        {...outputProps(linearCalculator, 'stallLoad')}
                         testId="stallLoad"
                       />
                     )}
                     <MeasurementDisplayOutput
                       state={endError}
-                      label="End Error"
-                      defaultUnit="in"
+                      {...outputProps(linearCalculator, 'endError')}
                       testId="endError"
                     />
                   </>
@@ -1090,8 +1063,7 @@ export default function Linear() {
               <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2 p-4">
                 <MeasurementDisplayOutput
                   state={kA}
-                  label="kA"
-                  defaultUnit="V*s^2/m"
+                  {...outputProps(linearCalculator, 'kA')}
                   roundTo={3}
                   testId="kA"
                   units={KA_UNITS}
@@ -1100,8 +1072,7 @@ export default function Linear() {
                 />
                 <MeasurementDisplayOutput
                   state={kV}
-                  label="kV"
-                  defaultUnit="V*s/m"
+                  {...outputProps(linearCalculator, 'kV')}
                   roundTo={3}
                   testId="kV"
                   units={KV_UNITS}
@@ -1110,8 +1081,7 @@ export default function Linear() {
                 />
                 <MeasurementDisplayOutput
                   state={kG}
-                  label="kG"
-                  defaultUnit="V"
+                  {...outputProps(linearCalculator, 'kG')}
                   roundTo={3}
                   testId="kG"
                 />
@@ -1120,8 +1090,7 @@ export default function Linear() {
               <div className="grid grid-cols-2 gap-2 p-4">
                 <MeasurementDisplayOutput
                   state={feedbackGains.kP}
-                  label="Feedback kP"
-                  defaultUnit="V/m"
+                  {...outputProps(linearCalculator, 'feedbackKP')}
                   roundTo={3}
                   testId="feedbackKP"
                   units={KP_UNITS}
@@ -1130,8 +1099,7 @@ export default function Linear() {
                 />
                 <MeasurementDisplayOutput
                   state={feedbackGains.kD}
-                  label="Feedback kD"
-                  defaultUnit="V*s/m"
+                  {...outputProps(linearCalculator, 'feedbackKD')}
                   roundTo={3}
                   testId="feedbackKD"
                   units={KV_UNITS}

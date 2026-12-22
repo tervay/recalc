@@ -100,8 +100,12 @@ export function defineField<T, P>(
  */
 export function measurement(defaultValue: Measurement, meta: FieldMeta) {
   const unit = defaultValue.units();
+  // A unit of another kind -- motor rotations for a linear speed, which the
+  // page converts on its own -- has no reading here to check.
   const validate = (m: Measurement) =>
-    boundsError(m.to(unit).scalar, meta, unit);
+    m.isCompatible(unit)
+      ? boundsError(m.to(unit).scalar, meta, unit)
+      : undefined;
   return defineField(
     meta,
     MeasurementParam.withDefault(defaultValue),
@@ -215,7 +219,7 @@ export function choice<const C extends string>(
       options.some((option) => option === value)
         ? undefined
         : `Must be one of ${options.join(', ')}.`,
-    (): z.ZodType<string> => z.enum(options).default(defaultValue),
+    (): z.ZodType<C> => z.enum(options).default(defaultValue),
   );
 }
 
