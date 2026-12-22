@@ -87,7 +87,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
         "-sMAXIMUM_MEMORY=268435456"
         "-sENVIRONMENT=web,worker,node"
         "-sWASM_BIGINT=1"
-        "-sINCOMING_MODULE_JS_API=[locateFile]"
+        "-sINCOMING_MODULE_JS_API=[locateFile,instantiateWasm]"
         "-sERROR_ON_UNDEFINED_SYMBOLS=0"
         "-sEXPORT_ES6=1"
         # emmalloc in place of dlmalloc: -1,788 bytes brotli, no behaviour change

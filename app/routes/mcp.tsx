@@ -5,6 +5,7 @@ import CopyIcon from '~icons/lucide/copy';
 
 import { Button } from '~/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
+import { useAnalytics } from '~/hooks/useAnalytics';
 import { buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import { CALCULATORS_WITHOUT_TOOLS, MCP_URL, TOOLS } from '~/lib/mcp/registry';
 import { buildMeta, pageUrl } from '~/lib/seo';
@@ -46,8 +47,10 @@ export function meta(_: Route.MetaArgs) {
 
 function CopyCommand({ client, command }: { client: string; command: string }) {
   const [copied, setCopied] = useState(false);
+  const { track } = useAnalytics();
   const copy = () => {
     void navigator.clipboard.writeText(command).then(() => {
+      track('copy-mcp-command', { client });
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     });
@@ -124,9 +127,12 @@ export default function Mcp() {
                     {tool.description}
                   </span>
                 </div>
-                <p className="text-sm italic">
-                  Try: &ldquo;{tool.example}&rdquo;
-                </p>
+                <p className="text-sm text-muted-foreground">Try:</p>
+                <ul className="list-disc space-y-1 pl-5 text-sm italic">
+                  {tool.examples.map((example) => (
+                    <li key={example}>&ldquo;{example}&rdquo;</li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ul>

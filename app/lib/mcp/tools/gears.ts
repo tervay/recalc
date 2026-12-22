@@ -44,7 +44,11 @@ export const gearsTool = defineCalculatorTool({
   title: 'Gear calculator',
   description:
     'Center-to-center distance for two meshing spur gears from tooth counts and diametral pitch.',
-  example: 'How far apart should I bore holes for a 14T and 50T 20 DP gear?',
+  examples: [
+    'How far apart should I bore holes for a 14T and 50T 20 DP gear?',
+    'What is the center distance in mm for a 12T pinion on a 72T 32 DP gear?',
+    'Check my CAD: I have 2.6 in between a 20T and 84T 20 DP gear. Is that right?',
+  ],
   inputSchema: gearsInputSchema,
   run: gears,
 });

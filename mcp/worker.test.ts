@@ -86,6 +86,22 @@ describe('MCP worker', () => {
     ]);
   });
 
+  it('runs the WASM-backed flywheel tool and tracks it', async () => {
+    const { fetch, tracked, settle } = harness();
+    const res = await fetch(
+      rpc('tools/call', { name: 'flywheel', arguments: { optimize: false } }),
+    );
+    const body = await res.json();
+    expect(body.result.isError).toBeFalsy();
+    expect(JSON.parse(body.result.content[0].text).spinUp.reachedTarget).toBe(
+      true,
+    );
+    await settle();
+    expect(tracked.map((e) => e.props)).toEqual([
+      { tool: 'flywheel', client: 'claude-code', ok: true },
+    ]);
+  });
+
   it('still answers when analytics fails', async () => {
     const { fetch, settle } = harness({ failTracking: true });
     const res = await fetch(callGear());

@@ -44,11 +44,11 @@ export function toLength(m: Measurement, unit: LengthUnit): Length {
 /**
  * Link that opens the calculator page with this state. It serializes with the
  * page's own parsers, as the page's copy-link button does, so the two cannot
- * drift apart.
+ * drift apart. Params left out open at the page's defaults.
  */
 export function calculatorLink<M extends ParserMap>(
   calculator: Calculator<M>,
-  state: inferParserType<M>,
+  state: Partial<inferParserType<M>>,
 ): string {
   const query = createSerializer(calculator.params, { clearOnDefault: false })(
     state,

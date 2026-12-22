@@ -34,29 +34,30 @@ import {
   CollapsibleTrigger,
 } from '~/components/ui/collapsible';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
+import { flywheelCalculator } from '~/lib/calculators/flywheel';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import { computeShotResult, type ShooterMode } from '~/lib/math/ballShot';
 import { FLYWHEEL_SIMULATION_TIMEOUT_SECONDS } from '~/lib/math/flywheel.worker';
 import type * as FlywheelWorker from '~/lib/math/flywheel.worker';
+import {
+  BATTERY_VOLTAGE_FILTER_SECONDS,
+  combinedFlywheelMOI,
+  diskMOI,
+  effectiveFlywheelMOI,
+  maxShooterSpeed,
+  sphereMOI,
+} from '~/lib/math/flywheelModel';
 import type * as FlywheelOptimizerWorker from '~/lib/math/flywheelOptimizer.worker';
 import type { ConfigOptResult } from '~/lib/math/flywheelOptimizer.worker';
 import optimizerWorkerUrl from '~/lib/math/flywheelOptimizer.worker?worker&url';
 import Measurement from '~/lib/models/Measurement';
-import Motor, { nominalVoltage } from '~/lib/models/Motor';
+import { nominalVoltage } from '~/lib/models/Motor';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
 import { getPool } from '~/lib/pool';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
-import {
-  BooleanParam,
-  MeasurementParam,
-  MotorParam,
-  NumberParam,
-  RatioParam,
-  StringParam,
-} from '~/lib/types/queryParams';
 
-const FLYWHEEL_PATH = '/flywheel';
+const FLYWHEEL_PATH = flywheelCalculator.path;
 const FLYWHEEL_TITLE = calcTitle('Flywheel Simulator');
 const FLYWHEEL_NAME = 'Flywheel Calculator';
 const FLYWHEEL_DESCRIPTION =
@@ -87,60 +88,7 @@ export function meta() {
   ];
 }
 
-const DEFAULT_PARAMS = {
-  motor: MotorParam.withDefault(Motor.KrakenX60sFOC(2)),
-  ratio: RatioParam.withDefault(new Ratio(1, RatioType.REDUCTION)),
-  statorLimit: MeasurementParam.withDefault(new Measurement(80, 'A')),
-  supplyLimit: MeasurementParam.withDefault(new Measurement(60, 'A')),
-  supplyVoltage: MeasurementParam.withDefault(new Measurement(12.6, 'V')),
-  batteryResistance: MeasurementParam.withDefault(
-    new Measurement(0.015, 'Ohm'),
-  ),
-  shooterDiameter: MeasurementParam.withDefault(new Measurement(4, 'in')),
-  shooterWeight: MeasurementParam.withDefault(new Measurement(1, 'lb')),
-  shooterTargetSpeed: MeasurementParam.withDefault(
-    new Measurement(3000, 'rpm'),
-  ),
-  customShooterMoi: MeasurementParam.withDefault(
-    new Measurement(4.5, 'in2*lbs'),
-  ),
-  useCustomShooterMoi: BooleanParam.withDefault(false),
-  flywheelDiameter: MeasurementParam.withDefault(new Measurement(4, 'in')),
-  flywheelWeight: MeasurementParam.withDefault(new Measurement(1.5, 'lb')),
-  customFlywheelMoi: MeasurementParam.withDefault(
-    new Measurement(3, 'in2*lbs'),
-  ),
-  useCustomFlywheelMoi: BooleanParam.withDefault(false),
-  flywheelEnabled: BooleanParam.withDefault(false),
-  flywheelToShooterRatio: RatioParam.withDefault(
-    new Ratio(1, RatioType.REDUCTION),
-  ),
-  projectileDiameter: MeasurementParam.withDefault(new Measurement(5, 'in')),
-  projectileWeight: MeasurementParam.withDefault(new Measurement(0.5, 'lb')),
-  ballInitialVelocity: MeasurementParam.withDefault(new Measurement(0, 'ft/s')),
-  ballInitialSpin: MeasurementParam.withDefault(new Measurement(0, 'rpm')),
-  shooterMode: StringParam.withDefault('single-hooded'),
-  useCustomBallMoi: BooleanParam.withDefault(false),
-  customBallMoi: MeasurementParam.withDefault(new Measurement(2.5, 'in2*lbs')),
-  secondaryShooterDiameter: MeasurementParam.withDefault(
-    new Measurement(4, 'in'),
-  ),
-  secondaryShooterWeight: MeasurementParam.withDefault(
-    new Measurement(1, 'lb'),
-  ),
-  secondaryShooterToShooterRatio: RatioParam.withDefault(
-    new Ratio(1, RatioType.REDUCTION),
-  ),
-  useCustomSecondaryShooterMoi: BooleanParam.withDefault(false),
-  customSecondaryShooterMoi: MeasurementParam.withDefault(
-    new Measurement(4.5, 'in2*lbs'),
-  ),
-  efficiency: NumberParam.withDefault(100),
-  qVelocity: MeasurementParam.withDefault(new Measurement(50, 'rpm')),
-  rVolts: MeasurementParam.withDefault(new Measurement(12, 'V')),
-  sensorDelay: MeasurementParam.withDefault(new Measurement(1, 'ms')),
-  feedbackDt: MeasurementParam.withDefault(new Measurement(1, 'ms')),
-};
+const DEFAULT_PARAMS = flywheelCalculator.params;
 
 const ShooterModeSchema = z.enum(['single-hooded', 'dual-shooter', 'compound']);
 
@@ -264,18 +212,12 @@ export default function Flywheel() {
   );
 
   const derivedShooterMOI = useMemo(
-    () =>
-      shooterWeight
-        .mul(shooterDiameter.div(2).mul(shooterDiameter.div(2)))
-        .div(2),
+    () => diskMOI(shooterWeight, shooterDiameter),
     [shooterWeight, shooterDiameter],
   );
 
   const derivedFlywheelMOI = useMemo(
-    () =>
-      flywheelWeight
-        .mul(flywheelDiameter.div(2).mul(flywheelDiameter.div(2)))
-        .div(2),
+    () => diskMOI(flywheelWeight, flywheelDiameter),
     [flywheelWeight, flywheelDiameter],
   );
 
@@ -290,10 +232,7 @@ export default function Flywheel() {
   );
 
   const derivedBallMOI = useMemo(
-    () =>
-      projectileWeight
-        .mul(projectileDiameter.div(2).mul(projectileDiameter.div(2)))
-        .mul(2 / 5),
+    () => sphereMOI(projectileWeight, projectileDiameter),
     [projectileWeight, projectileDiameter],
   );
 
@@ -303,12 +242,7 @@ export default function Flywheel() {
   );
 
   const derivedSecondaryShooterMOI = useMemo(
-    () =>
-      secondaryShooterWeight
-        .mul(
-          secondaryShooterDiameter.div(2).mul(secondaryShooterDiameter.div(2)),
-        )
-        .div(2),
+    () => diskMOI(secondaryShooterWeight, secondaryShooterDiameter),
     [secondaryShooterWeight, secondaryShooterDiameter],
   );
 
@@ -327,33 +261,35 @@ export default function Flywheel() {
   // Combined MOI of the shooter + flywheel assembly (load-side, before gearing).
   // This is what FlywheelSim expects — it handles the motor-to-load gearing
   // internally via its plant model.
-  const combinedMOI = useMemo(() => {
-    let total = usableShooterMOI;
-    if (flywheelEnabled) {
-      const r = flywheelToShooterRatio.asNumber();
-      total = total.add(usableFlywheelMOI.div(r === 0 ? 1 : r * r));
-    }
-    if (shooterMode === 'dual-shooter' || shooterMode === 'compound') {
-      const r = secondaryShooterToShooterRatio.asNumber();
-      total = total.add(usableSecondaryShooterMOI.div(r === 0 ? 1 : r * r));
-    }
-    return total;
-  }, [
-    usableShooterMOI,
-    flywheelEnabled,
-    usableFlywheelMOI,
-    flywheelToShooterRatio,
-    shooterMode,
-    usableSecondaryShooterMOI,
-    secondaryShooterToShooterRatio,
-  ]);
+  const combinedMOI = useMemo(
+    () =>
+      combinedFlywheelMOI(usableShooterMOI, [
+        ...(flywheelEnabled
+          ? [{ moi: usableFlywheelMOI, ratio: flywheelToShooterRatio }]
+          : []),
+        ...(shooterMode === 'dual-shooter' || shooterMode === 'compound'
+          ? [
+              {
+                moi: usableSecondaryShooterMOI,
+                ratio: secondaryShooterToShooterRatio,
+              },
+            ]
+          : []),
+      ]),
+    [
+      usableShooterMOI,
+      flywheelEnabled,
+      usableFlywheelMOI,
+      flywheelToShooterRatio,
+      shooterMode,
+      usableSecondaryShooterMOI,
+      secondaryShooterToShooterRatio,
+    ],
+  );
 
   // Effective MOI reflected to the motor shaft (for display only).
   const effectiveMOI = useMemo(
-    () =>
-      ratio.asNumber() === 0
-        ? new Measurement(0, 'in2*lbs')
-        : combinedMOI.div(Math.pow(ratio.asNumber(), 2)).to('in2*lbs'),
+    () => effectiveFlywheelMOI(combinedMOI, ratio),
     [combinedMOI, ratio],
   );
 
@@ -414,12 +350,10 @@ export default function Flywheel() {
     sensorDelay,
   ]);
 
-  const maxAchievableShooterRPM = useMemo(() => {
-    if (ratio.asNumber() === 0) {
-      return new Measurement(0, 'rpm');
-    }
-    return motor.freeSpeed.div(ratio.asNumber());
-  }, [motor, ratio]);
+  const maxAchievableShooterRPM = useMemo(
+    () => maxShooterSpeed(motor, ratio),
+    [motor, ratio],
+  );
 
   const clampedShooterTargetSpeed = useMemo(() => {
     return Measurement.min(shooterTargetSpeed, maxAchievableShooterRPM);
@@ -512,7 +446,7 @@ export default function Flywheel() {
           combinedMOI.toDict(),
           clampedShooterTargetSpeed.toDict(),
           efficiency / 100,
-          0.1,
+          BATTERY_VOLTAGE_FILTER_SECONDS,
         );
         if (!cancelled) setWorkerWpilibSimStates(states);
       } catch (error) {
@@ -553,7 +487,7 @@ export default function Flywheel() {
           combinedMOI.toDict(),
           clampedShooterTargetSpeed.toDict(),
           efficiency / 100,
-          0.1,
+          BATTERY_VOLTAGE_FILTER_SECONDS,
           postShotOmegaRadPerSec,
         );
         if (!cancelled) setRecoverySimStatesRaw(states);
@@ -642,7 +576,7 @@ export default function Flywheel() {
         userStatorAmps,
         userSupplyAmps,
         efficiency / 100,
-        0.1,
+        BATTERY_VOLTAGE_FILTER_SECONDS,
       ]);
     },
   );

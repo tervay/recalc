@@ -6,6 +6,7 @@ import EmojioneMonotoneChains from '~icons/emojione-monotone/chains';
 import Fa7SolidGears from '~icons/fa7-solid/gears';
 import ArrowRight from '~icons/lucide/arrow-right';
 import ArrowUpRight from '~icons/lucide/arrow-up-right';
+import BotIcon from '~icons/lucide/bot';
 import Disc3Icon from '~icons/lucide/disc-3';
 import InfoIcon from '~icons/lucide/info';
 import MoveVerticalIcon from '~icons/lucide/move-vertical';
@@ -271,6 +272,7 @@ export default function Home() {
               title="FRC Knowledge"
               icon={EmojioneMonotoneChains}
             />
+            <InfoCard to="/mcp" title="AI Agents" icon={BotIcon} />
           </div>
         </section>
 
