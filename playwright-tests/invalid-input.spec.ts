@@ -58,53 +58,37 @@ test.describe('Gears Calculator — invalid input', () => {
     await page.waitForLoadState('networkidle');
   });
 
-  test('gearDP set to 0 → spacing output is 0 (no divide-by-zero leak)', async ({
+  test('gearDP set to 0 → rejected with a warning, spacing unchanged', async ({
     page,
   }) => {
-    // calculateSpacing explicitly guards against gearDP === 0
     await replaceInputValue(page, 'gearDP', '0');
-    await page.waitForTimeout(100);
+    await expect(page.getByTestId('gearDPWarning')).toBeVisible();
     await expectNoNaNOrInfinity(page);
 
-    // The spacing value element should show 0.000 when DP is 0
-    const spacingEl = page.getByTestId('spacing');
-    await expect(spacingEl).toBeVisible();
-    const spacingText = await spacingEl.innerText();
-    expect(spacingText, 'Spacing should be 0.000 when gearDP is 0').toContain(
-      '0.000',
-    );
+    // The default 16T and 36T gears at 20 DP sit 1.3 in apart.
+    await expect(page.getByTestId('spacing')).toHaveText('1.300');
   });
 
-  test('gear1Teeth set to 0 → spacing output is 0 (no divide-by-zero leak)', async ({
+  test('gear1Teeth set to 0 → rejected with a warning, spacing unchanged', async ({
     page,
   }) => {
     await replaceInputValue(page, 'gear1Teeth', '0');
-    await page.waitForTimeout(100);
+    await expect(page.getByTestId('gear1TeethWarning')).toBeVisible();
     await expectNoNaNOrInfinity(page);
 
-    const spacingEl = page.getByTestId('spacing');
-    await expect(spacingEl).toBeVisible();
-    const spacingText = await spacingEl.innerText();
-    expect(
-      spacingText,
-      'Spacing should be 0.000 when gear1Teeth is 0',
-    ).toContain('0.000');
+    // The default 16T and 36T gears at 20 DP sit 1.3 in apart.
+    await expect(page.getByTestId('spacing')).toHaveText('1.300');
   });
 
-  test('gear2Teeth set to 0 → spacing output is 0 (no divide-by-zero leak)', async ({
+  test('gear2Teeth set to 0 → rejected with a warning, spacing unchanged', async ({
     page,
   }) => {
     await replaceInputValue(page, 'gear2Teeth', '0');
-    await page.waitForTimeout(100);
+    await expect(page.getByTestId('gear2TeethWarning')).toBeVisible();
     await expectNoNaNOrInfinity(page);
 
-    const spacingEl = page.getByTestId('spacing');
-    await expect(spacingEl).toBeVisible();
-    const spacingText = await spacingEl.innerText();
-    expect(
-      spacingText,
-      'Spacing should be 0.000 when gear2Teeth is 0',
-    ).toContain('0.000');
+    // The default 16T and 36T gears at 20 DP sit 1.3 in apart.
+    await expect(page.getByTestId('spacing')).toHaveText('1.300');
   });
 
   test('gear1Teeth cleared to empty → treated as 0, no crash', async ({
