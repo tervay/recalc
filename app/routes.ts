@@ -9,6 +9,7 @@ export default [
   route('intake', 'routes/intake.tsx'),
   route('linear', 'routes/linear.tsx'),
   route('motors', 'routes/motors.tsx'),
+  route('knowledge', 'routes/knowledge.tsx'),
   route('ratio', 'routes/ratio.tsx'),
   route('gears', 'routes/gears.tsx'),
   route('ratio-finder', 'routes/ratio-finder.tsx'),

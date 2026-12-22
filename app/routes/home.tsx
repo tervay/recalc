@@ -266,6 +266,11 @@ export default function Home() {
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
             <InfoCard to="/motors" title="Motors" icon={ZapIcon} />
             <InfoCard to="/about" title="About" icon={InfoIcon} />
+            <InfoCard
+              to="/knowledge"
+              title="FRC Knowledge"
+              icon={EmojioneMonotoneChains}
+            />
           </div>
         </section>
 
