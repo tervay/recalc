@@ -55,6 +55,10 @@ describe('parseStoredTheme', () => {
     expect(parseStoredTheme('starry')).toBe('starry');
   });
 
+  it('accepts catppuccin', () => {
+    expect(parseStoredTheme('catppuccin')).toBe('catppuccin');
+  });
+
   it('treats the legacy system value as no preference', () => {
     expect(parseStoredTheme('system')).toBeNull();
   });
@@ -118,6 +122,23 @@ describe('applyTheme', () => {
     expect(themeColorMeta()).toBe(THEME_COLORS.starry);
   });
 
+  it('applies catppuccin on top of the dark class and drops starry', () => {
+    html().classList.add('dark', 'starry');
+    applyTheme('catppuccin');
+    expect(html().className).toBe('dark catppuccin');
+  });
+
+  it('removes the catppuccin class when switching to dark', () => {
+    html().classList.add('dark', 'catppuccin');
+    applyTheme('dark');
+    expect(html().className).toBe('dark');
+  });
+
+  it('sets the browser theme color for catppuccin', () => {
+    applyTheme('catppuccin');
+    expect(themeColorMeta()).toBe(THEME_COLORS.catppuccin);
+  });
+
   it('sets the browser theme color to the dark navbar color', () => {
     applyTheme('dark');
     expect(themeColorMeta()).toBe(THEME_COLORS.dark);
@@ -150,6 +171,14 @@ describe('themeInitScript', () => {
     runInitScript();
     expect(html().className).toBe('dark starry');
     expect(themeColorMeta()).toBe(THEME_COLORS.starry);
+  });
+
+  it('applies a stored catppuccin theme with the dark class', () => {
+    mockPrefersDark(false);
+    localStorage.setItem(THEME_STORAGE_KEY, 'catppuccin');
+    runInitScript();
+    expect(html().className).toBe('dark catppuccin');
+    expect(themeColorMeta()).toBe(THEME_COLORS.catppuccin);
   });
 
   it('follows a dark OS without a stored theme', () => {

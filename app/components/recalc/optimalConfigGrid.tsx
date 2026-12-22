@@ -23,7 +23,10 @@ interface OptimalConfigGridProps {
 
 function getTimeBgClass(normalized: number): string {
   if (normalized < 0.2) return 'bg-primary text-primary-foreground';
-  if (normalized < 0.4) return 'bg-primary/55 text-foreground';
+  // Mocha blue is light, so text over a 55% tint drops below AA; catppuccin
+  // stops at the next step's tint instead.
+  if (normalized < 0.4)
+    return 'bg-primary/55 text-foreground catppuccin:bg-primary/40';
   if (normalized < 0.6) return 'bg-primary/40 text-foreground';
   if (normalized < 0.8) return 'bg-primary/20 text-foreground';
   return 'bg-muted text-muted-foreground';

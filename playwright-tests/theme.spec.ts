@@ -87,6 +87,15 @@ test.describe('Theme menu', () => {
 
     await expect(page.getByTestId('starfield')).toBeHidden();
   });
+
+  test('remembers catppuccin mode after a reload', async ({ page }) => {
+    await chooseTheme(page, 'Catppuccin');
+    await expect(page.locator('html')).toHaveClass('dark catppuccin');
+    await page.reload();
+
+    await expect(page.locator('html')).toHaveClass('dark catppuccin');
+    await expect(page.getByTestId('starfield')).toBeHidden();
+  });
 });
 
 test.describe('Theme before hydration', () => {
@@ -108,6 +117,7 @@ const THEME_CLASSES = {
   light: 'light',
   dark: 'dark',
   starry: 'dark starry',
+  catppuccin: 'dark catppuccin',
 };
 
 for (const [theme, classes] of Object.entries(THEME_CLASSES)) {

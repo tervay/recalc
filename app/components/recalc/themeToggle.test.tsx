@@ -58,6 +58,13 @@ describe('ThemeToggle', () => {
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('starry');
   });
 
+  it('turns the document catppuccin when Catppuccin is chosen', async () => {
+    render(<ThemeToggle />);
+    await chooseTheme('Catppuccin');
+    expect(document.documentElement.className).toBe('dark catppuccin');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('catppuccin');
+  });
+
   it('closes the menu after a theme is chosen', async () => {
     render(<ThemeToggle />);
     await chooseTheme('Dark');

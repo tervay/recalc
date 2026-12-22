@@ -2,7 +2,7 @@ import * as z from 'zod';
 
 export const THEME_STORAGE_KEY = 'vite-ui-theme';
 
-export const zThemeSchema = z.enum(['light', 'dark', 'starry']);
+export const zThemeSchema = z.enum(['light', 'dark', 'starry', 'catppuccin']);
 
 export type Theme = z.infer<typeof zThemeSchema>;
 
@@ -10,12 +10,15 @@ export const THEME_COLORS: Record<Theme, string> = {
   light: '#006eb6',
   dark: '#0b4f80',
   starry: '#16161e',
+  catppuccin: '#11111b',
 };
 
-// Starry is a dark theme with its own palette, so it keeps the dark class
-// and every `dark:` variant still applies.
+// Starry and Catppuccin are dark themes with their own palettes, so they keep
+// the dark class and every `dark:` variant still applies.
 export function themeClasses(theme: Theme): string[] {
-  return theme === 'starry' ? ['dark', 'starry'] : [theme];
+  return theme === 'starry' || theme === 'catppuccin'
+    ? ['dark', theme]
+    : [theme];
 }
 
 export function parseStoredTheme(raw: string | null): Theme | null {
