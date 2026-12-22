@@ -31,6 +31,7 @@ import {
   CollapsibleTrigger,
 } from '~/components/ui/collapsible';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
+import { armCalculator } from '~/lib/calculators/arm';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import { ARM_SIMULATION_TIMEOUT_SECONDS } from '~/lib/math/arm.worker';
@@ -39,18 +40,11 @@ import type * as ArmOptimizerWorker from '~/lib/math/armOptimizer.worker';
 import type { ConfigOptResult } from '~/lib/math/armOptimizer.worker';
 import optimizerWorkerUrl from '~/lib/math/armOptimizer.worker?worker&url';
 import Measurement from '~/lib/models/Measurement';
-import Motor from '~/lib/models/Motor';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
 import { getPool } from '~/lib/pool';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
-import {
-  MeasurementParam,
-  MotorParam,
-  NumberParam,
-  RatioParam,
-} from '~/lib/types/queryParams';
 
-const ARM_PATH = '/arm';
+const ARM_PATH = armCalculator.path;
 const ARM_TITLE = calcTitle('Arm Calculator & Simulator');
 const ARM_NAME = 'Arm Calculator';
 const ARM_DESCRIPTION =
@@ -81,27 +75,7 @@ export function meta() {
   ];
 }
 
-const DEFAULT_PARAMS = {
-  motor: MotorParam.withDefault(Motor.KrakenX60sFOC(1)),
-  ratio: RatioParam.withDefault(new Ratio(100, RatioType.REDUCTION)),
-  statorLimit: MeasurementParam.withDefault(new Measurement(80, 'A')),
-  supplyLimit: MeasurementParam.withDefault(new Measurement(60, 'A')),
-  supplyVoltage: MeasurementParam.withDefault(new Measurement(12, 'V')),
-  statorVoltage: MeasurementParam.withDefault(new Measurement(12, 'V')),
-  batteryResistance: MeasurementParam.withDefault(
-    new Measurement(0.015, 'Ohm'),
-  ),
-  armLength: MeasurementParam.withDefault(new Measurement(24, 'in')),
-  minAngle: MeasurementParam.withDefault(new Measurement(0, 'deg')),
-  maxAngle: MeasurementParam.withDefault(new Measurement(90, 'deg')),
-  efficiency: NumberParam.withDefault(100),
-  load: MeasurementParam.withDefault(new Measurement(5, 'lb')),
-  qPosition: MeasurementParam.withDefault(new Measurement(2, 'deg')),
-  qVelocity: MeasurementParam.withDefault(new Measurement(40, 'deg/s')),
-  rVolts: MeasurementParam.withDefault(new Measurement(12, 'V')),
-  sensorDelay: MeasurementParam.withDefault(new Measurement(1, 'ms')),
-  feedbackDt: MeasurementParam.withDefault(new Measurement(1, 'ms')),
-};
+const DEFAULT_PARAMS = armCalculator.params;
 
 const CHART_CONFIG = {} as const;
 

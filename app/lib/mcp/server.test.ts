@@ -29,6 +29,7 @@ describe('MCP server', () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
+      'arm',
       'belts',
       'chains',
       'flywheel',

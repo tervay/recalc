@@ -1,5 +1,6 @@
 import type { CalculatorId } from '~/lib/calculators';
 import type { CalculatorTool } from '~/lib/mcp/tool';
+import { armTool } from '~/lib/mcp/tools/arm';
 import { beltsTool } from '~/lib/mcp/tools/belts';
 import { chainsTool } from '~/lib/mcp/tools/chains';
 import { flywheelTool } from '~/lib/mcp/tools/flywheel';
@@ -14,15 +15,15 @@ export const MCP_URL = 'https://reca.lc/api/mcp';
  * calculator yet. Keyed by every calculator id, so adding a calculator fails
  * typecheck until it is listed here.
  *
- * The other motor-based calculators (arm, intake, motors, ratio-finder) also
- * run on the WPILib WASM. The MCP Worker already loads it for the flywheel and
+ * The other motor-based calculators (intake, motors, ratio-finder) also run on
+ * the WPILib WASM. The MCP Worker already loads it for the arm, flywheel, and
  * linear tools, so they need only a tool definition each.
  *
  * This module does not import the MCP SDK, so the /mcp docs page can use it
  * without adding the SDK to the site bundle.
  */
 const TOOL_FOR_CALCULATOR: Record<CalculatorId, CalculatorTool | null> = {
-  arm: null,
+  arm: armTool,
   belts: beltsTool,
   chains: chainsTool,
   flywheel: flywheelTool,
