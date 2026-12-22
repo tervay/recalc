@@ -7,6 +7,7 @@ import motorIcon from '~/assets/motor.svg';
 import { AppSidebar } from '~/components/recalc/appSidebar';
 import { ErrorDisplay } from '~/components/recalc/errorDisplay';
 import Nav from '~/components/recalc/nav';
+import { Starfield } from '~/components/recalc/starfield';
 import { SidebarInset, SidebarProvider } from '~/components/ui/sidebar';
 import { Warning } from '~/components/ui/warning';
 import { THEME_COLORS, themeInitScript } from '~/lib/theme';
@@ -50,9 +51,10 @@ export function Layout({ children }: { children: ReactNode }) {
         <Links />
       </head>
       <body>
+        <Starfield />
         <SidebarProvider defaultOpen={false}>
           <AppSidebar />
-          <SidebarInset>
+          <SidebarInset className="starry:bg-transparent">
             <Nav />
             <div
               className="mx-auto w-[min(100%-2rem,96rem)]"

@@ -657,7 +657,7 @@ export default function Flywheel() {
         <div className="flex flex-row flex-wrap gap-6 px-1">
           {/* Left column: inputs */}
           <div className="flex min-w-75 flex-1 flex-col">
-            <section className="flex flex-col rounded-lg border">
+            <section className="flex flex-col rounded-lg border starry:bg-card/75 starry:backdrop-blur-md">
               {/* Motors & Electrical */}
               <div className="flex flex-col gap-3 p-4">
                 <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -1067,7 +1067,7 @@ export default function Flywheel() {
 
           {/* Right column: outputs + chart */}
           <div className="flex min-w-75 flex-1 flex-col gap-4">
-            <section className="flex flex-col rounded-lg border">
+            <section className="flex flex-col rounded-lg border starry:bg-card/75 starry:backdrop-blur-md">
               {/* Top KPIs */}
               <div className="grid grid-cols-2 gap-2 p-4">
                 <MeasurementDisplayOutput
