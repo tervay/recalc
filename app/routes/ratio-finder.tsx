@@ -249,22 +249,17 @@ export default function RatioFinder() {
     ],
   );
 
-  const findGearboxesKey = JSON.stringify([
+  const findGearboxesArgs: Parameters<
+    ReturnType<typeof getWorker>['findGearboxes']
+  > = [
     targetReduction.toDict(),
     targetReductionErrorThreshold,
     startingBores,
     filters,
-  ]);
-
+  ];
   const { data: findResult, isLoading: loading } = useWorkerSimulation(
-    findGearboxesKey,
-    async () =>
-      getWorker().findGearboxes(
-        targetReduction.toDict(),
-        targetReductionErrorThreshold,
-        startingBores,
-        filters,
-      ),
+    JSON.stringify(findGearboxesArgs),
+    async () => getWorker().findGearboxes(...findGearboxesArgs),
   );
 
   const solutions = findResult?.solutions ?? EMPTY_SOLUTIONS;

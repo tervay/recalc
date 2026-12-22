@@ -1,3 +1,4 @@
+import { loadGears, loadPulleys, loadSprockets } from '~/lib/catalog';
 import Gear from '~/lib/models/Gear';
 import Measurement from '~/lib/models/Measurement';
 import Pulley from '~/lib/models/Pulley';
@@ -320,42 +321,17 @@ export async function findGearboxes(
     });
   });
 
-  const allGears = await Promise.all([
-    import('~/genData/WCP/gears.json').then((m) => m.default),
-    import('~/genData/REV/gears.json').then((m) => m.default),
-    import('~/genData/SDS/gears.json').then((m) => m.default),
-    import('~/genData/AndyMark/gears.json').then((m) => m.default),
-    import('~/genData/Swyft/gears.json').then((m) => m.default),
-    import('~/genData/LastAnvil/gears.json').then((m) => m.default),
-    Promise.resolve(
-      filters.enableCustomGears
+  const allGears = await loadGears()
+    .then((parts) => [
+      ...parts,
+      ...(filters.enableCustomGears
         ? generateCustomGears(
             filters.minGearTeeth,
             filters.maxGearTeeth,
             zBoreSchema.options.filter((bore) => boreIsEnabled(bore)),
           )
-        : [],
-    ),
-  ])
-    .then(
-      ([
-        wcpGears,
-        revGears,
-        sdsGears,
-        andymarkGears,
-        swyftGears,
-        lastAnvilGears,
-        customGears,
-      ]) => [
-        ...wcpGears,
-        ...revGears,
-        ...sdsGears,
-        ...andymarkGears,
-        ...swyftGears,
-        ...lastAnvilGears,
-        ...customGears,
-      ],
-    )
+        : []),
+    ])
     .then((gears) => {
       gears.forEach((g) => {
         skuInfoMap.set(partKey(g), {
@@ -405,42 +381,17 @@ export async function findGearboxes(
         }),
     );
 
-  const allPulleys = await Promise.all([
-    import('~/genData/WCP/pulleys.json').then((m) => m.default),
-    import('~/genData/REV/pulleys.json').then((m) => m.default),
-    import('~/genData/AndyMark/pulleys.json').then((m) => m.default),
-    import('~/genData/Thrifty/pulleys.json').then((m) => m.default),
-    import('~/genData/LastAnvil/pulleys.json').then((m) => m.default),
-    import('~/genData/Swyft/pulleys.json').then((m) => m.default),
-    Promise.resolve(
-      filters.enableCustomPulleys
+  const allPulleys = await loadPulleys()
+    .then((parts) => [
+      ...parts,
+      ...(filters.enableCustomPulleys
         ? generateCustomPulleys(
             filters.minPulleyTeeth,
             filters.maxPulleyTeeth,
             zBoreSchema.options.filter((bore) => boreIsEnabled(bore)),
           )
-        : [],
-    ),
-  ])
-    .then(
-      ([
-        wcpPulleys,
-        revPulleys,
-        andyMarkPulleys,
-        thriftyPulleys,
-        lastAnvilPulleys,
-        swyftPulleys,
-        customPulleys,
-      ]) => [
-        ...wcpPulleys,
-        ...revPulleys,
-        ...andyMarkPulleys,
-        ...thriftyPulleys,
-        ...lastAnvilPulleys,
-        ...swyftPulleys,
-        ...customPulleys,
-      ],
-    )
+        : []),
+    ])
     .then((pulleys) => {
       pulleys.forEach((p) => {
         skuInfoMap.set(partKey(p), {
@@ -492,39 +443,17 @@ export async function findGearboxes(
         }),
     );
 
-  const allSprockets = await Promise.all([
-    import('~/genData/WCP/sprockets.json').then((m) => m.default),
-    import('~/genData/REV/sprockets.json').then((m) => m.default),
-    import('~/genData/Thrifty/sprockets.json').then((m) => m.default),
-    import('~/genData/AndyMark/sprockets.json').then((m) => m.default),
-    import('~/genData/LastAnvil/sprockets.json').then((m) => m.default),
-    Promise.resolve(
-      filters.enableCustomSprockets
+  const allSprockets = await loadSprockets()
+    .then((parts) => [
+      ...parts,
+      ...(filters.enableCustomSprockets
         ? generateCustomSprockets(
             filters.minSprocketTeeth,
             filters.maxSprocketTeeth,
             zBoreSchema.options.filter((bore) => boreIsEnabled(bore)),
           )
-        : [],
-    ),
-  ])
-    .then(
-      ([
-        wcpSprockets,
-        revSprockets,
-        thriftySprockets,
-        andyMarkSprockets,
-        lastAnvilSprockets,
-        customSprockets,
-      ]) => [
-        ...wcpSprockets,
-        ...revSprockets,
-        ...thriftySprockets,
-        ...andyMarkSprockets,
-        ...lastAnvilSprockets,
-        ...customSprockets,
-      ],
-    )
+        : []),
+    ])
     .then((sprockets) => {
       sprockets.forEach((s) => {
         skuInfoMap.set(partKey(s), {

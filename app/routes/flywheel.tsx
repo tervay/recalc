@@ -435,22 +435,39 @@ export default function Flywheel() {
     return !last.success;
   }, [workerWpilibSimStates]);
 
+  const flywheelSimArgs = useMemo(
+    () =>
+      [
+        motor.toDict(),
+        ratio.toDict(),
+        statorLimit.toDict(),
+        supplyLimit.toDict(),
+        nominalVoltage.toDict(),
+        batteryResistance.toDict(),
+        supplyVoltage.toDict(),
+        combinedMOI.toDict(),
+        clampedShooterTargetSpeed.toDict(),
+        efficiency / 100,
+        BATTERY_VOLTAGE_FILTER_SECONDS,
+      ] satisfies Parameters<typeof FlywheelWorker.simulateFlywheelWpilib>,
+    [
+      motor,
+      ratio,
+      statorLimit,
+      supplyLimit,
+      supplyVoltage,
+      batteryResistance,
+      combinedMOI,
+      clampedShooterTargetSpeed,
+      efficiency,
+    ],
+  );
   useEffect(() => {
     let cancelled = false;
     startCalculating(async () => {
       try {
         const states = await getWorker().simulateFlywheelWpilib(
-          motor.toDict(),
-          ratio.toDict(),
-          statorLimit.toDict(),
-          supplyLimit.toDict(),
-          nominalVoltage.toDict(),
-          batteryResistance.toDict(),
-          supplyVoltage.toDict(),
-          combinedMOI.toDict(),
-          clampedShooterTargetSpeed.toDict(),
-          efficiency / 100,
-          BATTERY_VOLTAGE_FILTER_SECONDS,
+          ...flywheelSimArgs,
         );
         if (!cancelled) setWorkerWpilibSimStates(states);
       } catch (error) {
@@ -460,17 +477,7 @@ export default function Flywheel() {
     return () => {
       cancelled = true;
     };
-  }, [
-    motor,
-    ratio,
-    statorLimit,
-    supplyLimit,
-    supplyVoltage,
-    batteryResistance,
-    combinedMOI,
-    clampedShooterTargetSpeed,
-    efficiency,
-  ]);
+  }, [flywheelSimArgs]);
 
   // Recovery simulation: runs from post-shot speed back to target speed.
   useEffect(() => {
@@ -481,17 +488,7 @@ export default function Flywheel() {
     startRecoveryCalculating(async () => {
       try {
         const states = await getWorker().simulateFlywheelWpilib(
-          motor.toDict(),
-          ratio.toDict(),
-          statorLimit.toDict(),
-          supplyLimit.toDict(),
-          nominalVoltage.toDict(),
-          batteryResistance.toDict(),
-          supplyVoltage.toDict(),
-          combinedMOI.toDict(),
-          clampedShooterTargetSpeed.toDict(),
-          efficiency / 100,
-          BATTERY_VOLTAGE_FILTER_SECONDS,
+          ...flywheelSimArgs,
           postShotOmegaRadPerSec,
         );
         if (!cancelled) setRecoverySimStatesRaw(states);
@@ -502,18 +499,7 @@ export default function Flywheel() {
     return () => {
       cancelled = true;
     };
-  }, [
-    postShotOmegaRadPerSec,
-    motor,
-    ratio,
-    statorLimit,
-    supplyLimit,
-    supplyVoltage,
-    batteryResistance,
-    combinedMOI,
-    clampedShooterTargetSpeed,
-    efficiency,
-  ]);
+  }, [postShotOmegaRadPerSec, flywheelSimArgs]);
 
   const recoveryTime = useMemo(() => {
     if (recoverySimStates.length === 0) return new Measurement(0, 's');
@@ -539,50 +525,29 @@ export default function Flywheel() {
   const userStatorAmps = statorLimit.to('A').scalar;
   const userSupplyAmps = supplyLimit.to('A').scalar;
 
-  const configOptKey = useMemo(
-    () =>
-      optimizationEnabled
-        ? JSON.stringify([
-            motor.toDict(),
-            combinedMOI.toDict(),
-            shooterTargetSpeed.toDict(),
-            batteryResistance.toDict(),
-            supplyVoltage.toDict(),
-            statorLimit.toDict(),
-            supplyLimit.toDict(),
-            efficiency,
-          ])
-        : 'disabled',
-    [
-      optimizationEnabled,
-      motor,
-      combinedMOI,
-      shooterTargetSpeed,
-      batteryResistance,
-      supplyVoltage,
-      statorLimit,
-      supplyLimit,
-      efficiency,
-    ],
-  );
-
+  const configOptArgs: Parameters<
+    typeof FlywheelOptimizerWorker.optimizeConfiguration
+  > = [
+    motor.toDict(),
+    combinedMOI.toDict(),
+    shooterTargetSpeed.toDict(),
+    nominalVoltage.toDict(),
+    batteryResistance.toDict(),
+    supplyVoltage.toDict(),
+    userStatorAmps,
+    userSupplyAmps,
+    efficiency / 100,
+    BATTERY_VOLTAGE_FILTER_SECONDS,
+  ];
+  const configOptKey = optimizationEnabled
+    ? JSON.stringify(configOptArgs)
+    : 'disabled';
   const { data: configOptResult } = useWorkerSimulation(
     configOptKey,
-    async () => {
-      if (!optimizationEnabled) return null;
-      return optimizerPool.exec('optimizeConfiguration', [
-        motor.toDict(),
-        combinedMOI.toDict(),
-        shooterTargetSpeed.toDict(),
-        nominalVoltage.toDict(),
-        batteryResistance.toDict(),
-        supplyVoltage.toDict(),
-        userStatorAmps,
-        userSupplyAmps,
-        efficiency / 100,
-        BATTERY_VOLTAGE_FILTER_SECONDS,
-      ]);
-    },
+    async () =>
+      optimizationEnabled
+        ? optimizerPool.exec('optimizeConfiguration', configOptArgs)
+        : null,
   );
 
   const [selectedCellState, setSelectedCellState] = useState<{

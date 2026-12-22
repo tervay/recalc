@@ -1,3 +1,7 @@
+import type { inferParserType } from 'nuqs';
+
+import type { linearCalculator } from '~/lib/calculators/linear';
+import type { SimulateElevatorWpilibParams } from '~/lib/math/linear.worker';
 import Measurement from '~/lib/models/Measurement';
 import Motor from '~/lib/models/Motor';
 import type Ratio from '~/lib/models/Ratio';
@@ -5,6 +9,62 @@ import { MotorRules } from '~/lib/rules';
 
 /** Time constant of the low-pass filter on simulated battery voltage. */
 export const BATTERY_VOLTAGE_FILTER_SECONDS = 0.1;
+
+type LinearSimulationInputs = Pick<
+  inferParserType<typeof linearCalculator.params>,
+  | 'motor'
+  | 'ratio'
+  | 'load'
+  | 'spoolDiameter'
+  | 'travelDistance'
+  | 'statorLimit'
+  | 'supplyLimit'
+  | 'batteryResistance'
+  | 'supplyVoltage'
+  | 'angle'
+  | 'efficiency'
+  | 'maxVelocity'
+  | 'maxAcceleration'
+  | 'qPosition'
+  | 'qVelocity'
+  | 'rVolts'
+  | 'sensorDelay'
+  | 'feedbackDt'
+  | 'kalmanFilterPositionStdDev'
+  | 'kalmanFilterVelocityStdDev'
+  | 'kalmanFilterEncoderPositionStdDev'
+>;
+
+// Spool diameter and profile limits are the effective carriage values.
+export function linearSimulationParams(
+  input: LinearSimulationInputs,
+): SimulateElevatorWpilibParams {
+  return {
+    motorDict: input.motor.toDict(),
+    ratio: input.ratio.toDict(),
+    load: input.load.toDict(),
+    spoolDiameter: input.spoolDiameter.toDict(),
+    travelDistance: input.travelDistance.toDict(),
+    statorLimitDict: input.statorLimit.toDict(),
+    supplyLimitDict: input.supplyLimit.toDict(),
+    batteryResistance: input.batteryResistance.toDict(),
+    batteryVoltage: input.supplyVoltage.toDict(),
+    angle: input.angle.toDict(),
+    efficiency: input.efficiency / 100,
+    batteryVoltageFilterTimeConstantSeconds: BATTERY_VOLTAGE_FILTER_SECONDS,
+    maxVelocityDict: input.maxVelocity.toDict(),
+    maxAccelerationDict: input.maxAcceleration.toDict(),
+    qPositionMeters: input.qPosition.to('m').scalar,
+    qVelocityMPS: input.qVelocity.to('m/s').scalar,
+    rVolts: input.rVolts.to('V').scalar,
+    sensorDelaySeconds: input.sensorDelay.to('s').scalar,
+    controlPeriodSeconds: input.feedbackDt.to('s').scalar,
+    kalmanFilterPositionStdDev: input.kalmanFilterPositionStdDev.toDict(),
+    kalmanFilterVelocityStdDev: input.kalmanFilterVelocityStdDev.toDict(),
+    kalmanFilterEncoderPositionStdDev:
+      input.kalmanFilterEncoderPositionStdDev.toDict(),
+  };
+}
 
 const CASCADE_SPOOL_FACTOR = 2;
 const ACCEL_GUESS_FACTOR = 0.8;

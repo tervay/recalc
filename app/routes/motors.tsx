@@ -134,37 +134,25 @@ export default function Motors() {
     statorVoltage,
   });
 
-  const limitsKey = JSON.stringify([
-    statorLimit.toDict(),
-    supplyLimit.toDict(),
-    statorVoltage.toDict(),
-    supplyVoltage.toDict(),
-  ]);
-
+  const motorCurveParams = (name: string) => ({
+    motor: Motor.fromName(name, 1).toDict(),
+    statorLimit: statorLimit.toDict(),
+    supplyLimit: supplyLimit.toDict(),
+    statorVoltage: statorVoltage.toDict(),
+    supplyVoltage: supplyVoltage.toDict(),
+  });
+  const motorAParams = motorCurveParams(selectedMotor);
+  const motorBParams = hasMotorB ? motorCurveParams(selectedMotorB) : null;
   const { data: motorAResult } = useWorkerSimulation(
-    `${selectedMotor}:${limitsKey}`,
-    async () =>
-      getWorker().generateMotorCurve({
-        motor: Motor.fromName(selectedMotor, 1).toDict(),
-        statorLimit: statorLimit.toDict(),
-        supplyLimit: supplyLimit.toDict(),
-        statorVoltage: statorVoltage.toDict(),
-        supplyVoltage: supplyVoltage.toDict(),
-      }),
+    JSON.stringify(motorAParams),
+    async () => getWorker().generateMotorCurve(motorAParams),
   );
-
   const { data: motorBResult } = useWorkerSimulation(
-    hasMotorB ? `${selectedMotorB}:${limitsKey}` : 'none',
-    async () => {
-      if (!hasMotorB) return EMPTY_MOTOR_STATES;
-      return getWorker().generateMotorCurve({
-        motor: Motor.fromName(selectedMotorB, 1).toDict(),
-        statorLimit: statorLimit.toDict(),
-        supplyLimit: supplyLimit.toDict(),
-        statorVoltage: statorVoltage.toDict(),
-        supplyVoltage: supplyVoltage.toDict(),
-      });
-    },
+    JSON.stringify(motorBParams),
+    async () =>
+      motorBParams
+        ? getWorker().generateMotorCurve(motorBParams)
+        : EMPTY_MOTOR_STATES,
   );
 
   const motorASimStates = motorAResult ?? EMPTY_MOTOR_STATES;

@@ -17,180 +17,97 @@ test.describe('Flywheel Calculator', () => {
     await page.waitForLoadState('networkidle');
   });
 
-  test('should match snapshot with statorLimit magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('statorLimit').fill('50');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'statorLimit-magnitude-changed.yaml',
+  for (const [field, value] of [
+    ['statorLimit', '50'],
+    ['supplyLimit', '10'],
+    ['supplyVoltage', '10'],
+    ['batteryResistance', '0.03'],
+    ['shooterDiameter', '4'],
+    ['shooterWeight', '2'],
+    ['shooterTargetSpeed', '2000'],
+    ['projectileDiameter', '2'],
+    ['projectileWeight', '1'],
+    ['motor', '1'],
+  ]) {
+    test(`should match snapshot with ${field} magnitude changed`, async ({
+      page,
+    }) => {
+      await page.getByTestId(field).fill(value);
+      await waitForCalc(page);
+      expect(
+        await page.getByTestId('flywheel-main').ariaSnapshot(),
+      ).toMatchSnapshot({
+        name: `${field}-magnitude-changed.yaml`,
+      });
     });
-  });
+  }
 
-  test('should match snapshot with statorLimit unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectstatorLimit').click();
-    await page.getByRole('option', { name: 'A' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'statorLimit-unit-changed.yaml',
+  for (const [field, value, exact] of [
+    ['statorLimit', 'A', false],
+    ['supplyLimit', 'A', false],
+    ['supplyVoltage', 'V', false],
+    ['batteryResistance', 'Ohm', false],
+    ['shooterDiameter', 'cm', false],
+    ['shooterWeight', 'kg', false],
+    ['shooterTargetSpeed', 'rpm', false],
+    ['projectileDiameter', 'cm', false],
+    ['projectileWeight', 'kg', false],
+    ['ballExitVelocity', 'm/s', false],
+    ['recoveryTime', 's', true],
+    ['motor', 'NEO', true],
+    ['ratio', 'Step-up', false],
+  ] satisfies [string, string, boolean][]) {
+    test(`should match snapshot with ${field} unit changed`, async ({
+      page,
+    }) => {
+      await page.getByTestId(`select${field}`).click();
+      await page.getByRole('option', { name: value, exact }).click();
+      await waitForCalc(page);
+      expect(
+        await page.getByTestId('flywheel-main').ariaSnapshot(),
+      ).toMatchSnapshot({
+        name: `${field}-unit-changed.yaml`,
+      });
     });
-  });
+  }
 
-  test('should match snapshot with supplyLimit magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('supplyLimit').fill('10');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'supplyLimit-magnitude-changed.yaml',
+  for (const [field, value, exact] of [
+    ['maxAchievableShooterRpm', 'rpm', false],
+    ['derivedShooterMoi', 'kg*m2', false],
+    ['kV', 'V*s/rotation', false],
+    ['kA', 'V*s^2/rotation', false],
+    ['spinupTime', 's', true],
+    ['effectiveMoi', 'kg*m2', false],
+  ] satisfies [string, string, boolean][]) {
+    test(`should match snapshot with ${field} unit changed`, async ({
+      page,
+    }) => {
+      await page.getByTestId(`select${field}`).click();
+      await page.getByRole('option', { name: value, exact }).click();
+      await waitForCalc(page);
+      expect(
+        await page.getByTestId('flywheel-main').ariaSnapshot(),
+      ).toMatchSnapshot({
+        name: `${field}-changed.yaml`,
+      });
     });
-  });
+  }
 
-  test('should match snapshot with supplyLimit unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectsupplyLimit').click();
-    await page.getByRole('option', { name: 'A' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'supplyLimit-unit-changed.yaml',
+  for (const [field, value] of [
+    ['efficiency', '90'],
+    ['ballInitialVelocity', '5'],
+    ['ballInitialSpin', '100'],
+  ]) {
+    test(`should match snapshot with ${field} changed`, async ({ page }) => {
+      await page.getByTestId(field).fill(value);
+      await waitForCalc(page);
+      expect(
+        await page.getByTestId('flywheel-main').ariaSnapshot(),
+      ).toMatchSnapshot({
+        name: `${field}-changed.yaml`,
+      });
     });
-  });
-
-  test('should match snapshot with supplyVoltage magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('supplyVoltage').fill('10');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'supplyVoltage-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with supplyVoltage unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectsupplyVoltage').click();
-    await page.getByRole('option', { name: 'V' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'supplyVoltage-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with batteryResistance magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('batteryResistance').fill('0.03');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'batteryResistance-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with batteryResistance unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectbatteryResistance').click();
-    await page.getByRole('option', { name: 'Ohm' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'batteryResistance-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with shooterDiameter magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('shooterDiameter').fill('4');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'shooterDiameter-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with shooterDiameter unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectshooterDiameter').click();
-    await page.getByRole('option', { name: 'cm' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'shooterDiameter-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with shooterWeight magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('shooterWeight').fill('2');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'shooterWeight-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with shooterWeight unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectshooterWeight').click();
-    await page.getByRole('option', { name: 'kg' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'shooterWeight-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with shooterTargetSpeed magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('shooterTargetSpeed').fill('2000');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'shooterTargetSpeed-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with shooterTargetSpeed unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectshooterTargetSpeed').click();
-    await page.getByRole('option', { name: 'rpm' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'shooterTargetSpeed-unit-changed.yaml',
-    });
-  });
+  }
 
   test('should match snapshot with flywheelDiameter magnitude changed', async ({
     page,
@@ -246,105 +163,6 @@ test.describe('Flywheel Calculator', () => {
     });
   });
 
-  test('should match snapshot with projectileDiameter magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('projectileDiameter').fill('2');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'projectileDiameter-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with projectileDiameter unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectprojectileDiameter').click();
-    await page.getByRole('option', { name: 'cm' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'projectileDiameter-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with projectileWeight magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('projectileWeight').fill('1');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'projectileWeight-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with projectileWeight unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectprojectileWeight').click();
-    await page.getByRole('option', { name: 'kg' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'projectileWeight-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with ballExitVelocity unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectballExitVelocity').click();
-    await page.getByRole('option', { name: 'm/s' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'ballExitVelocity-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with recoveryTime unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectrecoveryTime').click();
-    await page.getByRole('option', { name: 's', exact: true }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'recoveryTime-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with motor magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('motor').fill('1');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'motor-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with motor unit changed', async ({ page }) => {
-    await page.getByTestId('selectmotor').click();
-    await page.getByRole('option', { name: 'NEO', exact: true }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'motor-unit-changed.yaml',
-    });
-  });
-
   test('should match snapshot with ratio magnitude changed', async ({
     page,
   }) => {
@@ -357,17 +175,6 @@ test.describe('Flywheel Calculator', () => {
       await page.getByTestId('flywheel-main').ariaSnapshot(),
     ).toMatchSnapshot({
       name: 'ratio-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with ratio unit changed', async ({ page }) => {
-    await page.getByTestId('selectratio').click();
-    await page.getByRole('option', { name: 'Step-up' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'ratio-unit-changed.yaml',
     });
   });
 
@@ -399,42 +206,6 @@ test.describe('Flywheel Calculator', () => {
     });
   });
 
-  test('should match snapshot with efficiency changed', async ({ page }) => {
-    await page.getByTestId('efficiency').fill('90');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'efficiency-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with maxAchievableShooterRpm unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectmaxAchievableShooterRpm').click();
-    await page.getByRole('option', { name: 'rpm' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'maxAchievableShooterRpm-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with derivedShooterMoi unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectderivedShooterMoi').click();
-    await page.getByRole('option', { name: 'kg*m2' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'derivedShooterMoi-changed.yaml',
-    });
-  });
-
   test('should match snapshot with derivedFlywheelMoi unit changed', async ({
     page,
   }) => {
@@ -446,54 +217,6 @@ test.describe('Flywheel Calculator', () => {
       await page.getByTestId('flywheel-main').ariaSnapshot(),
     ).toMatchSnapshot({
       name: 'derivedFlywheelMoi-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with kV unit changed', async ({ page }) => {
-    await page.getByTestId('selectkV').click();
-    await page.getByRole('option', { name: 'V*s/rotation' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'kV-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with kA unit changed', async ({ page }) => {
-    await page.getByTestId('selectkA').click();
-    await page.getByRole('option', { name: 'V*s^2/rotation' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'kA-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with spinupTime unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectspinupTime').click();
-    await page.getByRole('option', { name: 's', exact: true }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'spinupTime-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with effectiveMoi unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selecteffectiveMoi').click();
-    await page.getByRole('option', { name: 'kg*m2' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'effectiveMoi-changed.yaml',
     });
   });
 
@@ -509,30 +232,6 @@ test.describe('Flywheel Calculator', () => {
       await page.getByTestId('flywheel-main').ariaSnapshot(),
     ).toMatchSnapshot({
       name: 'shooterMode-compound.yaml',
-    });
-  });
-
-  test('should match snapshot with ballInitialVelocity changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('ballInitialVelocity').fill('5');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'ballInitialVelocity-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with ballInitialSpin changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('ballInitialSpin').fill('100');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('flywheel-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'ballInitialSpin-changed.yaml',
     });
   });
 

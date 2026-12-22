@@ -17,101 +17,89 @@ test.describe('Linear Mechanism Calculator', () => {
     await page.waitForLoadState('networkidle');
   });
 
-  test('should match snapshot with motor magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('motor').fill('2');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'motor-magnitude-changed.yaml',
+  for (const [field, value] of [
+    ['motor', '2'],
+    ['ratio', '5'],
+    ['travelDistance', '10'],
+    ['spoolDiameter', '2'],
+    ['load', '50'],
+    ['statorLimit', '80'],
+    ['supplyLimit', '30'],
+    ['supplyVoltage', '10'],
+    ['angle', '45'],
+    ['batteryResistance', '0.025'],
+  ]) {
+    test(`should match snapshot with ${field} magnitude changed`, async ({
+      page,
+    }) => {
+      await page.getByTestId(field).fill(value);
+      await waitForCalc(page);
+      expect(
+        await page.getByTestId('linear-main').ariaSnapshot(),
+      ).toMatchSnapshot({
+        name: `${field}-magnitude-changed.yaml`,
+      });
     });
-  });
+  }
 
-  test('should match snapshot with motor unit changed', async ({ page }) => {
-    await page.getByTestId('selectmotor').click();
-    await page.getByRole('option', { name: 'NEO', exact: true }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'motor-unit-changed.yaml',
+  for (const [field, value, exact] of [
+    ['motor', 'NEO', true],
+    ['ratio', 'Step-up', false],
+    ['travelDistance', 'ft', false],
+    ['spoolDiameter', 'cm', false],
+    ['load', 'kg', false],
+    ['statorLimit', 'A', false],
+    ['supplyLimit', 'A', false],
+    ['supplyVoltage', 'V', false],
+    ['angle', 'rad', false],
+    ['batteryResistance', 'Ohm', false],
+  ] satisfies [string, string, boolean][]) {
+    test(`should match snapshot with ${field} unit changed`, async ({
+      page,
+    }) => {
+      await page.getByTestId(`select${field}`).click();
+      await page.getByRole('option', { name: value, exact }).click();
+      await waitForCalc(page);
+      expect(
+        await page.getByTestId('linear-main').ariaSnapshot(),
+      ).toMatchSnapshot({
+        name: `${field}-unit-changed.yaml`,
+      });
     });
-  });
+  }
 
-  test('should match snapshot with ratio magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('ratio').fill('5');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'ratio-magnitude-changed.yaml',
+  for (const [field, value, exact] of [
+    ['kV', 'V*s/in', false],
+    ['kA', 'V*s^2/in', false],
+    ['kG', 'V', false],
+    ['stallLoad', 'kg', false],
+    ['timeToGoal', 'min', false],
+  ] satisfies [string, string, boolean][]) {
+    test(`should match snapshot with ${field} unit changed`, async ({
+      page,
+    }) => {
+      await page.getByTestId(`select${field}`).click();
+      await page.getByRole('option', { name: value, exact }).click();
+      await waitForCalc(page);
+      expect(
+        await page.getByTestId('linear-main').ariaSnapshot(),
+      ).toMatchSnapshot({
+        name: `${field}-changed.yaml`,
+      });
     });
-  });
+  }
 
-  test('should match snapshot with ratio unit changed', async ({ page }) => {
-    await page.getByTestId('selectratio').click();
-    await page.getByRole('option', { name: 'Step-up' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'ratio-unit-changed.yaml',
+  for (const [field, value] of [['efficiency', '90']]) {
+    test(`should match snapshot with ${field} changed`, async ({ page }) => {
+      await page.getByTestId(field).fill(value);
+      await waitForCalc(page);
+      expect(
+        await page.getByTestId('linear-main').ariaSnapshot(),
+      ).toMatchSnapshot({
+        name: `${field}-changed.yaml`,
+      });
     });
-  });
-
-  test('should match snapshot with travelDistance magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('travelDistance').fill('10');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'travelDistance-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with travelDistance unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selecttravelDistance').click();
-    await page.getByRole('option', { name: 'ft' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'travelDistance-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with spoolDiameter magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('spoolDiameter').fill('2');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'spoolDiameter-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with spoolDiameter unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectspoolDiameter').click();
-    await page.getByRole('option', { name: 'cm' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'spoolDiameter-unit-changed.yaml',
-    });
-  });
+  }
 
   test('should match snapshot with an HTD spool of 22 teeth', async ({
     page,
@@ -145,162 +133,6 @@ test.describe('Linear Mechanism Calculator', () => {
     await expect(page.getByTestId('spoolPitchDiameter')).toHaveValue('2.160');
   });
 
-  test('should match snapshot with load magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('load').fill('50');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'load-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with load unit changed', async ({ page }) => {
-    await page.getByTestId('selectload').click();
-    await page.getByRole('option', { name: 'kg' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'load-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with statorLimit magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('statorLimit').fill('80');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'statorLimit-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with statorLimit unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectstatorLimit').click();
-    await page.getByRole('option', { name: 'A' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'statorLimit-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with supplyLimit magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('supplyLimit').fill('30');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'supplyLimit-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with supplyLimit unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectsupplyLimit').click();
-    await page.getByRole('option', { name: 'A' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'supplyLimit-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with supplyVoltage magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('supplyVoltage').fill('10');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'supplyVoltage-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with supplyVoltage unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectsupplyVoltage').click();
-    await page.getByRole('option', { name: 'V' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'supplyVoltage-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with angle magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('angle').fill('45');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'angle-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with angle unit changed', async ({ page }) => {
-    await page.getByTestId('selectangle').click();
-    await page.getByRole('option', { name: 'rad' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'angle-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with batteryResistance magnitude changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('batteryResistance').fill('0.025');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'batteryResistance-magnitude-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with batteryResistance unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectbatteryResistance').click();
-    await page.getByRole('option', { name: 'Ohm' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'batteryResistance-unit-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with efficiency changed', async ({ page }) => {
-    await page.getByTestId('efficiency').fill('90');
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'efficiency-changed.yaml',
-    });
-  });
-
   test('should match snapshot with cascade toggled', async ({ page }) => {
     await page.getByTestId('cascade').click();
     await waitForCalc(page);
@@ -308,65 +140,6 @@ test.describe('Linear Mechanism Calculator', () => {
       await page.getByTestId('linear-main').ariaSnapshot(),
     ).toMatchSnapshot({
       name: 'cascade-toggled.yaml',
-    });
-  });
-
-  test('should match snapshot with kV unit changed', async ({ page }) => {
-    await page.getByTestId('selectkV').click();
-    await page.getByRole('option', { name: 'V*s/in' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'kV-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with kA unit changed', async ({ page }) => {
-    await page.getByTestId('selectkA').click();
-    await page.getByRole('option', { name: 'V*s^2/in' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'kA-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with kG unit changed', async ({ page }) => {
-    await page.getByTestId('selectkG').click();
-    await page.getByRole('option', { name: 'V' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'kG-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with stallLoad unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selectstallLoad').click();
-    await page.getByRole('option', { name: 'kg' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'stallLoad-changed.yaml',
-    });
-  });
-
-  test('should match snapshot with timeToGoal unit changed', async ({
-    page,
-  }) => {
-    await page.getByTestId('selecttimeToGoal').click();
-    await page.getByRole('option', { name: 'min' }).click();
-    await waitForCalc(page);
-    expect(
-      await page.getByTestId('linear-main').ariaSnapshot(),
-    ).toMatchSnapshot({
-      name: 'timeToGoal-changed.yaml',
     });
   });
 
