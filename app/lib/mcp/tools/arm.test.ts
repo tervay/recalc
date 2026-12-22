@@ -61,7 +61,7 @@ describe('arm tool', () => {
     ],
     [
       'ratio-magnitude-changed',
-      { reduction: 200 },
+      { ratio: 200 },
       [
         [timeUp, 0.524, 's'],
         [timeDown, 0.518, 's'],
@@ -83,7 +83,7 @@ describe('arm tool', () => {
     ],
     [
       'load-magnitude-changed',
-      { load: { value: 15, unit: 'lb' } },
+      { load: { value: 15, unit: 'lbs' } },
       [
         [timeUp, 0.34, 's'],
         [timeDown, 0.306, 's'],
@@ -95,7 +95,7 @@ describe('arm tool', () => {
     ],
     [
       'maxAngle-magnitude-changed',
-      { maxAngleDegrees: 135 },
+      { maxAngle: { value: 135, unit: 'deg' } },
       [
         [timeUp, 0.411, 's'],
         [timeDown, 0.406, 's'],
@@ -103,7 +103,7 @@ describe('arm tool', () => {
     ],
     [
       'qPosition-magnitude-changed',
-      { control: { positionToleranceDeg: 5 } },
+      { qPosition: { value: 5, unit: 'deg' } },
       [
         [kP, 27.997, 'V/rad'],
         [kD, 1.664, 'V*s/rad'],
@@ -134,8 +134,8 @@ describe('arm tool', () => {
   it('warns when the arm cannot reach the goal in the simulated time', async () => {
     const result = await run({
       motor: { name: 'NEO', quantity: 1 },
-      reduction: 5,
-      load: { value: 20, unit: 'lb' },
+      ratio: 5,
+      load: { value: 20, unit: 'lbs' },
     });
     expect(result.up.reachedGoal).toBe(false);
     expect(result.warnings.join(' ')).toContain('did not reach');
@@ -144,9 +144,9 @@ describe('arm tool', () => {
   it('links to the page with the same setup', async () => {
     const result = await run({
       motor: { name: 'NEO Vortex', quantity: 2 },
-      reduction: 60,
+      ratio: 60,
       armLength: { value: 30, unit: 'in' },
-      maxAngleDegrees: 110,
+      maxAngle: { value: 110, unit: 'deg' },
     });
     const url = new URL(result.link);
     expect(url.pathname).toBe(armCalculator.path);
@@ -165,17 +165,16 @@ describe('arm tool', () => {
       { motor: { name: 'Warp Drive', quantity: 1 } },
       z.ZodError,
     ],
-    ['zero efficiency', { efficiencyPercent: 0 }, z.ZodError],
-    ['a zero reduction', { reduction: 0 }, z.ZodError],
-    ['zero load', { load: { value: 0, unit: 'lb' } }, ToolInputError],
-    [
-      'a zero arm length',
-      { armLength: { value: 0, unit: 'in' } },
-      ToolInputError,
-    ],
+    ['zero efficiency', { efficiency: 0 }, z.ZodError],
+    ['a zero ratio', { ratio: 0 }, z.ZodError],
+    ['zero load', { load: { value: 0, unit: 'lbs' } }, z.ZodError],
+    ['a zero arm length', { armLength: { value: 0, unit: 'in' } }, z.ZodError],
     [
       'a max angle at or below the min angle',
-      { minAngleDegrees: 90, maxAngleDegrees: 45 },
+      {
+        minAngle: { value: 90, unit: 'deg' },
+        maxAngle: { value: 45, unit: 'deg' },
+      },
       ToolInputError,
     ],
   ])('rejects %s', async (_, input, errorType) => {

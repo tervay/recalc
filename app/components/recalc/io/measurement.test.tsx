@@ -581,6 +581,50 @@ describe('MeasurementInput', () => {
     });
   });
 
+  // A zero here would divide downstream and spread NaN through the page.
+  describe('validate', () => {
+    const POSITIVE = 'Must be greater than 0 in.';
+    const validate = (m: Measurement) =>
+      m.to('in').scalar > 0 ? undefined : POSITIVE;
+
+    it('keeps a rejected value from the setter', async () => {
+      const { setValue, user } = renderInput({
+        value: new Measurement(12, 'in'),
+        label: LABEL,
+        validate,
+      });
+      await user.clear(numberField(LABEL));
+      await user.type(numberField(LABEL), '0');
+      expect(setValue).not.toHaveBeenCalled();
+    });
+
+    it('shows why the value was rejected', async () => {
+      const { user } = renderStatefulInput({
+        initial: new Measurement(12, 'in'),
+        label: LABEL,
+        validate,
+      });
+      await user.clear(numberField(LABEL));
+      await user.type(numberField(LABEL), '0');
+      expect(numberField(LABEL).getAttribute('aria-invalid')).toBe('true');
+      await user.hover(screen.getByTestId('measurement-input-warning'));
+      expect(await screen.findByText(POSITIVE)).toBeTruthy();
+    });
+
+    it('passes a valid value on after a rejected one', async () => {
+      const { setValue, user } = renderInput({
+        value: new Measurement(12, 'in'),
+        label: LABEL,
+        validate,
+      });
+      await user.clear(numberField(LABEL));
+      await user.type(numberField(LABEL), '0');
+      await user.clear(numberField(LABEL));
+      await user.type(numberField(LABEL), '7');
+      expect(reading(lastWrite(setValue))).toEqual({ scalar: 7, unit: 'in' });
+    });
+  });
+
   describe('testId', () => {
     it('applies the testId to the input', () => {
       renderInput({

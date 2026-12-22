@@ -169,6 +169,44 @@ describe('NumberInput', () => {
     // would pin the environment rather than the component.
   });
 
+  // A zero here would divide downstream and spread NaN through the page.
+  describe('validate', () => {
+    const POSITIVE = 'Must be greater than 0.';
+    const validate = (n: number) => (n > 0 ? undefined : POSITIVE);
+
+    it('keeps a rejected value from the setter', async () => {
+      const { setValue, user } = renderNumber({
+        value: 12,
+        label: LABEL,
+        validate,
+      });
+      await user.clear(numberField(LABEL));
+      await user.type(numberField(LABEL), '0');
+      expect(setValue).not.toHaveBeenCalledWith(0);
+    });
+
+    it('shows why the value was rejected', async () => {
+      const { user } = renderStateful({ initial: 12, label: LABEL, validate });
+      await user.clear(numberField(LABEL));
+      await user.type(numberField(LABEL), '0');
+      expect(numberField(LABEL).getAttribute('aria-invalid')).toBe('true');
+      await user.hover(screen.getByTestId('number-input-warning'));
+      expect(await screen.findByText(POSITIVE)).toBeTruthy();
+    });
+
+    it('passes a valid value on after a rejected one', async () => {
+      const { setValue, user } = renderNumber({
+        value: 12,
+        label: LABEL,
+        validate,
+      });
+      await user.clear(numberField(LABEL));
+      await user.type(numberField(LABEL), '0');
+      await user.type(numberField(LABEL), '7');
+      expect(setValue).toHaveBeenLastCalledWith(7);
+    });
+  });
+
   // An emptied box reads as 0 downstream, but the box itself stays empty: the
   // text the user is editing is never overwritten by a value that already means
   // the same thing. Otherwise clearing a field would immediately refill it with

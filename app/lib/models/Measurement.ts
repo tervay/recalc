@@ -131,6 +131,19 @@ export default class Measurement extends Model {
     return [];
   }
 
+  /**
+   * `Qty` re-spells some units as it parses them: `in^2` comes back as `in2`,
+   * and `hr` as `h`. This gives the spelling a unit list uses for `m`'s unit,
+   * so a dropdown or enum built from that list contains it.
+   */
+  static choiceFor(m: Measurement, choices = Measurement.choices(m)): string {
+    const parsed = m.units();
+    return (
+      choices.find((choice) => new Measurement(1, choice).units() === parsed) ??
+      parsed
+    );
+  }
+
   add(m: Operand): Measurement {
     if (m instanceof Measurement) {
       return Measurement.fromQty(this.innerQty.add(m.innerQty));
