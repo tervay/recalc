@@ -12,6 +12,7 @@ import { RatioInput } from '~/components/recalc/io/ratio';
 import { SwerveQuickSet } from '~/components/recalc/swerveQuickSet';
 import { WheelTable } from '~/components/recalc/wheelTable';
 import { Button } from '~/components/ui/button';
+import { fieldProps, outputProps } from '~/lib/calculators';
 import { intakeCalculator } from '~/lib/calculators/intake';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
@@ -154,25 +155,19 @@ export default function Intake() {
               <IOLine>
                 <MeasurementInput
                   stateHook={[rollerDiameter, setRollerDiameter]}
-                  label="Roller Diameter"
-                  tooltip="Diameter of the roller wheels/drum/etc that is moving the game piece."
-                  testId="rollerDiameter"
+                  {...fieldProps(intakeCalculator, 'rollerDiameter')}
                   labelAbove
                 />
                 <MeasurementInput
                   stateHook={[travelDistance, setTravelDistance]}
-                  label="Travel Distance"
-                  tooltip="Distance the game piece is intended to travel across the intake."
-                  testId="travelDistance"
+                  {...fieldProps(intakeCalculator, 'travelDistance')}
                   labelAbove
                 />
               </IOLine>
               <IOLine>
                 <MeasurementInput
                   stateHook={[statorCurrentLimit, setStatorCurrentLimit]}
-                  label="Stator Current Limit"
-                  tooltip="The maximum current the stator can draw."
-                  testId="statorCurrentLimit"
+                  {...fieldProps(intakeCalculator, 'statorCurrentLimit')}
                   labelAbove
                 />
               </IOLine>
@@ -191,9 +186,7 @@ export default function Intake() {
               <IOLine>
                 <MeasurementInput
                   stateHook={[drivetrainSpeed, setDrivetrainSpeed]}
-                  label="Drivetrain Speed"
-                  tooltip="The floor speed of your drivetrain."
-                  testId="drivetrainSpeed"
+                  {...fieldProps(intakeCalculator, 'drivetrainSpeed')}
                   labelAbove
                 />
               </IOLine>
@@ -277,22 +270,16 @@ export default function Intake() {
           <IOLine>
             <MeasurementOutput
               state={surfaceSpeed}
-              label="Linear Speed"
-              tooltip="Surface speed of the wheels moving the game piece."
-              defaultUnit="ft/s"
+              {...outputProps(intakeCalculator, 'surfaceSpeed')}
               roundTo={1}
-              testId="surfaceSpeed"
             />
           </IOLine>
 
           <IOLine>
             <MeasurementOutput
               state={timeToGoal}
-              label="Time to Goal"
-              tooltip="Time required for the game piece to travel the distance specified."
-              defaultUnit="s"
+              {...outputProps(intakeCalculator, 'timeToGoal')}
               roundTo={2}
-              testId="timeToGoal"
             />
           </IOLine>
 

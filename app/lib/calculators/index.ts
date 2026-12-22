@@ -34,7 +34,7 @@ export type Calculator<M extends ParserMap = ParserMap> = {
 };
 
 /** A result the page shows and the tool returns, in the unit both report. */
-export type Output = { label: string; unit: string };
+export type Output = { label: string; unit: string; description?: string };
 
 type Fields = Record<string, Field>;
 type ParamsOf<F extends Fields> = { [K in keyof F]: F[K]['parser'] };
@@ -90,6 +90,6 @@ export function outputProps<
   O extends Record<string, Output>,
   K extends keyof O & string,
 >(calculator: { outputs: O }, key: K) {
-  const { label, unit } = calculator.outputs[key];
-  return { label, defaultUnit: unit, testId: key };
+  const { label, unit, description } = calculator.outputs[key];
+  return { label, defaultUnit: unit, tooltip: description, testId: key };
 }

@@ -1,4 +1,4 @@
-import * as z from 'zod';
+import type * as z from 'zod';
 
 import { intakeCalculator } from '~/lib/calculators/intake';
 import {
@@ -6,106 +6,19 @@ import {
   calculateLinearSurfaceSpeed,
   calculateRecommendedRatio,
 } from '~/lib/math/intake';
-import {
-  calculatorLink,
-  lengthSchema,
-  motorDefault,
-  quantityDefault,
-  toMeasurement,
-} from '~/lib/mcp/io';
-import { defineCalculatorTool, ToolInputError } from '~/lib/mcp/tool';
-import Measurement from '~/lib/models/Measurement';
-import Motor, { ALL_MOTORS } from '~/lib/models/Motor';
-import Ratio, { RatioType } from '~/lib/models/Ratio';
+import { calculatorLink, calculatorSchema, out, round } from '~/lib/mcp/io';
+import { defineCalculatorTool } from '~/lib/mcp/tool';
 
-const MOTOR_NAMES = ALL_MOTORS.map((m) => m.name);
-const DECIMALS = 4;
-const PAGE = intakeCalculator.params;
+const OUT = intakeCalculator.outputs;
 
-const speedSchema = z.object({
-  value: z.number().finite(),
-  unit: z.enum(['in/s', 'ft/s', 'm/s']),
+// The drive motor only helps the page fill in drivetrainSpeed.
+export const intakeInputSchema = calculatorSchema(intakeCalculator).omit({
+  driveMotor: true,
 });
 
-export const intakeInputSchema = z.object({
-  motor: z
-    .object({
-      name: z.enum(MOTOR_NAMES),
-      quantity: z.int().min(1).max(12),
-    })
-    .default(motorDefault(PAGE.motor.defaultValue))
-    .meta({ description: 'Motor model and how many drive the rollers' }),
-  reduction: z
-    .number()
-    .positive()
-    .default(PAGE.ratio.defaultValue.asNumber())
-    .meta({
-      description:
-        'Motor turns per roller turn. Above 1 is a reduction, below 1 an overdrive.',
-    }),
-  rollerDiameter: lengthSchema
-    .default(quantityDefault(PAGE.rollerDiameter.defaultValue, 'in'))
-    .meta({
-      description: 'Diameter of the wheels or drum moving the game piece',
-    }),
-  travelDistance: lengthSchema
-    .default(quantityDefault(PAGE.travelDistance.defaultValue, 'in'))
-    .meta({
-      description: 'Distance the game piece travels through the intake',
-    }),
-  drivetrainSpeed: speedSchema
-    .default(quantityDefault(PAGE.drivetrainSpeed.defaultValue, 'ft/s'))
-    .meta({
-      description:
-        'Floor speed of the drivetrain. Recommended ratios spin the roller surface at twice this speed.',
-    }),
-  statorLimitAmps: z
-    .number()
-    .positive()
-    .default(PAGE.statorCurrentLimit.defaultValue.to('A').scalar)
-    .meta({ description: 'Stator current limit per motor' }),
-});
-
-type Input = z.output<typeof intakeInputSchema>;
-
-const round = (value: number) => Number(value.toFixed(DECIMALS));
-
-function out(m: Measurement, unit: string) {
-  const value = round(m.to(unit).scalar);
-  if (!Number.isFinite(value)) {
-    throw new ToolInputError(
-      'The inputs produced an undefined result; check for zero or extreme values.',
-    );
-  }
-  return { value, unit };
-}
-
-const toRatio = (turns: number) =>
-  turns >= 1
-    ? new Ratio(turns, RatioType.REDUCTION)
-    : new Ratio(1 / turns, RatioType.STEP_UP);
-
-export function intake(input: Input) {
-  const motor = Motor.fromName(input.motor.name, input.motor.quantity);
-  const ratio = toRatio(input.reduction);
-  const rollerDiameter = toMeasurement(input.rollerDiameter);
-  const travelDistance = toMeasurement(input.travelDistance);
-  const drivetrainSpeed = new Measurement(
-    input.drivetrainSpeed.value,
-    input.drivetrainSpeed.unit,
-  );
-  const statorCurrentLimit = new Measurement(input.statorLimitAmps, 'A');
-
-  // The page shows 0 for these; an agent could take 0 as a real answer.
-  if (!(rollerDiameter.to('in').scalar > 0)) {
-    throw new ToolInputError('The roller diameter must be positive.');
-  }
-  if (!(travelDistance.to('in').scalar > 0)) {
-    throw new ToolInputError('The travel distance must be positive.');
-  }
-  if (!(drivetrainSpeed.to('ft/s').scalar > 0)) {
-    throw new ToolInputError('The drivetrain speed must be positive.');
-  }
+export function intake(input: z.output<typeof intakeInputSchema>) {
+  const { motor, ratio, rollerDiameter, travelDistance, drivetrainSpeed } =
+    input;
 
   const surfaceSpeed = calculateLinearSurfaceSpeed(
     motor,
@@ -118,7 +31,7 @@ export function intake(input: Input) {
     drivetrainSpeed,
     rollerDiameter,
     motor,
-    statorCurrentLimit,
+    input.statorCurrentLimit,
   )
     .toSorted((a, b) => b.stallTorque.sub(a.stallTorque).baseScalar)
     .map((r) => ({
@@ -127,18 +40,9 @@ export function intake(input: Input) {
       stallTorque: out(r.stallTorque, 'N*m'),
     }));
 
-  const link = calculatorLink(intakeCalculator, {
-    motor,
-    ratio,
-    rollerDiameter,
-    travelDistance,
-    drivetrainSpeed,
-    statorCurrentLimit,
-  });
-
   return {
-    surfaceSpeed: out(surfaceSpeed, 'ft/s'),
-    timeToGoal: out(timeToGoal, 's'),
+    surfaceSpeed: out(surfaceSpeed, OUT.surfaceSpeed.unit),
+    timeToGoal: out(timeToGoal, OUT.timeToGoal.unit),
     recommendedReductionForMotor: round(
       calculateRecommendedRatio(
         motor,
@@ -147,7 +51,7 @@ export function intake(input: Input) {
       ).asNumber(),
     ),
     recommendedRatios,
-    link,
+    link: calculatorLink(intakeCalculator, input),
   };
 }
 
