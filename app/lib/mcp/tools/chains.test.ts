@@ -10,9 +10,9 @@ const run = (input: object) =>
 
 const BASE = {
   pitch: { value: 0.25, unit: 'in' },
-  sprocket1Teeth: 20,
-  sprocket2Teeth: 30,
-  targetCenter: { value: 10, unit: 'in' },
+  p1Teeth: 20,
+  p2Teeth: 30,
+  desiredCenter: { value: 10, unit: 'in' },
 };
 
 describe('chains tool', () => {
@@ -32,7 +32,7 @@ describe('chains tool', () => {
   });
 
   it('reports lengths in the target center unit', () => {
-    const result = run({ targetCenter: { value: 254, unit: 'mm' } });
+    const result = run({ desiredCenter: { value: 254, unit: 'mm' } });
     expect(result.options.map((o) => o.links)).toEqual([104, 106]);
     expect(result.options[1]?.centerDistance.unit).toBe('mm');
     expect(result.options[1]?.centerDistance.value).toBeCloseTo(256.977, 2);
@@ -40,9 +40,9 @@ describe('chains tool', () => {
 
   it('drops an option that would overlap the sprockets', () => {
     const result = run({
-      sprocket1Teeth: 16,
-      sprocket2Teeth: 16,
-      targetCenter: { value: 1.3, unit: 'in' },
+      p1Teeth: 16,
+      p2Teeth: 16,
+      desiredCenter: { value: 1.3, unit: 'in' },
     });
     expect(result.options).toEqual([
       {
@@ -56,7 +56,7 @@ describe('chains tool', () => {
   });
 
   it('rejects a target center smaller than the sprockets allow', () => {
-    expect(() => run({ targetCenter: { value: 0.1, unit: 'in' } })).toThrow(
+    expect(() => run({ desiredCenter: { value: 0.1, unit: 'in' } })).toThrow(
       ToolInputError,
     );
   });

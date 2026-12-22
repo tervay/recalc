@@ -1,60 +1,37 @@
-import * as z from 'zod';
+import type * as z from 'zod';
 
 import { chainsCalculator } from '~/lib/calculators/chains';
 import { calculateCenters } from '~/lib/math/chains';
 import {
   calculatorLink,
+  calculatorSchema,
   closestToTarget,
-  lengthSchema,
-  quantityDefault,
-  teethSchema,
-  toLength,
-  toMeasurement,
+  out,
 } from '~/lib/mcp/io';
 import { defineCalculatorTool, ToolInputError } from '~/lib/mcp/tool';
 import { sprocketPitchDiameter } from '~/lib/models/Sprocket';
 
-const PAGE = chainsCalculator.params;
-
-export const chainsInputSchema = z.object({
-  pitch: lengthSchema
-    .default(quantityDefault(PAGE.pitch.defaultValue, 'in'))
-    .meta({ description: 'Chain pitch. #25 is 0.25 in, #35 is 0.375 in.' }),
-  sprocket1Teeth: teethSchema('Teeth on the first sprocket'),
-  sprocket2Teeth: teethSchema('Teeth on the second sprocket'),
-  targetCenter: lengthSchema.meta({
-    description: 'Desired center-to-center distance. Results use its unit.',
-  }),
-  extraCenter: lengthSchema.optional().meta({
-    description: 'Extra center distance added for tensioning or chain stretch',
-  }),
-  allowHalfLinks: z
-    .boolean()
-    .default(PAGE.allowHalfLinks.defaultValue)
-    .meta({ description: 'Allow odd link counts (needs a half link)' }),
-});
+export const chainsInputSchema = calculatorSchema(chainsCalculator);
 
 export function chains(input: z.output<typeof chainsInputSchema>) {
-  const unit = input.targetCenter.unit;
-  const pitch = toMeasurement(input.pitch);
-  const targetCenter = toMeasurement(input.targetCenter);
-  const extraCenter = toMeasurement(input.extraCenter ?? { value: 0, unit });
+  const { pitch, p1Teeth, p2Teeth, desiredCenter } = input;
+  const unit = desiredCenter.units();
 
-  const minimumCenter = sprocketPitchDiameter(pitch, input.sprocket1Teeth)
-    .add(sprocketPitchDiameter(pitch, input.sprocket2Teeth))
+  const minimumCenter = sprocketPitchDiameter(pitch, p1Teeth)
+    .add(sprocketPitchDiameter(pitch, p2Teeth))
     .div(2);
-  if (targetCenter.lt(minimumCenter)) {
+  if (desiredCenter.lt(minimumCenter)) {
     throw new ToolInputError(
-      `Target center must be at least ${toLength(minimumCenter, unit).value} ${unit} for these sprockets.`,
+      `Desired center must be at least ${out(minimumCenter, unit).value} ${unit} for these sprockets.`,
     );
   }
 
   const result = calculateCenters(
     pitch,
-    input.sprocket1Teeth,
-    input.sprocket2Teeth,
-    targetCenter,
-    extraCenter,
+    p1Teeth,
+    p2Teeth,
+    desiredCenter,
+    input.extraCenter,
     input.allowHalfLinks,
   );
   const options = (['smaller', 'larger'] as const)
@@ -62,8 +39,8 @@ export function chains(input: z.output<typeof chainsInputSchema>) {
     .map((choice) => ({
       choice,
       links: result[choice].links,
-      centerDistance: toLength(result[choice].distance, unit),
-      differenceFromTarget: toLength(result[choice].differenceFromTarget, unit),
+      centerDistance: out(result[choice].distance, unit),
+      differenceFromTarget: out(result[choice].differenceFromTarget, unit),
     }));
   if (options.length === 0) {
     throw new ToolInputError('No chain fits these sprockets at this center.');
@@ -72,14 +49,7 @@ export function chains(input: z.output<typeof chainsInputSchema>) {
   return {
     options,
     recommended: closestToTarget(options),
-    link: calculatorLink(chainsCalculator, {
-      pitch,
-      p1Teeth: input.sprocket1Teeth,
-      p2Teeth: input.sprocket2Teeth,
-      desiredCenter: targetCenter,
-      extraCenter,
-      allowHalfLinks: input.allowHalfLinks,
-    }),
+    link: calculatorLink(chainsCalculator, input),
   };
 }
 

@@ -15,6 +15,7 @@ import { SprocketTable } from '~/components/recalc/sprocketTable';
 import { Button } from '~/components/ui/button';
 import { ButtonGroup } from '~/components/ui/button-group';
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
+import { fieldProps, outputProps } from '~/lib/calculators';
 import { chainsCalculator } from '~/lib/calculators/chains';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
@@ -150,7 +151,7 @@ export default function Chains() {
               <SectionLabel>Parameters</SectionLabel>
               <BooleanInput
                 stateHook={[allowHalfLinks, setAllowHalfLinks]}
-                label="Allow Half Links"
+                label={chainsCalculator.fields.allowHalfLinks.label}
               />
             </div>
             <div className="flex flex-col gap-y-3">
@@ -179,22 +180,19 @@ export default function Chains() {
               <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-x-4 gap-y-3">
                 <MeasurementInput
                   stateHook={[pitch, setPitch]}
-                  label="Pitch"
-                  testId="pitch"
+                  {...fieldProps(chainsCalculator, 'pitch')}
                   labelAbove
                 />
               </div>
               <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-x-4 gap-y-3">
                 <MeasurementInput
                   stateHook={[desiredCenter, setDesiredCenter]}
-                  label="Desired Center"
-                  testId="desiredCenter"
+                  {...fieldProps(chainsCalculator, 'desiredCenter')}
                   labelAbove
                 />
                 <MeasurementInput
                   stateHook={[extraCenter, setExtraCenter]}
-                  label="Extra Center"
-                  testId="extraCenter"
+                  {...fieldProps(chainsCalculator, 'extraCenter')}
                   labelAbove
                 />
               </div>
@@ -205,12 +203,14 @@ export default function Chains() {
             <SprocketCard
               title="Sprocket 1"
               teethHook={[p1Teeth, setP1Teeth]}
+              teethField="p1Teeth"
               pitchDiameter={p1PitchDiameter}
               testPrefix="p1"
             />
             <SprocketCard
               title="Sprocket 2"
               teethHook={[p2Teeth, setP2Teeth]}
+              teethField="p2Teeth"
               pitchDiameter={p2PitchDiameter}
               testPrefix="p2"
             />
@@ -246,11 +246,13 @@ export default function Chains() {
 function SprocketCard({
   title,
   teethHook,
+  teethField,
   pitchDiameter,
   testPrefix,
 }: {
   title: string;
   teethHook: StateHook<number>;
+  teethField: 'p1Teeth' | 'p2Teeth';
   pitchDiameter: Measurement;
   testPrefix: string;
 }) {
@@ -264,15 +266,13 @@ function SprocketCard({
       <CardContent className="flex flex-col gap-y-2 px-4">
         <NumberInput
           stateHook={teethHook}
-          label="Teeth"
-          testId={`${testPrefix}Teeth`}
+          {...fieldProps(chainsCalculator, teethField)}
           min={1}
           labelAbove
         />
         <MeasurementDisplayOutput
           state={pitchDiameter}
-          label="Pitch Diameter"
-          defaultUnit="in"
+          {...outputProps(chainsCalculator, 'pitchDiameter')}
           testId={`${testPrefix}PitchDiameter`}
         />
       </CardContent>
@@ -314,16 +314,14 @@ function ChainResultCard({
           />
           <MeasurementDisplayOutput
             state={result.distance}
-            label="Center Distance"
-            defaultUnit="in"
+            {...outputProps(chainsCalculator, 'centerDistance')}
             testId={`${testPrefix}Distance`}
           />
         </div>
         <div className="grid grid-cols-2 items-baseline gap-x-2 gap-y-1 px-3">
           <MeasurementDisplayOutput
             state={result.differenceFromTarget}
-            label="Error"
-            defaultUnit="in"
+            {...outputProps(chainsCalculator, 'error')}
             testId={`${testPrefix}DiffFromTarget`}
             compact
           />
