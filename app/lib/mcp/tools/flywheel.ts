@@ -18,8 +18,14 @@ import {
   maxShooterSpeed,
   sphereMOI,
 } from '~/lib/math/flywheelModel';
-import { optimizeConfiguration } from '~/lib/math/flywheelOptimizer';
-import { calculatorLink, lengthSchema, toMeasurement } from '~/lib/mcp/io';
+import {
+  calculatorLink,
+  downsample,
+  lengthSchema,
+  motorDefault,
+  quantityDefault,
+  toMeasurement,
+} from '~/lib/mcp/io';
 import { defineCalculatorTool, ToolInputError } from '~/lib/mcp/tool';
 import Measurement from '~/lib/models/Measurement';
 import Motor, { ALL_MOTORS, nominalVoltage } from '~/lib/models/Motor';
@@ -46,8 +52,13 @@ const speedSchema = z.object({
   value: z.number().finite(),
   unit: z.enum(['ft/s', 'm/s']),
 });
-const turnsSchema = (description: string) =>
-  z.number().positive().default(1).meta({ description });
+const PAGE = flywheelCalculator.params;
+const BALL_SPIN_RPM = PAGE.ballInitialSpin.defaultValue.to('rpm').scalar;
+const MODES = ['single-hooded', 'dual-shooter', 'compound'] as const;
+const modeSchema = z.enum(MODES);
+
+const turnsSchema = (description: string, pageDefault: Ratio) =>
+  z.number().positive().default(pageDefault.asNumber()).meta({ description });
 
 const wheelSchema = z.object({
   diameter: lengthSchema,
@@ -61,49 +72,69 @@ export const flywheelInputSchema = z.object({
       name: z.enum(MOTOR_NAMES),
       quantity: z.int().min(1).max(12),
     })
-    .default({ name: 'Kraken X60 (FOC)', quantity: 2 })
+    .default(motorDefault(PAGE.motor.defaultValue))
     .meta({ description: 'Motor model and how many drive the shooter' }),
-  reduction: z.number().positive().default(1).meta({
-    description:
-      'Motor turns per shooter-wheel turn. Above 1 is a reduction, below 1 an overdrive.',
-  }),
-  targetSpeedRpm: z.number().positive().default(3000).meta({
-    description: 'Shooter-wheel speed to spin up to, in rpm',
-  }),
+  reduction: z
+    .number()
+    .positive()
+    .default(PAGE.ratio.defaultValue.asNumber())
+    .meta({
+      description:
+        'Motor turns per shooter-wheel turn. Above 1 is a reduction, below 1 an overdrive.',
+    }),
+  targetSpeedRpm: z
+    .number()
+    .positive()
+    .default(PAGE.shooterTargetSpeed.defaultValue.to('rpm').scalar)
+    .meta({
+      description: 'Shooter-wheel speed to spin up to, in rpm',
+    }),
   statorLimitAmps: z
     .number()
     .positive()
-    .default(80)
+    .default(PAGE.statorLimit.defaultValue.to('A').scalar)
     .meta({ description: 'Stator current limit per motor' }),
   supplyLimitAmps: z
     .number()
     .positive()
-    .default(60)
+    .default(PAGE.supplyLimit.defaultValue.to('A').scalar)
     .meta({ description: 'Supply current limit per motor' }),
-  supplyVoltage: z.number().positive().default(12.6).meta({
-    description: 'Battery voltage at rest, in volts',
-  }),
-  batteryResistanceOhms: z.number().nonnegative().default(0.015),
-  efficiencyPercent: z.number().positive().max(100).default(100).meta({
-    description: 'Drivetrain efficiency from motor to shooter wheel',
-  }),
-  mode: z
-    .enum(['single-hooded', 'dual-shooter', 'compound'])
-    .default('single-hooded')
+  supplyVoltage: z
+    .number()
+    .positive()
+    .default(PAGE.supplyVoltage.defaultValue.to('V').scalar)
+    .meta({
+      description: 'Battery voltage at rest, in volts',
+    }),
+  batteryResistanceOhms: z
+    .number()
+    .nonnegative()
+    .default(PAGE.batteryResistance.defaultValue.to('Ohm').scalar),
+  efficiencyPercent: z
+    .number()
+    .positive()
+    .max(100)
+    .default(PAGE.efficiency.defaultValue)
+    .meta({
+      description: 'Drivetrain efficiency from motor to shooter wheel',
+    }),
+  mode: modeSchema
+    .default(modeSchema.parse(PAGE.shooterMode.defaultValue))
     .meta({
       description:
         'single-hooded: one wheel and a hood. dual-shooter: two wheels on opposite sides of the ball. compound: two wheels on the same side.',
     }),
   shooter: wheelSchema
     .default({
-      diameter: { value: 4, unit: 'in' },
-      weight: { value: 1, unit: 'lb' },
+      diameter: quantityDefault(PAGE.shooterDiameter.defaultValue, 'in'),
+      weight: quantityDefault(PAGE.shooterWeight.defaultValue, 'lb'),
     })
     .meta({ description: 'The wheel that touches the ball' }),
   secondaryShooter: wheelSchema
     .extend({
       shooterTurnsPerSecondaryTurn: turnsSchema(
         'Shooter-wheel turns per secondary-wheel turn',
+        PAGE.secondaryShooterToShooterRatio.defaultValue,
       ),
     })
     .optional()
@@ -115,6 +146,7 @@ export const flywheelInputSchema = z.object({
     .extend({
       shooterTurnsPerFlywheelTurn: turnsSchema(
         'Shooter-wheel turns per flywheel turn',
+        PAGE.flywheelToShooterRatio.defaultValue,
       ),
     })
     .optional()
@@ -127,12 +159,12 @@ export const flywheelInputSchema = z.object({
       weight: massSchema,
       moi: moiSchema.optional(),
       initialVelocity: speedSchema.optional(),
-      initialSpinRpm: z.number().finite().default(0),
+      initialSpinRpm: z.number().finite().default(BALL_SPIN_RPM),
     })
     .default({
-      diameter: { value: 5, unit: 'in' },
-      weight: { value: 0.5, unit: 'lb' },
-      initialSpinRpm: 0,
+      diameter: quantityDefault(PAGE.projectileDiameter.defaultValue, 'in'),
+      weight: quantityDefault(PAGE.projectileWeight.defaultValue, 'lb'),
+      initialSpinRpm: BALL_SPIN_RPM,
     })
     .meta({
       description:
@@ -140,24 +172,28 @@ export const flywheelInputSchema = z.object({
     }),
   control: z
     .object({
-      velocityToleranceRpm: z.number().positive().default(50),
-      maxVoltage: z.number().positive().default(12),
-      sensorDelayMs: z.number().nonnegative().default(1),
-      loopPeriodMs: z.number().positive().default(1),
+      velocityToleranceRpm: z
+        .number()
+        .positive()
+        .default(PAGE.qVelocity.defaultValue.to('rpm').scalar),
+      maxVoltage: z
+        .number()
+        .positive()
+        .default(PAGE.rVolts.defaultValue.to('V').scalar),
+      sensorDelayMs: z
+        .number()
+        .nonnegative()
+        .default(PAGE.sensorDelay.defaultValue.to('ms').scalar),
+      loopPeriodMs: z
+        .number()
+        .positive()
+        .default(PAGE.feedbackDt.defaultValue.to('ms').scalar),
     })
-    .default({
-      velocityToleranceRpm: 50,
-      maxVoltage: 12,
-      sensorDelayMs: 1,
-      loopPeriodMs: 1,
-    })
+    // Parse {} so the field defaults above fill in.
+    .prefault({})
     .meta({
       description: 'LQR tuning inputs for the feedback kP',
     }),
-  optimize: z.boolean().default(true).meta({
-    description:
-      'Also search reductions and current limits for the fastest spin-up. Slower; turn off for quick what-ifs.',
-  }),
 });
 
 type Input = z.output<typeof flywheelInputSchema>;
@@ -204,16 +240,6 @@ function positiveLength(length: z.output<typeof lengthSchema>, label: string) {
 
 const finalTime = (states: WpilibFlywheelSimState[]) =>
   new Measurement(states.at(-1)?.timeSeconds ?? 0, 's');
-
-/** Evenly spaced rows, always keeping the last one. */
-function downsample<T>(rows: readonly T[], count: number): T[] {
-  if (rows.length <= count + 1) return [...rows];
-  const step = (rows.length - 1) / count;
-  return Array.from(
-    { length: count + 1 },
-    (_, i) => rows[Math.round(i * step)],
-  ).filter((row) => row !== undefined);
-}
 
 export async function flywheel(input: Input) {
   const warnings: string[] = [];
@@ -319,7 +345,7 @@ export async function flywheel(input: Input) {
   });
   const recoveryStates = await simulate(shot.postShotOmega.to('rad/s').scalar);
 
-  const [feedforward, feedback, optimization] = await Promise.all([
+  const [feedforward, feedback] = await Promise.all([
     computeFlywheelFeedforwardGains(
       motor.toDict(),
       ratio.toDict(),
@@ -336,22 +362,7 @@ export async function flywheel(input: Input) {
       new Measurement(input.control.loopPeriodMs, 'ms').toDict(),
       new Measurement(input.control.sensorDelayMs, 'ms').toDict(),
     ),
-    input.optimize
-      ? optimizeConfiguration(
-          motor.toDict(),
-          combinedMOI.toDict(),
-          targetSpeed.toDict(),
-          nominalVoltage.toDict(),
-          batteryResistance.toDict(),
-          supplyVoltage.toDict(),
-          input.statorLimitAmps,
-          input.supplyLimitAmps,
-          efficiency,
-          BATTERY_VOLTAGE_FILTER_SECONDS,
-        )
-      : null,
   ]);
-  const recommended = optimization?.recommended ?? null;
 
   // Params left out keep the page's defaults.
   const link = calculatorLink(flywheelCalculator, {
@@ -432,14 +443,6 @@ export async function flywheel(input: Input) {
       speedDrop: out(targetSpeedUsed.sub(shot.postShotOmega.to('rpm')), 'rpm'),
       postShotSpeed: out(shot.postShotOmega, 'rpm'),
     },
-    optimization: recommended && {
-      reduction: round(recommended.optimalRatio),
-      statorLimitAmps: recommended.statorLimitAmps,
-      supplyLimitAmps: recommended.supplyLimitAmps,
-      spinUpTime: out(new Measurement(recommended.timeToGoalSeconds, 's'), 's'),
-      peakSupplyCurrentAmps: round(recommended.peakCurrentAmps),
-      energyJoules: round(recommended.energyJoules),
-    },
     warnings,
     link,
   };
@@ -448,11 +451,11 @@ export const flywheelTool = defineCalculatorTool({
   calculator: flywheelCalculator,
   title: 'Flywheel calculator',
   description:
-    'Simulates a shooter flywheel with WPILib: spin-up and recovery time, max speed, feedforward and feedback gains, ball exit velocity and spin, and the fastest reduction and current limits.',
+    'Simulates a shooter flywheel with WPILib: spin-up and recovery time, max speed, feedforward and feedback gains, and ball exit velocity and spin.',
   examples: [
     'How long will two Kraken X60s at 1:1 take to spin a 4 in, 1 lb shooter wheel to 4000 rpm?',
     'What exit velocity and spin does a 5 in, 0.5 lb ball get from a hooded 4 in shooter at 3500 rpm, and how much speed does the wheel lose?',
-    'Pick the reduction and current limits that spin up my dual-wheel shooter fastest on two NEO Vortexes, and give me kV and kP.',
+    'Compare spin-up time for my dual-wheel shooter on two NEO Vortexes at 1:1 versus 1.5:1, and give me kV and kP for the faster one.',
   ],
   inputSchema: flywheelInputSchema,
   run: flywheel,

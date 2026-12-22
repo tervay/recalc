@@ -12,6 +12,7 @@ import {
   type LengthUnit,
   lengthSchema,
   lengthUnitSchema,
+  quantityDefault,
   teethSchema,
   toLength,
   toMeasurement,
@@ -19,14 +20,23 @@ import {
 import { defineCalculatorTool, ToolInputError } from '~/lib/mcp/tool';
 import { SimplePulley } from '~/lib/models/Pulley';
 
+const PAGE = beltsCalculator.params;
+
 export const beltsInputSchema = z.object({
-  pitch: lengthSchema.default({ value: 5, unit: 'mm' }).meta({
-    description: 'Belt pitch. HTD is 5 mm, GT2 is 3 mm, RT25 is 0.25 in.',
-  }),
-  toothIncrement: z.int().positive().max(100).default(5).meta({
-    description:
-      'Belts come in tooth counts that are multiples of this. 5 for HTD and GT2, 8 for RT25.',
-  }),
+  pitch: lengthSchema
+    .default(quantityDefault(PAGE.pitch.defaultValue, 'mm'))
+    .meta({
+      description: 'Belt pitch. HTD is 5 mm, GT2 is 3 mm, RT25 is 0.25 in.',
+    }),
+  toothIncrement: z
+    .int()
+    .positive()
+    .max(100)
+    .default(PAGE.toothIncrement.defaultValue)
+    .meta({
+      description:
+        'Belts come in tooth counts that are multiples of this. 5 for HTD and GT2, 8 for RT25.',
+    }),
   pulley1Teeth: teethSchema('Teeth on the first pulley'),
   pulley2Teeth: teethSchema('Teeth on the second pulley'),
   targetCenter: lengthSchema.optional().meta({

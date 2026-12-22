@@ -3,6 +3,9 @@ import Motor from '~/lib/models/Motor';
 import type Ratio from '~/lib/models/Ratio';
 import { MotorRules } from '~/lib/rules';
 
+/** Time constant of the low-pass filter on simulated battery voltage. */
+export const BATTERY_VOLTAGE_FILTER_SECONDS = 0.1;
+
 const CASCADE_SPOOL_FACTOR = 2;
 const ACCEL_GUESS_FACTOR = 0.8;
 const VELO_GUESS_FACTOR = 0.9;

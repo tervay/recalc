@@ -6,6 +6,7 @@ import {
   calculatorLink,
   closestToTarget,
   lengthSchema,
+  quantityDefault,
   teethSchema,
   toLength,
   toMeasurement,
@@ -13,9 +14,11 @@ import {
 import { defineCalculatorTool, ToolInputError } from '~/lib/mcp/tool';
 import { sprocketPitchDiameter } from '~/lib/models/Sprocket';
 
+const PAGE = chainsCalculator.params;
+
 export const chainsInputSchema = z.object({
   pitch: lengthSchema
-    .default({ value: 0.25, unit: 'in' })
+    .default(quantityDefault(PAGE.pitch.defaultValue, 'in'))
     .meta({ description: 'Chain pitch. #25 is 0.25 in, #35 is 0.375 in.' }),
   sprocket1Teeth: teethSchema('Teeth on the first sprocket'),
   sprocket2Teeth: teethSchema('Teeth on the second sprocket'),
@@ -27,7 +30,7 @@ export const chainsInputSchema = z.object({
   }),
   allowHalfLinks: z
     .boolean()
-    .default(false)
+    .default(PAGE.allowHalfLinks.defaultValue)
     .meta({ description: 'Allow odd link counts (needs a half link)' }),
 });
 
