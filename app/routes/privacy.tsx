@@ -94,6 +94,20 @@ export default function Privacy() {
                     one-way hash, so visits cannot be linked across days or
                     traced back to you.
                   </p>
+                  <p>
+                    When an AI agent calls ReCalc through its{' '}
+                    <a
+                      href="/mcp"
+                      className="font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                      MCP server
+                    </a>
+                    , we record which tool was called, the agent&apos;s product
+                    name (such as Claude Code), whether the call succeeded, how
+                    long it took, and the same approximate location. We do not
+                    store the values sent to the tool. Visitors are counted with
+                    the same one-way hash.
+                  </p>
                 </div>
               </div>
 

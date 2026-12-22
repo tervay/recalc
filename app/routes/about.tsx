@@ -84,6 +84,17 @@ export default function About() {
               </a>
               .
             </p>
+            <p className="mt-3 leading-relaxed text-muted-foreground">
+              AI agents such as Claude Code and Codex can run ReCalc&apos;s
+              calculators too.{' '}
+              <a
+                href="/mcp"
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Set up the ReCalc MCP server
+              </a>
+              .
+            </p>
           </div>
 
           {/* Thanks & Credits */}

@@ -16,6 +16,7 @@
     "paths": {
       "~/*": ["./app/*"],
       "scripts/*": ["./scripts/*"],
+      "mcp/*": ["./mcp/*"],
       ".react-router/*": ["./.react-router/*"],
       "playwright-tests/*": ["./playwright-tests/*"]
     },
