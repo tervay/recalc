@@ -192,40 +192,40 @@
    .dark, so this block only overrides colors. */
 .starry {
   --background: #16161e;
-  --foreground: #dfe5fa;
+  --foreground: #eef1fd;
   /* Opaque so a passing star never lowers the contrast of a number. */
   --card: #1f2335;
-  --card-foreground: #dfe5fa;
+  --card-foreground: #eef1fd;
   --popover: #1f2335;
-  --popover-foreground: #dfe5fa;
-  --primary: #6b93e8;
+  --popover-foreground: #eef1fd;
+  --primary: #739df7;
   --primary-foreground: #16161e;
   --secondary: #292e42;
-  --secondary-foreground: #dfe5fa;
+  --secondary-foreground: #eef1fd;
   --muted: #232738;
   --muted-foreground: #a9b1d6;
   --accent: #292e42;
-  --accent-foreground: #dfe5fa;
+  --accent-foreground: #eef1fd;
   --destructive: #f7768e;
   --destructive-foreground: #16161e;
   --border: #2f3549;
   --input: #3b4261;
-  --ring: #6b93e8;
+  --ring: #739df7;
   --chart-1: #7aa2f7;
   --chart-2: #9ece6a;
   --chart-3: #f7768e;
   --chart-4: #e0af68;
   --chart-5: #bb9af7;
   --sidebar: #1a1b26;
-  --sidebar-foreground: #dfe5fa;
-  --sidebar-primary: #6b93e8;
+  --sidebar-foreground: #eef1fd;
+  --sidebar-primary: #739df7;
   --sidebar-primary-foreground: #16161e;
   --sidebar-accent: #292e42;
-  --sidebar-accent-foreground: #dfe5fa;
+  --sidebar-accent-foreground: #eef1fd;
   --sidebar-border: #2f3549;
-  --sidebar-ring: #6b93e8;
+  --sidebar-ring: #739df7;
   --nav: rgb(22 22 30 / 0.55);
-  --nav-foreground: #dfe5fa;
+  --nav-foreground: #eef1fd;
 }
 
 /* The dark theme's bg-input/30 is nearly clear over the starfield. Inputs
