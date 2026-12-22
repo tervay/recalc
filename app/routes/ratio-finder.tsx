@@ -13,6 +13,7 @@ import { Checkbox } from '~/components/ui/checkbox';
 import { Label } from '~/components/ui/label';
 import { Spinner } from '~/components/ui/spinner';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
+import { fieldProps } from '~/lib/calculators';
 import { ratioFinderCalculator } from '~/lib/calculators/ratio-finder';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
@@ -20,6 +21,8 @@ import type * as RatioFinderWorker from '~/lib/math/ratioFinder.worker';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
 import type { StageFamily } from '~/lib/types/common';
 import { STAGE_FAMILIES } from '~/lib/types/common';
+
+const F = ratioFinderCalculator.fields;
 
 const RATIO_FINDER_PATH = ratioFinderCalculator.path;
 const RATIO_FINDER_TITLE = calcTitle('Gear Ratio Finder');
@@ -331,7 +334,7 @@ export default function RatioFinder() {
                 />
                 <BoreMultiInput
                   stateHook={[startingBores, setStartingBores]}
-                  label="Starting Bores"
+                  label={F.startingBore.label}
                   labelAbove
                 />
                 <NumberInput
@@ -339,7 +342,10 @@ export default function RatioFinder() {
                     targetReductionErrorThreshold,
                     setTargetReductionErrorThreshold,
                   ]}
-                  label="Target Error Threshold"
+                  {...fieldProps(
+                    ratioFinderCalculator,
+                    'targetReductionErrorThreshold',
+                  )}
                   labelAbove
                 />
               </IOLine>
@@ -353,36 +359,36 @@ export default function RatioFinder() {
               <IOLine>
                 <NumberInput
                   stateHook={[minGearTeeth, setMinGearTeeth]}
-                  label="Min Gear Teeth"
+                  {...fieldProps(ratioFinderCalculator, 'minGearTeeth')}
                   labelAbove
                 />
                 <NumberInput
                   stateHook={[maxGearTeeth, setMaxGearTeeth]}
-                  label="Max Gear Teeth"
+                  {...fieldProps(ratioFinderCalculator, 'maxGearTeeth')}
                   labelAbove
                 />
               </IOLine>
               <IOLine>
                 <NumberInput
                   stateHook={[minPulleyTeeth, setMinPulleyTeeth]}
-                  label="Min Pulley Teeth"
+                  {...fieldProps(ratioFinderCalculator, 'minPulleyTeeth')}
                   labelAbove
                 />
                 <NumberInput
                   stateHook={[maxPulleyTeeth, setMaxPulleyTeeth]}
-                  label="Max Pulley Teeth"
+                  {...fieldProps(ratioFinderCalculator, 'maxPulleyTeeth')}
                   labelAbove
                 />
               </IOLine>
               <IOLine>
                 <NumberInput
                   stateHook={[minSprocketTeeth, setMinSprocketTeeth]}
-                  label="Min Sprocket Teeth"
+                  {...fieldProps(ratioFinderCalculator, 'minSprocketTeeth')}
                   labelAbove
                 />
                 <NumberInput
                   stateHook={[maxSprocketTeeth, setMaxSprocketTeeth]}
-                  label="Max Sprocket Teeth"
+                  {...fieldProps(ratioFinderCalculator, 'maxSprocketTeeth')}
                   labelAbove
                 />
               </IOLine>
@@ -401,11 +407,11 @@ export default function RatioFinder() {
                   <div className="flex flex-col gap-2">
                     <CheckboxBooleanInput
                       stateHook={[enable20DP, setEnable20DP]}
-                      label="20DP"
+                      label={F.enable20DP.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enable32DP, setEnable32DP]}
-                      label="32DP"
+                      label={F.enable32DP.label}
                     />
                   </div>
                 </div>
@@ -416,15 +422,15 @@ export default function RatioFinder() {
                   <div className="flex flex-col gap-2">
                     <CheckboxBooleanInput
                       stateHook={[enableGT2, setEnableGT2]}
-                      label="GT2"
+                      label={F.enableGT2.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableHTD, setEnableHTD]}
-                      label="HTD"
+                      label={F.enableHTD.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableRT25, setEnableRT25]}
-                      label="RT25"
+                      label={F.enableRT25.label}
                     />
                   </div>
                 </div>
@@ -435,11 +441,11 @@ export default function RatioFinder() {
                   <div className="flex flex-col gap-2">
                     <CheckboxBooleanInput
                       stateHook={[enable25Chain, setEnable25Chain]}
-                      label="#25"
+                      label={F.enable25Chain.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enable35Chain, setEnable35Chain]}
-                      label="#35"
+                      label={F.enable35Chain.label}
                     />
                   </div>
                 </div>
@@ -450,31 +456,31 @@ export default function RatioFinder() {
                   <div className="flex flex-col gap-2">
                     <CheckboxBooleanInput
                       stateHook={[enableAM, setEnableAM]}
-                      label="AndyMark"
+                      label={F.enableAM.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableLastAnvil, setEnableLastAnvil]}
-                      label="LastAnvil"
+                      label={F.enableLastAnvil.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableSDS, setEnableSDS]}
-                      label="SDS"
+                      label={F.enableSDS.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableREV, setEnableREV]}
-                      label="REV"
+                      label={F.enableREV.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableSwyft, setEnableSwyft]}
-                      label="Swyft"
+                      label={F.enableSwyft.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableTTB, setEnableTTB]}
-                      label="Thrifty"
+                      label={F.enableTTB.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableWCP, setEnableWCP]}
-                      label="WCP"
+                      label={F.enableWCP.label}
                     />
                   </div>
                 </div>
@@ -485,35 +491,35 @@ export default function RatioFinder() {
                   <div className="flex flex-col gap-2">
                     <CheckboxBooleanInput
                       stateHook={[enableBore12Hex, setEnableBore12Hex]}
-                      label='1/2" Hex'
+                      label={F.enableBore12Hex.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableBoreMAXSpline, setEnableBoreMAXSpline]}
-                      label="MAXSpline"
+                      label={F.enableBoreMAXSpline.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableBoreSplineXL, setEnableBoreSplineXL]}
-                      label="SplineXL"
+                      label={F.enableBoreSplineXL.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableBoreHXL, setEnableBoreHXL]}
-                      label="HXL"
+                      label={F.enableBoreHXL.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableBore38Hex, setEnableBore38Hex]}
-                      label='3/8" Hex'
+                      label={F.enableBore38Hex.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableBore1125, setEnableBore1125]}
-                      label='1.125" Round'
+                      label={F.enableBore1125.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableBore5mmHex, setEnableBore5mmHex]}
-                      label="5mm Hex"
+                      label={F.enableBore5mmHex.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableBore14Round, setEnableBore14Round]}
-                      label='1/4" Round'
+                      label={F.enableBore14Round.label}
                     />
                   </div>
                 </div>
@@ -524,22 +530,22 @@ export default function RatioFinder() {
                   <div className="flex flex-col gap-2">
                     <CheckboxBooleanInput
                       stateHook={[enablePlanetaries, setEnablePlanetaries]}
-                      label="Planetaries"
+                      label={F.enablePlanetaries.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableCustomGears, setEnableCustomGears]}
-                      label="Custom Gears"
+                      label={F.enableCustomGears.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[enableCustomPulleys, setEnableCustomPulleys]}
-                      label="Custom Pulleys"
+                      label={F.enableCustomPulleys.label}
                     />
                     <CheckboxBooleanInput
                       stateHook={[
                         enableCustomSprockets,
                         setEnableCustomSprockets,
                       ]}
-                      label="Custom Sprockets"
+                      label={F.enableCustomSprockets.label}
                     />
                   </div>
                 </div>

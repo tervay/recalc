@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as z from 'zod';
 
 import { ratioFinderCalculator } from '~/lib/calculators/ratio-finder';
+import { ToolInputError } from '~/lib/mcp/tool';
 import {
   ratioFinder,
   ratioFinderInputSchema,
@@ -9,6 +10,16 @@ import {
 
 const run = async (input: object) =>
   ratioFinder(ratioFinderInputSchema.parse(input));
+
+const NO_VENDORS = {
+  enableREV: false,
+  enableWCP: false,
+  enableAM: false,
+  enableTTB: false,
+  enableLastAnvil: false,
+  enableSDS: false,
+  enableSwyft: false,
+};
 
 // Claude Code warns above 10,000 tokens of tool output; at roughly four
 // characters per token, 40 KB keeps the default answer under that.
@@ -64,7 +75,7 @@ describe('ratio_finder tool', () => {
   it('uses only the allowed families for each stage', async () => {
     const result = await run({
       targetReduction: 9,
-      stages: [['Belt'], ['Gear']],
+      stageConstraints: [['Belt'], ['Gear']],
     });
     expect(result.solutions.length).toBeGreaterThan(0);
     for (const s of result.solutions) {
@@ -75,7 +86,7 @@ describe('ratio_finder tool', () => {
   });
 
   it('uses only parts from the allowed vendors', async () => {
-    const result = await run({ vendors: ['REV'] });
+    const result = await run({ ...NO_VENDORS, enableREV: true });
     expect(result.solutions.length).toBeGreaterThan(0);
     for (const s of result.solutions)
       for (const stage of s.stages)
@@ -86,7 +97,7 @@ describe('ratio_finder tool', () => {
   it('excludes planetaries when their type is not allowed', async () => {
     const result = await run({
       targetReduction: 45,
-      types: ['20DP gear', 'HTD belt', '#25 chain'],
+      enablePlanetaries: false,
     });
     expect(result.solutions.length).toBeGreaterThan(0);
     for (const s of result.solutions)
@@ -95,7 +106,7 @@ describe('ratio_finder tool', () => {
   });
 
   it('explains an empty result', async () => {
-    const result = await run({ vendors: [] });
+    const result = await run(NO_VENDORS);
     expect(result.totalSolutions).toBe(0);
     expect(result.solutions).toEqual([]);
     expect(result.warnings.join(' ')).toContain('No gearbox');
@@ -104,8 +115,10 @@ describe('ratio_finder tool', () => {
   it('links to the page with the same search', async () => {
     const result = await run({
       targetReduction: 9,
-      vendors: ['REV', 'WCP'],
-      startingBores: ['Falcon'],
+      ...NO_VENDORS,
+      enableREV: true,
+      enableWCP: true,
+      startingBore: ['Falcon'],
     });
     const url = new URL(result.link);
     expect(url.pathname).toBe(ratioFinderCalculator.path);
@@ -117,13 +130,17 @@ describe('ratio_finder tool', () => {
 
   it.each([
     ['a zero target', { targetReduction: 0 }],
-    ['an unknown vendor', { vendors: ['Acme'] }],
-    ['an unknown bore', { startingBores: ['Square'] }],
-    ['four stage constraints', { stages: [[], [], [], []] }],
-    ['min teeth above max', { gearTeeth: { min: 60, max: 20 } }],
+    ['an unknown bore', { startingBore: ['Square'] }],
+    ['four stage constraints', { stageConstraints: [[], [], [], []] }],
     ['too many solutions', { maxSolutions: 21 }],
     ['too many parts per stage', { maxPartsPerStage: 6 }],
   ])('rejects %s', async (_, input) => {
     await expect(run(input)).rejects.toBeInstanceOf(z.ZodError);
+  });
+
+  it('rejects min teeth above max', async () => {
+    await expect(
+      run({ minGearTeeth: 60, maxGearTeeth: 20 }),
+    ).rejects.toBeInstanceOf(ToolInputError);
   });
 });
