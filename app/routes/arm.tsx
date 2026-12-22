@@ -135,76 +135,33 @@ export default function Arm() {
     return load.mul(armLength.mul(armLength));
   }, [load, armLength]);
 
-  const armSimKey = useMemo(
-    () =>
-      JSON.stringify([
-        motor.toDict(),
-        ratio.toDict(),
-        momentOfInertia.toDict(),
-        armLength.toDict(),
-        minAngle.toDict(),
-        maxAngle.toDict(),
-        supplyVoltage.toDict(),
-        supplyLimit.toDict(),
-        statorLimit.toDict(),
-        batteryResistance.toDict(),
-        statorVoltage.toDict(),
-        efficiency,
-      ]),
-    [
-      motor,
-      ratio,
-      momentOfInertia,
-      armLength,
-      minAngle,
-      maxAngle,
-      supplyVoltage,
-      supplyLimit,
-      statorLimit,
-      batteryResistance,
-      statorVoltage,
-      efficiency,
-    ],
-  );
-
+  const armSimArgs = (
+    direction: 'up' | 'down',
+  ): Parameters<typeof ArmWorker.simulateArmWpilib> => [
+    motor.toDict(),
+    ratio.toDict(),
+    momentOfInertia.toDict(),
+    armLength.toDict(),
+    minAngle.toDict(),
+    maxAngle.toDict(),
+    (direction === 'up' ? minAngle : maxAngle).toDict(),
+    statorVoltage.toDict(),
+    supplyVoltage.toDict(),
+    statorLimit.toDict(),
+    supplyLimit.toDict(),
+    batteryResistance.toDict(),
+    direction,
+    efficiency / 100,
+    0.1,
+  ];
+  const upArgs = armSimArgs('up');
+  const downArgs = armSimArgs('down');
   const { data: armSim, isLoading: isCalculating } = useWorkerSimulation(
-    armSimKey,
+    JSON.stringify([upArgs, downArgs]),
     async () => {
       const [up, down] = await Promise.allSettled([
-        getWorker().simulateArmWpilib(
-          motor.toDict(),
-          ratio.toDict(),
-          momentOfInertia.toDict(),
-          armLength.toDict(),
-          minAngle.toDict(),
-          maxAngle.toDict(),
-          minAngle.toDict(),
-          statorVoltage.toDict(),
-          supplyVoltage.toDict(),
-          statorLimit.toDict(),
-          supplyLimit.toDict(),
-          batteryResistance.toDict(),
-          'up',
-          efficiency / 100,
-          0.1,
-        ),
-        getWorker().simulateArmWpilib(
-          motor.toDict(),
-          ratio.toDict(),
-          momentOfInertia.toDict(),
-          armLength.toDict(),
-          minAngle.toDict(),
-          maxAngle.toDict(),
-          maxAngle.toDict(),
-          statorVoltage.toDict(),
-          supplyVoltage.toDict(),
-          statorLimit.toDict(),
-          supplyLimit.toDict(),
-          batteryResistance.toDict(),
-          'down',
-          efficiency / 100,
-          0.1,
-        ),
+        getWorker().simulateArmWpilib(...upArgs),
+        getWorker().simulateArmWpilib(...downArgs),
       ]);
       if (up.status === 'rejected') console.error(up.reason);
       if (down.status === 'rejected') console.error(down.reason);
@@ -327,57 +284,30 @@ export default function Arm() {
   const userStatorAmps = statorLimit.to('A').scalar;
   const userSupplyAmps = supplyLimit.to('A').scalar;
 
-  const configOptKey = useMemo(
-    () =>
-      optimizationEnabled
-        ? JSON.stringify([
-            motor.toDict(),
-            momentOfInertia.toDict(),
-            armLength.toDict(),
-            minAngle.toDict(),
-            maxAngle.toDict(),
-            statorVoltage.toDict(),
-            batteryResistance.toDict(),
-            supplyVoltage.toDict(),
-            statorLimit.toDict(),
-            supplyLimit.toDict(),
-            efficiency,
-          ])
-        : 'disabled',
-    [
-      optimizationEnabled,
-      motor,
-      momentOfInertia,
-      armLength,
-      minAngle,
-      maxAngle,
-      statorVoltage,
-      batteryResistance,
-      supplyVoltage,
-      statorLimit,
-      supplyLimit,
-      efficiency,
-    ],
-  );
-
+  const configOptArgs: Parameters<
+    typeof ArmOptimizerWorker.optimizeConfiguration
+  > = [
+    motor.toDict(),
+    momentOfInertia.toDict(),
+    armLength.toDict(),
+    minAngle.toDict(),
+    maxAngle.toDict(),
+    statorVoltage.toDict(),
+    batteryResistance.toDict(),
+    supplyVoltage.toDict(),
+    userStatorAmps,
+    userSupplyAmps,
+    efficiency / 100,
+  ];
+  const configOptKey = optimizationEnabled
+    ? JSON.stringify(configOptArgs)
+    : 'disabled';
   const { data: configOptResult } = useWorkerSimulation(
     configOptKey,
-    async () => {
-      if (!optimizationEnabled) return null;
-      return optimizerPool.exec('optimizeConfiguration', [
-        motor.toDict(),
-        momentOfInertia.toDict(),
-        armLength.toDict(),
-        minAngle.toDict(),
-        maxAngle.toDict(),
-        statorVoltage.toDict(),
-        batteryResistance.toDict(),
-        supplyVoltage.toDict(),
-        userStatorAmps,
-        userSupplyAmps,
-        efficiency / 100,
-      ]);
-    },
+    async () =>
+      optimizationEnabled
+        ? optimizerPool.exec('optimizeConfiguration', configOptArgs)
+        : null,
   );
 
   const [selectedCellState, setSelectedCellState] = useState<{

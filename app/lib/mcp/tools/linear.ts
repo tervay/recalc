@@ -2,11 +2,11 @@ import type * as z from 'zod';
 
 import { linearCalculator } from '~/lib/calculators/linear';
 import {
-  BATTERY_VOLTAGE_FILTER_SECONDS,
   calculateGuessedLimits,
   calculateStallLoad,
   carriageSpoolDiameter,
   inclinedStallLoad,
+  linearSimulationParams,
 } from '~/lib/math/linear';
 import {
   computeElevatorFeedbackGains,
@@ -124,27 +124,14 @@ export async function linear(input: Input) {
     efficiency: efficiency / 100,
   };
   const [states, feedforward, feedback] = await Promise.all([
-    simulateElevatorWpilib({
-      ...common,
-      travelDistance: travelDistance.toDict(),
-      statorLimitDict: statorLimit.toDict(),
-      supplyLimitDict: supplyLimit.toDict(),
-      batteryResistance: input.batteryResistance.toDict(),
-      batteryVoltage: supplyVoltage.toDict(),
-      angle: angle.toDict(),
-      batteryVoltageFilterTimeConstantSeconds: BATTERY_VOLTAGE_FILTER_SECONDS,
-      maxVelocityDict: maxVelocity.toDict(),
-      maxAccelerationDict: maxAcceleration.toDict(),
-      qPositionMeters: qPosition.to('m').scalar,
-      qVelocityMPS: qVelocity.to('m/s').scalar,
-      rVolts: rVolts.to('V').scalar,
-      sensorDelaySeconds: sensorDelay.to('s').scalar,
-      controlPeriodSeconds: feedbackDt.to('s').scalar,
-      kalmanFilterPositionStdDev: input.kalmanFilterPositionStdDev.toDict(),
-      kalmanFilterVelocityStdDev: input.kalmanFilterVelocityStdDev.toDict(),
-      kalmanFilterEncoderPositionStdDev:
-        input.kalmanFilterEncoderPositionStdDev.toDict(),
-    }),
+    simulateElevatorWpilib(
+      linearSimulationParams({
+        ...input,
+        spoolDiameter: drivenSpoolDiameter,
+        maxVelocity,
+        maxAcceleration,
+      }),
+    ),
     computeElevatorFeedforwardGains({ ...common, angle: angle.toDict() }),
     computeElevatorFeedbackGains({
       ...common,
