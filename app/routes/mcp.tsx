@@ -144,22 +144,24 @@ export default function Mcp() {
           <CardTitle>Limits</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm leading-relaxed text-muted-foreground">
-          <p>
-            Each tool runs one ReCalc calculator. These calculators are not
-            available to agents yet:{' '}
-            {CALCULATORS_WITHOUT_TOOLS.map((id, i) => (
-              <span key={id}>
-                {i > 0 && ', '}
-                <a
-                  href={`/${id}`}
-                  className="font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  {id}
-                </a>
-              </span>
-            ))}
-            .
-          </p>
+          <p>Each tool runs one ReCalc calculator.</p>
+          {CALCULATORS_WITHOUT_TOOLS.length > 0 && (
+            <p>
+              These calculators are not available to agents yet:{' '}
+              {CALCULATORS_WITHOUT_TOOLS.map((id, i) => (
+                <span key={id}>
+                  {i > 0 && ', '}
+                  <a
+                    href={`/${id}`}
+                    className="font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {id}
+                  </a>
+                </span>
+              ))}
+              .
+            </p>
+          )}
           <p>
             Each connection can make up to 120 requests per minute. ReCalc
             counts which tools are called and by which kind of agent, without

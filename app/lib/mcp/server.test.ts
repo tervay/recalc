@@ -38,6 +38,7 @@ describe('MCP server', () => {
       'linear',
       'motors',
       'ratio',
+      'ratio_finder',
     ]);
   });
 

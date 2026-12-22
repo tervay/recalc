@@ -9,6 +9,7 @@ import { intakeTool } from '~/lib/mcp/tools/intake';
 import { linearTool } from '~/lib/mcp/tools/linear';
 import { motorsTool } from '~/lib/mcp/tools/motors';
 import { ratioTool } from '~/lib/mcp/tools/ratio';
+import { ratioFinderTool } from '~/lib/mcp/tools/ratio-finder';
 
 export const MCP_URL = 'https://reca.lc/api/mcp';
 
@@ -30,7 +31,7 @@ const TOOL_FOR_CALCULATOR: Record<CalculatorId, CalculatorTool | null> = {
   linear: linearTool,
   motors: motorsTool,
   ratio: ratioTool,
-  'ratio-finder': null,
+  'ratio-finder': ratioFinderTool,
 };
 
 const entries = Object.entries(TOOL_FOR_CALCULATOR);
