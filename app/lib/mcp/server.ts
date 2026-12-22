@@ -13,7 +13,7 @@ export function createServer(
     { name: 'recalc', title: 'ReCalc', version: '1.0.0' },
     {
       instructions:
-        'ReCalc mechanical design calculators for FIRST Robotics. Results are the same as on reca.lc; each result includes a link that opens the calculation there.',
+        'ReCalc mechanical design calculators for FIRST Robotics, and a library of FRC teams’ public code, CAD, and technical binder releases. Results are the same as on reca.lc; each result includes a link that opens it there.',
     },
   );
 

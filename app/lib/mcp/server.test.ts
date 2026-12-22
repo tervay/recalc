@@ -25,7 +25,7 @@ const text = (result: Awaited<ReturnType<Client['callTool']>>) => {
 };
 
 describe('MCP server', () => {
-  it('lists one tool per exposed calculator', async () => {
+  it('lists one tool per exposed calculator, plus the knowledge library', async () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
@@ -35,11 +35,23 @@ describe('MCP server', () => {
       'flywheel',
       'gears',
       'intake',
+      'knowledge',
       'linear',
       'motors',
       'ratio',
       'ratio_finder',
     ]);
+  });
+
+  it('searches the knowledge library', async () => {
+    const { client, calls } = await connect();
+    const result = await client.callTool({
+      name: 'knowledge',
+      arguments: { year: 2022, tags: ['turret'] },
+    });
+    expect(result.isError).toBeFalsy();
+    expect(JSON.parse(text(result)).entries[0].team).toBe(254);
+    expect(calls).toEqual([{ tool: 'knowledge', ok: true }]);
   });
 
   it('publishes input descriptions so agents know the units', async () => {

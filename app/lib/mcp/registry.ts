@@ -1,11 +1,12 @@
 import type { CalculatorId } from '~/lib/calculators';
-import type { CalculatorTool } from '~/lib/mcp/tool';
+import type { CalculatorTool, McpTool } from '~/lib/mcp/tool';
 import { armTool } from '~/lib/mcp/tools/arm';
 import { beltsTool } from '~/lib/mcp/tools/belts';
 import { chainsTool } from '~/lib/mcp/tools/chains';
 import { flywheelTool } from '~/lib/mcp/tools/flywheel';
 import { gearsTool } from '~/lib/mcp/tools/gears';
 import { intakeTool } from '~/lib/mcp/tools/intake';
+import { knowledgeTool } from '~/lib/mcp/tools/knowledge';
 import { linearTool } from '~/lib/mcp/tools/linear';
 import { motorsTool } from '~/lib/mcp/tools/motors';
 import { ratioTool } from '~/lib/mcp/tools/ratio';
@@ -34,11 +35,15 @@ const TOOL_FOR_CALCULATOR: Record<CalculatorId, CalculatorTool | null> = {
   'ratio-finder': ratioFinderTool,
 };
 
+/** Tools that search ReCalc's reference data rather than run a calculator. */
+const OTHER_TOOLS: readonly McpTool[] = [knowledgeTool];
+
 const entries = Object.entries(TOOL_FOR_CALCULATOR);
 
-export const TOOLS: readonly CalculatorTool[] = entries.flatMap(([, tool]) =>
-  tool ? [tool] : [],
-);
+export const TOOLS: readonly McpTool[] = [
+  ...entries.flatMap(([, tool]) => (tool ? [tool] : [])),
+  ...OTHER_TOOLS,
+];
 
 export const CALCULATORS_WITHOUT_TOOLS: readonly string[] = entries.flatMap(
   ([id, tool]) => (tool ? [] : [id]),
