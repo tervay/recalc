@@ -310,8 +310,8 @@ importers:
         specifier: 1.7.3
         version: 1.7.3
       eslint-plugin-zod:
-        specifier: 5.6.1
-        version: 5.6.1(oxlint@1.98.0(oxlint-tsgolint@7.1.2000))(zod@4.6.7)
+        specifier: 5.6.2
+        version: 5.6.2(oxlint@1.98.0(oxlint-tsgolint@7.1.2000))(zod@4.6.7)
       jsdom:
         specifier: 31.3.0
         version: 31.3.0
@@ -862,8 +862,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@eslint-zod/utils@9.0.1':
-    resolution: {integrity: sha512-gKhm2VL2kf1n+2jUsgFCtHAWaHZSS9NGnlU9tvSCAzmyCE+6BxZmrI5NzbJyJhu6QcGYrv4Zxnm4sndWuBYuhg==}
+  '@eslint-zod/utils@9.0.2':
+    resolution: {integrity: sha512-QH4X/T5IRD8cm2appFiiedWf9Ze7wvnJdWOtQV8Z+1rP44ug/Oobq9HGaCVYPWXOffVRmZs5Ihzakr2uJi5TIA==}
     engines: {node: ^20.19 || ^22.12 || >=24}
 
   '@exodus/bytes@1.16.0':
@@ -2434,8 +2434,8 @@ packages:
   eslint-plugin-no-relative-import-paths@1.7.3:
     resolution: {integrity: sha512-vEpNX0fvhoHdBu8eI05+XXYswnGHW2HJYmnJJeR8zOwgo59GgWv98z22XyZvMEHHcjSX4yGX2Ni/GyxGpBjfgw==}
 
-  eslint-plugin-zod@5.6.1:
-    resolution: {integrity: sha512-FaJFcIMBLgo3UUAbJMzLPcU+a+MITQ156xLBWVpMkpc+0gFgGfbFGTXDGxQjkSq4OuFsbiv3Dzsjz79z4ceTOw==}
+  eslint-plugin-zod@5.6.2:
+    resolution: {integrity: sha512-TByfaVJNZaza9+i+RQAnJejbzZeTPf/LA7fmI0j9Qfi9i9EHwqmgik8uW6FAdaoeYNe2XfzZdTmgJkAJMS4DXA==}
     engines: {node: ^20.19 || ^22.12 || >=24}
     peerDependencies:
       eslint: ^9 || ^10
@@ -4120,7 +4120,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@eslint-zod/utils@9.0.1':
+  '@eslint-zod/utils@9.0.2':
     dependencies:
       '@typescript-eslint/types': 8.70.0
       esquery: 1.7.0
@@ -5390,9 +5390,9 @@ snapshots:
 
   eslint-plugin-no-relative-import-paths@1.7.3: {}
 
-  eslint-plugin-zod@5.6.1(oxlint@1.98.0(oxlint-tsgolint@7.1.2000))(zod@4.6.7):
+  eslint-plugin-zod@5.6.2(oxlint@1.98.0(oxlint-tsgolint@7.1.2000))(zod@4.6.7):
     dependencies:
-      '@eslint-zod/utils': 9.0.1
+      '@eslint-zod/utils': 9.0.2
       '@typescript-eslint/types': 8.70.0
     optionalDependencies:
       oxlint: 1.98.0(oxlint-tsgolint@7.1.2000)
