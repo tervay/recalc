@@ -4,11 +4,12 @@ import {
   parseAsStringLiteral,
   useQueryStates,
 } from 'nuqs';
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import BookOpen from '~icons/lucide/book-open';
 import Box from '~icons/lucide/box';
 import Code from '~icons/lucide/code';
 import MessagesSquare from '~icons/lucide/messages-square';
+import Video from '~icons/lucide/video';
 
 import { Badge } from '~/components/ui/badge';
 import { Button, buttonVariants } from '~/components/ui/button';
@@ -67,6 +68,14 @@ export function meta() {
 const ENTRIES = KnowledgeFileSchema.parse(teamsJson);
 const YEARS = knowledgeYears(ENTRIES);
 
+const KnowledgeEditor = import.meta.env.DEV
+  ? lazy(() =>
+      import('~/components/recalc/knowledgeEditor').then((module) => ({
+        default: module.KnowledgeEditor,
+      })),
+    )
+  : null;
+
 const QUERY_PARSERS = {
   // A season number, or 'all'.
   year: parseAsString,
@@ -97,6 +106,17 @@ export default function Knowledge() {
           Public code, CAD, and technical binder releases.
         </p>
       </div>
+
+      {KnowledgeEditor && (
+        <details className="rounded-lg border p-4">
+          <summary className="cursor-pointer font-medium">
+            Dev mode · Edit entries
+          </summary>
+          <Suspense fallback={<p>Loading editor…</p>}>
+            <KnowledgeEditor />
+          </Suspense>
+        </details>
+      )}
 
       {YEARS.length > 0 && (
         <ButtonGroup aria-label="Season">
@@ -224,7 +244,7 @@ function KnowledgeRow({
         </div>
       </TableCell>
       <TableCell>
-        <div className="flex gap-1">
+        <div className="flex flex-wrap gap-1">
           <ReleaseLink
             href={entry.code}
             label="Code"
@@ -247,12 +267,33 @@ function KnowledgeRow({
             <BookOpen />
           </ReleaseLink>
           <ReleaseLink
-            href={entry.discussion}
-            label="Discussion"
+            href={entry.reveal}
+            label="Reveal Video"
             owner={`${entry.team} ${entry.year}`}
           >
-            <MessagesSquare />
+            <Video />
           </ReleaseLink>
+          <ReleaseLink
+            href={entry.behindTheBumpers}
+            label="Behind the Bumpers"
+            owner={`${entry.team} ${entry.year}`}
+          >
+            <Video />
+          </ReleaseLink>
+          {entry.discussion?.map((href, index) => (
+            <ReleaseLink
+              key={`${href}-${index}`}
+              href={href}
+              label={
+                entry.discussion?.length === 1
+                  ? 'Discussion'
+                  : `Discussion ${index + 1}`
+              }
+              owner={`${entry.team} ${entry.year}`}
+            >
+              <MessagesSquare />
+            </ReleaseLink>
+          ))}
         </div>
       </TableCell>
     </TableRow>

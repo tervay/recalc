@@ -9,6 +9,12 @@ export const MAX_YEAR = 2100;
 // Only http(s), so a hand-edited link can never become a `javascript:` href.
 const LinkSchema = z.url({ protocol: /^https?$/ });
 
+// Older source and generated files use a single URL.
+const DiscussionSchema = z
+  .union([LinkSchema, z.array(LinkSchema)])
+  .transform((links) => (typeof links === 'string' ? [links] : links))
+  .optional();
+
 /** One team-year as written in `knowledge/teams.yaml`. */
 export const KnowledgeSourceEntrySchema = z
   .strictObject({
@@ -17,8 +23,10 @@ export const KnowledgeSourceEntrySchema = z
     code: LinkSchema.optional(),
     cad: LinkSchema.optional(),
     binder: LinkSchema.optional(),
-    // A thread about the release; does not count as a release on its own.
-    discussion: LinkSchema.optional(),
+    reveal: LinkSchema.optional(),
+    behindTheBumpers: LinkSchema.optional(),
+    // Threads about the release do not count as releases on their own.
+    discussion: DiscussionSchema,
     tags: z.array(KnowledgeTagSchema).default([]),
   })
   .refine(
@@ -50,7 +58,9 @@ export const KnowledgeEntrySchema = z.object({
   code: z.string().optional(),
   cad: z.string().optional(),
   binder: z.string().optional(),
-  discussion: z.string().optional(),
+  reveal: LinkSchema.optional(),
+  behindTheBumpers: LinkSchema.optional(),
+  discussion: DiscussionSchema,
   tags: z.array(KnowledgeTagSchema),
   rating: TeamRatingSchema.nullable(),
 });

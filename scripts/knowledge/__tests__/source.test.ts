@@ -1,6 +1,8 @@
 import { parseKnowledgeSource } from 'scripts/knowledge/source';
 import { describe, expect, it } from 'vitest';
 
+import { KnowledgeFileSchema } from '~/lib/knowledge/schema';
+
 describe('parseKnowledgeSource', () => {
   it('parses entries and defaults tags to an empty list', () => {
     const entries = parseKnowledgeSource(`
@@ -44,11 +46,57 @@ describe('parseKnowledgeSource', () => {
         team: 254,
         year: 2025,
         code: 'https://example.com/code',
-        discussion: 'https://www.chiefdelphi.com/t/123',
+        discussion: ['https://www.chiefdelphi.com/t/123'],
         tags: [],
       },
     ]);
   });
+
+  it('accepts multiple discussion links alongside a release link', () => {
+    const entries = parseKnowledgeSource(`
+- team: 254
+  year: 2025
+  code: https://example.com/code
+  discussion:
+    - https://example.com/thread
+    - https://example.com/follow-up
+`);
+    expect(entries[0].discussion).toEqual([
+      'https://example.com/thread',
+      'https://example.com/follow-up',
+    ]);
+  });
+
+  it('preserves optional video links in the source and generated data', () => {
+    const entries = parseKnowledgeSource(`
+- team: 254
+  year: 2025
+  code: https://example.com/code
+  reveal: https://example.com/reveal
+  behindTheBumpers: https://example.com/behind-the-bumpers
+`);
+    const generated = KnowledgeFileSchema.parse(
+      entries.map((entry) => ({ ...entry, rating: null })),
+    );
+    expect(generated[0]).toMatchObject({
+      reveal: 'https://example.com/reveal',
+      behindTheBumpers: 'https://example.com/behind-the-bumpers',
+    });
+  });
+
+  it.each(['reveal', 'behindTheBumpers'])(
+    'rejects a non-http %s URL',
+    (field) => {
+      expect(() =>
+        parseKnowledgeSource(`
+- team: 254
+  year: 2025
+  code: https://example.com/code
+  ${field}: ftp://example.com/video
+`),
+      ).toThrow(new RegExp(`line 2.*${field}`, 's'));
+    },
+  );
 
   it('rejects a non-http discussion link', () => {
     expect(() =>
@@ -56,7 +104,7 @@ describe('parseKnowledgeSource', () => {
 - team: 254
   year: 2025
   code: https://example.com/code
-  discussion: ftp://example.com/t
+  discussion: [https://example.com/thread, ftp://example.com/t]
 `),
     ).toThrow(/line 2.*discussion/s);
   });
@@ -66,7 +114,7 @@ describe('parseKnowledgeSource', () => {
       parseKnowledgeSource(`
 - team: 254
   year: 2025
-  discussion: https://www.chiefdelphi.com/t/123
+  discussion: [https://www.chiefdelphi.com/t/123]
 `),
     ).toThrow(/line 2.*at least one of code, cad, binder/s);
   });
@@ -156,4 +204,22 @@ describe('parseKnowledgeSource', () => {
   it('rejects a file that is not a list', () => {
     expect(() => parseKnowledgeSource('team: 254\n')).toThrow(/list/);
   });
+});
+
+it('loads discussion links from both old and new generated files', () => {
+  const base = { year: 2025, tags: [], rating: null };
+  const entries = KnowledgeFileSchema.parse([
+    { ...base, team: 254, discussion: 'https://example.com/thread' },
+    {
+      ...base,
+      team: 27,
+      discussion: ['https://example.com/a', 'https://example.com/b'],
+    },
+    { ...base, team: 1678 },
+  ]);
+  expect(entries.map((entry) => entry.discussion)).toEqual([
+    ['https://example.com/thread'],
+    ['https://example.com/a', 'https://example.com/b'],
+    undefined,
+  ]);
 });
