@@ -105,19 +105,27 @@ test.describe('Knowledge', () => {
     }
   });
 
-  test('links each entry to its discussion thread', async ({ page }) => {
-    const withDiscussion = ENTRIES.find((e) => e.discussion !== undefined);
+  test('links an entry to all its discussion threads', async ({ page }) => {
+    const withDiscussion =
+      ENTRIES.find((e) => (e.discussion?.length ?? 0) > 1) ??
+      ENTRIES.find((e) => (e.discussion?.length ?? 0) > 0);
     expect(withDiscussion, 'no entry has a discussion link').toBeDefined();
     if (withDiscussion?.discussion === undefined) return;
 
     await page.goto(`/knowledge?year=${withDiscussion.year}`);
     await page.waitForLoadState('networkidle');
 
-    await expect(
-      page.getByRole('link', {
-        name: `${withDiscussion.team} ${withDiscussion.year} Discussion`,
-      }),
-    ).toHaveAttribute('href', withDiscussion.discussion);
+    for (const [index, href] of withDiscussion.discussion.entries()) {
+      const label =
+        withDiscussion.discussion.length === 1
+          ? 'Discussion'
+          : `Discussion ${index + 1}`;
+      await expect(
+        page.getByRole('link', {
+          name: `${withDiscussion.team} ${withDiscussion.year} ${label}`,
+        }),
+      ).toHaveAttribute('href', href);
+    }
   });
 
   test('team search narrows the table and survives reload', async ({
