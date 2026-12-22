@@ -1,5 +1,3 @@
-import fastCartesian from 'fast-cartesian';
-
 import Gear from '~/lib/models/Gear';
 import Measurement from '~/lib/models/Measurement';
 import Pulley from '~/lib/models/Pulley';
@@ -107,17 +105,23 @@ function generateCustomGears(
   maxTeeth: number,
   bores: Bore[],
 ): JSONGear[] {
-  return fastCartesian([range(minTeeth, maxTeeth), [20, 32], bores]).map(
-    ([teeth, dp, bore]) => ({
-      teeth: teeth,
-      dp: dp,
-      bore: bore,
-      url: '#',
-      sku: `CSTM-${teeth}-${dp}-${bore}`,
-      variantId: null,
-      vendor: 'Custom',
-    }),
-  );
+  const gears: JSONGear[] = [];
+  for (const teeth of range(minTeeth, maxTeeth)) {
+    for (const dp of [20, 32]) {
+      for (const bore of bores) {
+        gears.push({
+          teeth: teeth,
+          dp: dp,
+          bore: bore,
+          url: '#',
+          sku: `CSTM-${teeth}-${dp}-${bore}`,
+          variantId: null,
+          vendor: 'Custom',
+        });
+      }
+    }
+  }
+  return gears;
 }
 
 function generateCustomPulleys(
@@ -125,26 +129,34 @@ function generateCustomPulleys(
   maxTeeth: number,
   bores: Bore[],
 ): JSONPulley[] {
-  return fastCartesian([
-    range(minTeeth, maxTeeth),
-    ['GT2', 'HTD', 'RT25'],
-    bores,
-  ]).map(([teeth, profile, bore]) => ({
-    teeth: teeth,
-    profile: profile,
-    bore: bore,
-    url: '#',
-    sku: `CSTM-${teeth}-${profile}-${bore}`,
-    variantId: null,
-    vendor: 'Custom',
-    width: 15,
-    pitch:
-      profile === 'GT2'
-        ? 3
-        : profile === 'HTD'
-          ? 5
-          : new Measurement(0.25, 'in').to('mm').scalar,
-  }));
+  const pulleys: JSONPulley[] = [];
+  for (const teeth of range(minTeeth, maxTeeth)) {
+    for (const profile of [
+      'GT2',
+      'HTD',
+      'RT25',
+    ] satisfies JSONPulley['profile'][]) {
+      for (const bore of bores) {
+        pulleys.push({
+          teeth: teeth,
+          profile: profile,
+          bore: bore,
+          url: '#',
+          sku: `CSTM-${teeth}-${profile}-${bore}`,
+          variantId: null,
+          vendor: 'Custom',
+          width: 15,
+          pitch:
+            profile === 'GT2'
+              ? 3
+              : profile === 'HTD'
+                ? 5
+                : new Measurement(0.25, 'in').to('mm').scalar,
+        });
+      }
+    }
+  }
+  return pulleys;
 }
 
 function generateCustomSprockets(
@@ -152,19 +164,23 @@ function generateCustomSprockets(
   maxTeeth: number,
   bores: Bore[],
 ): JSONSprocket[] {
-  return fastCartesian([
-    range(minTeeth, maxTeeth),
-    ['#25', '#35'] satisfies ChainType[],
-    bores,
-  ]).map(([teeth, chainType, bore]) => ({
-    teeth: teeth,
-    chainType: chainType,
-    bore: bore,
-    url: '#',
-    sku: `CSTM-${teeth}-${chainType}-${bore}`,
-    variantId: null,
-    vendor: 'Custom',
-  }));
+  const sprockets: JSONSprocket[] = [];
+  for (const teeth of range(minTeeth, maxTeeth)) {
+    for (const chainType of ['#25', '#35'] satisfies ChainType[]) {
+      for (const bore of bores) {
+        sprockets.push({
+          teeth: teeth,
+          chainType: chainType,
+          bore: bore,
+          url: '#',
+          sku: `CSTM-${teeth}-${chainType}-${bore}`,
+          variantId: null,
+          vendor: 'Custom',
+        });
+      }
+    }
+  }
+  return sprockets;
 }
 
 export async function findGearboxes(
@@ -251,13 +267,17 @@ export async function findGearboxes(
     return [...new Set([...range, ...extras])];
   };
 
-  const allValidStages = fastCartesian([
-    rangeWith(range(toothRangeMin, toothRangeMax), [1]),
-    rangeWith(
-      range(toothRangeMin, toothRangeMax),
-      allPlanetaries.map((p) => p.ratio),
-    ),
-  ]);
+  const drivingOptions = rangeWith(range(toothRangeMin, toothRangeMax), [1]);
+  const drivenOptions = rangeWith(
+    range(toothRangeMin, toothRangeMax),
+    allPlanetaries.map((p) => p.ratio),
+  );
+  const allValidStages: [number, number][] = [];
+  for (const driving of drivingOptions) {
+    for (const driven of drivenOptions) {
+      allValidStages.push([driving, driven]);
+    }
+  }
 
   const allValidStagesWithRatios: number[][] = allValidStages
     .filter((stage) => stage[0] !== stage[1])
