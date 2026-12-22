@@ -50,6 +50,12 @@ function compareByXp(a: KnowledgeEntry, b: KnowledgeEntry): number {
   const xpA = a.rating?.normXp ?? -Infinity;
   const xpB = b.rating?.normXp ?? -Infinity;
   if (xpA !== xpB) return xpB - xpA;
+  // normXp is rounded, so ties are common. Raw XP decides Match13's rank, but
+  // it only shares a scale within one season.
+  if (a.year === b.year && a.rating && b.rating) {
+    const rawDiff = b.rating.xp - a.rating.xp;
+    if (rawDiff !== 0) return rawDiff;
+  }
   if (a.team !== b.team) return a.team - b.team;
   return b.year - a.year;
 }

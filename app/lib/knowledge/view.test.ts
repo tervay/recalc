@@ -85,6 +85,16 @@ describe('filterEntries', () => {
     ).toEqual(['254-2025', '254-2024']);
   });
 
+  it('breaks rounded normalized XP ties by raw XP within a season', () => {
+    // From 2026 data: 5687 is Match13 rank 6, 2056 is rank 7, both 2170.
+    const tied = [entry(2056, 2026, 2170), entry(5687, 2026, 2170)];
+    tied[0].rating = { xp: 288.0677, normXp: 2170, rank: 7, percentile: 99.8 };
+    tied[1].rating = { xp: 288.1077, normXp: 2170, rank: 6, percentile: 99.9 };
+    expect(
+      teams(filterEntries(tied, { year: 2026, tags: [], team: '' })),
+    ).toEqual([5687, 2056]);
+  });
+
   it('breaks normalized XP ties by team number', () => {
     const tied = [entry(300, 2025, 50), entry(200, 2025, 50)];
     expect(

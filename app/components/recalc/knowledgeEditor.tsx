@@ -13,8 +13,9 @@ import {
 } from '~/lib/knowledge/schema';
 import {
   ALL_KNOWLEDGE_TAGS,
+  KNOWLEDGE_TAG_CATEGORIES,
+  KNOWLEDGE_TAG_CATEGORY,
   KNOWLEDGE_TAG_LABELS,
-  type KnowledgeTag,
   KnowledgeTagSchema,
 } from '~/lib/knowledge/tags';
 
@@ -25,37 +26,6 @@ const LINK_FIELDS = [
   ['reveal', 'Reveal Video URL'],
   ['behindTheBumpers', 'Behind the Bumpers URL'],
 ] as const;
-
-const TAG_CATEGORIES = [
-  'Elevator',
-  'Arm',
-  'Intake',
-  'Hopper',
-  'Shooter',
-] as const;
-
-const TAG_CATEGORY: Record<KnowledgeTag, (typeof TAG_CATEGORIES)[number]> = {
-  'two-stage-elevator': 'Elevator',
-  'three-stage-elevator': 'Elevator',
-  'cascade-elevator': 'Elevator',
-  'continuous-elevator': 'Elevator',
-  'single-jointed-arm': 'Arm',
-  'double-jointed-arm': 'Arm',
-  telescope: 'Arm',
-  wrist: 'Arm',
-  'four-bar': 'Intake',
-  'through-bumper-intake': 'Intake',
-  'over-bumper-intake': 'Intake',
-  'under-bumper-intake': 'Intake',
-  'slap-down': 'Intake',
-  'rack-and-pinion': 'Intake',
-  spindexer: 'Hopper',
-  'dye-rotor': 'Hopper',
-  'belt-floor': 'Hopper',
-  'roller-floor': 'Hopper',
-  hood: 'Shooter',
-  turret: 'Shooter',
-};
 
 function makeDraft(entry?: KnowledgeSourceEntry) {
   return {
@@ -267,14 +237,14 @@ function KnowledgeEditorForm({ source }: { source: string }) {
             })
           }
         >
-          {TAG_CATEGORIES.map((category) => (
+          {KNOWLEDGE_TAG_CATEGORIES.map((category) => (
             <fieldset key={category} className="flex min-w-0 flex-col gap-1">
               <legend className="mb-1 text-sm text-muted-foreground">
                 {category}
               </legend>
               <div className="flex flex-wrap gap-2">
                 {ALL_KNOWLEDGE_TAGS.filter(
-                  (tag) => TAG_CATEGORY[tag] === category,
+                  (tag) => KNOWLEDGE_TAG_CATEGORY[tag] === category,
                 ).map((tag) => (
                   <ToggleGroupItem key={tag} value={tag}>
                     {KNOWLEDGE_TAG_LABELS[tag]}

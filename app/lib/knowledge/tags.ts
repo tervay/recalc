@@ -55,3 +55,37 @@ export const KNOWLEDGE_TAG_LABELS: Record<KnowledgeTag, string> = {
   hood: 'Hood',
   turret: 'Turret',
 };
+
+export const KNOWLEDGE_TAG_CATEGORIES = [
+  'Elevator',
+  'Arm',
+  'Intake',
+  'Hopper',
+  'Shooter',
+] as const;
+
+export const KNOWLEDGE_TAG_CATEGORY: Record<
+  KnowledgeTag,
+  (typeof KNOWLEDGE_TAG_CATEGORIES)[number]
+> = {
+  'two-stage-elevator': 'Elevator',
+  'three-stage-elevator': 'Elevator',
+  'cascade-elevator': 'Elevator',
+  'continuous-elevator': 'Elevator',
+  'single-jointed-arm': 'Arm',
+  'double-jointed-arm': 'Arm',
+  telescope: 'Arm',
+  wrist: 'Arm',
+  'four-bar': 'Intake',
+  'through-bumper-intake': 'Intake',
+  'over-bumper-intake': 'Intake',
+  'under-bumper-intake': 'Intake',
+  'slap-down': 'Intake',
+  'rack-and-pinion': 'Intake',
+  spindexer: 'Hopper',
+  'dye-rotor': 'Hopper',
+  'belt-floor': 'Hopper',
+  'roller-floor': 'Hopper',
+  hood: 'Shooter',
+  turret: 'Shooter',
+};
