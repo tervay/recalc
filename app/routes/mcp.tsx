@@ -144,7 +144,17 @@ export default function Mcp() {
           <CardTitle>Limits</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm leading-relaxed text-muted-foreground">
-          <p>Each tool runs one ReCalc calculator.</p>
+          <p>
+            Each tool runs one ReCalc calculator, except the release library,
+            which searches the{' '}
+            <a
+              href="/knowledge"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Knowledge
+            </a>{' '}
+            page.
+          </p>
           {CALCULATORS_WITHOUT_TOOLS.length > 0 && (
             <p>
               These calculators are not available to agents yet:{' '}

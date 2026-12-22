@@ -8,6 +8,8 @@ on:
     branches: [main]
     paths:
       - 'app/lib/**'
+      # The knowledge tool bundles this data, so edits must redeploy it.
+      - 'app/genData/knowledge/**'
       - 'mcp/**'
       - 'package.json'
       - 'pnpm-lock.yaml'

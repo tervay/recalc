@@ -1,5 +1,20 @@
+import { parseAsArrayOf, parseAsString, parseAsStringLiteral } from 'nuqs';
+
 import type { KnowledgeEntry } from '~/lib/knowledge/schema';
-import type { KnowledgeTag } from '~/lib/knowledge/tags';
+import { ALL_KNOWLEDGE_TAGS, type KnowledgeTag } from '~/lib/knowledge/tags';
+
+/**
+ * The /knowledge page's URL params. The MCP tool builds its links with these
+ * too, so a link it returns opens the page on the same filters.
+ */
+export const KNOWLEDGE_QUERY_PARSERS = {
+  // A season number, or 'all'.
+  year: parseAsString,
+  tags: parseAsArrayOf(parseAsStringLiteral(ALL_KNOWLEDGE_TAGS)).withDefault(
+    [],
+  ),
+  team: parseAsString.withDefault(''),
+};
 
 export interface KnowledgeFilter {
   /** One season, or 'all' for every season. */

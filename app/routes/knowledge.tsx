@@ -1,9 +1,4 @@
-import {
-  parseAsArrayOf,
-  parseAsString,
-  parseAsStringLiteral,
-  useQueryStates,
-} from 'nuqs';
+import { useQueryStates } from 'nuqs';
 import { lazy, Suspense, useMemo } from 'react';
 import BookOpen from '~icons/lucide/book-open';
 import Box from '~icons/lucide/box';
@@ -36,7 +31,11 @@ import {
   KNOWLEDGE_TAG_LABELS,
   KnowledgeTagSchema,
 } from '~/lib/knowledge/tags';
-import { filterEntries, knowledgeYears } from '~/lib/knowledge/view';
+import {
+  filterEntries,
+  KNOWLEDGE_QUERY_PARSERS,
+  knowledgeYears,
+} from '~/lib/knowledge/view';
 import { buildMeta, pageUrl } from '~/lib/seo';
 
 const KNOWLEDGE_PATH = '/knowledge';
@@ -76,17 +75,8 @@ const KnowledgeEditor = import.meta.env.DEV
     )
   : null;
 
-const QUERY_PARSERS = {
-  // A season number, or 'all'.
-  year: parseAsString,
-  tags: parseAsArrayOf(parseAsStringLiteral(ALL_KNOWLEDGE_TAGS)).withDefault(
-    [],
-  ),
-  team: parseAsString.withDefault(''),
-};
-
 export default function Knowledge() {
-  const [query, setQuery] = useQueryStates(QUERY_PARSERS);
+  const [query, setQuery] = useQueryStates(KNOWLEDGE_QUERY_PARSERS);
   const year = resolveYear(query.year);
   const showAll = year === 'all';
 
