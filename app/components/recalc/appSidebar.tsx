@@ -5,6 +5,7 @@ import Fa7SolidGears from '~icons/fa7-solid/gears';
 import Disc3Icon from '~icons/lucide/disc-3';
 import Home from '~icons/lucide/home';
 import InfoIcon from '~icons/lucide/info';
+import LibraryIcon from '~icons/lucide/library';
 import MoveVerticalIcon from '~icons/lucide/move-vertical';
 import RatioIcon from '~icons/lucide/ratio';
 import RotateCwIcon from '~icons/lucide/rotate-cw';
@@ -60,6 +61,7 @@ const calculatorLinks: SidebarLink[] = [
 
 const informationLinks: SidebarLink[] = [
   { title: 'Motors', url: '/motors', icon: ZapIcon },
+  { title: 'Knowledge', url: '/knowledge', icon: LibraryIcon },
   { title: 'About', url: '/about', icon: InfoIcon },
 ];
 

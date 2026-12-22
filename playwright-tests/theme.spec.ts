@@ -12,6 +12,7 @@ const ROUTES = [
   '/intake',
   '/linear',
   '/motors',
+  '/knowledge',
   '/privacy',
   '/ratio',
   '/ratio-finder',
