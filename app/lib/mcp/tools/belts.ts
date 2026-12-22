@@ -1,4 +1,4 @@
-import * as z from 'zod';
+import type * as z from 'zod';
 
 import { beltsCalculator } from '~/lib/calculators/belts';
 import {
@@ -8,95 +8,45 @@ import {
 } from '~/lib/math/belts';
 import {
   calculatorLink,
+  calculatorSchema,
   closestToTarget,
-  type LengthUnit,
-  lengthSchema,
   lengthUnitSchema,
-  quantityDefault,
-  teethSchema,
-  toLength,
-  toMeasurement,
+  out,
 } from '~/lib/mcp/io';
 import { defineCalculatorTool, ToolInputError } from '~/lib/mcp/tool';
 import { SimplePulley } from '~/lib/models/Pulley';
 
-const PAGE = beltsCalculator.params;
-
-export const beltsInputSchema = z.object({
-  pitch: lengthSchema
-    .default(quantityDefault(PAGE.pitch.defaultValue, 'mm'))
-    .meta({
-      description: 'Belt pitch. HTD is 5 mm, GT2 is 3 mm, RT25 is 0.25 in.',
-    }),
-  toothIncrement: z
-    .int()
-    .positive()
-    .max(100)
-    .default(PAGE.toothIncrement.defaultValue)
-    .meta({
-      description:
-        'Belts come in tooth counts that are multiples of this. 5 for HTD and GT2, 8 for RT25.',
-    }),
-  pulley1Teeth: teethSchema('Teeth on the first pulley'),
-  pulley2Teeth: teethSchema('Teeth on the second pulley'),
-  targetCenter: lengthSchema.optional().meta({
-    description: 'Desired center-to-center distance. Give this or beltTeeth.',
-  }),
-  beltTeeth: teethSchema(
-    'Teeth on a belt you already chose. Give this or targetCenter.',
-  ).optional(),
-  extraCenter: lengthSchema
-    .optional()
-    .meta({ description: 'Extra center distance added for belt tension' }),
+export const beltsInputSchema = calculatorSchema(beltsCalculator).extend({
   outputUnit: lengthUnitSchema.optional().meta({
-    description:
-      'Unit for results. Defaults to the unit of targetCenter, or in.',
+    description: 'Unit for results. Defaults to the unit of desiredCenter.',
   }),
 });
 
-const describeBelt = (result: BeltResult, unit: LengthUnit) => ({
+const describeBelt = (result: BeltResult, unit: string) => ({
   beltTeeth: result.belt.teeth,
-  beltLength: toLength(result.belt.length, unit),
-  centerDistance: toLength(result.distance, unit),
-  gapBetweenPulleys: toLength(result.gapBetweenPulleys, unit),
+  beltLength: out(result.belt.length, unit),
+  centerDistance: out(result.distance, unit),
+  gapBetweenPulleys: out(result.gapBetweenPulleys, unit),
   pulley1TeethInMesh: result.p1TeethInMesh,
   pulley2TeethInMesh: result.p2TeethInMesh,
 });
 
-export function belts(input: z.output<typeof beltsInputSchema>) {
-  if ((input.targetCenter === undefined) === (input.beltTeeth === undefined)) {
-    throw new ToolInputError('Give exactly one of targetCenter and beltTeeth.');
-  }
-  const unit = input.outputUnit ?? input.targetCenter?.unit ?? 'in';
-  const pitch = toMeasurement(input.pitch);
-  const extraCenter = toMeasurement(input.extraCenter ?? { value: 0, unit });
-  const p1 = new SimplePulley(input.pulley1Teeth, pitch);
-  const p2 = new SimplePulley(input.pulley2Teeth, pitch);
-  const defaults = beltsCalculator.params;
-  const linkState = {
-    pitch,
-    toothIncrement: input.toothIncrement,
-    p1Teeth: input.pulley1Teeth,
-    p2Teeth: input.pulley2Teeth,
-    extraCenter,
-    useCustomBelt: input.beltTeeth !== undefined,
-    customBeltTeeth: input.beltTeeth ?? defaults.customBeltTeeth.defaultValue,
-    desiredCenter: input.targetCenter
-      ? toMeasurement(input.targetCenter)
-      : defaults.desiredCenter.defaultValue,
-  };
-  const link = calculatorLink(beltsCalculator, linkState);
+export function belts({
+  outputUnit,
+  ...input
+}: z.output<typeof beltsInputSchema>) {
+  const { pitch, desiredCenter, extraCenter } = input;
+  const unit = outputUnit ?? desiredCenter.units();
+  const p1 = new SimplePulley(input.p1Teeth, pitch);
+  const p2 = new SimplePulley(input.p2Teeth, pitch);
+  const link = calculatorLink(beltsCalculator, input);
 
-  if (input.beltTeeth !== undefined) {
-    const result = calculateCustomBeltCenter(
-      p1,
-      p2,
-      input.beltTeeth,
-      extraCenter,
-    );
+  if (input.useCustomBelt) {
+    const teeth = input.customBeltTeeth;
+    const result = calculateCustomBeltCenter(p1, p2, teeth, extraCenter);
     if (result.distance.scalar <= 0) {
       throw new ToolInputError(
-        `A ${input.beltTeeth}-tooth belt is too short to wrap these pulleys.`,
+        `A ${teeth}-tooth belt is too short to wrap these pulleys.`,
       );
     }
     return {
@@ -106,18 +56,17 @@ export function belts(input: z.output<typeof beltsInputSchema>) {
     };
   }
 
-  const targetCenter = linkState.desiredCenter;
   const minimumCenter = p1.pitchDiameter.add(p2.pitchDiameter).div(2);
-  if (targetCenter.lt(minimumCenter)) {
+  if (desiredCenter.lt(minimumCenter)) {
     throw new ToolInputError(
-      `Target center must be at least ${toLength(minimumCenter, unit).value} ${unit} for these pulleys.`,
+      `Desired center must be at least ${out(minimumCenter, unit).value} ${unit} for these pulleys.`,
     );
   }
 
   const result = calculateClosestCenters(
     p1,
     p2,
-    targetCenter,
+    desiredCenter,
     extraCenter,
     input.toothIncrement,
   );
@@ -126,7 +75,7 @@ export function belts(input: z.output<typeof beltsInputSchema>) {
     .map((choice) => ({
       choice,
       ...describeBelt(result[choice], unit),
-      differenceFromTarget: toLength(result[choice].differenceFromTarget, unit),
+      differenceFromTarget: out(result[choice].differenceFromTarget, unit),
     }));
   if (options.length === 0) {
     throw new ToolInputError('No belt fits these pulleys at this center.');
