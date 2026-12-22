@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -56,6 +56,12 @@ describe('ThemeToggle', () => {
     await chooseTheme('Starry');
     expect(document.documentElement.className).toBe('dark starry');
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('starry');
+  });
+
+  it('closes the menu after a theme is chosen', async () => {
+    render(<ThemeToggle />);
+    await chooseTheme('Dark');
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   });
 
   it('returns to light when Light is chosen', async () => {

@@ -45,7 +45,8 @@ export function ThemeToggle({ className }: { className?: string }) {
           }}
         >
           {THEME_OPTIONS.map(({ value, label, Icon }) => (
-            <DropdownMenuRadioItem key={value} value={value}>
+            // Base UI keeps radio menus open by default; a theme pick is final.
+            <DropdownMenuRadioItem key={value} value={value} closeOnClick>
               <Icon />
               {label}
             </DropdownMenuRadioItem>
