@@ -1233,6 +1233,24 @@ TEST_CASE("SimulateElevatorControl: SettlesWithATwentyMillisecondLoop",
   CHECK(rows.back().success);
 }
 
+// A 10:1 reduction on a 5 lb carriage with a 0.5 in spool puts the velocity
+// pole near -4200/s, so |a| * dt is about 84 at a 20 ms loop. WPILib's
+// DiscretizeAQ loses all precision there, and the Kalman filter used to throw
+// "Q was not positive semidefinite", leaving an empty run.
+TEST_CASE("SimulateElevatorControl: RunsAStiffPlantWithATwentyMillisecondLoop",
+          "[SimulateElevatorControl]") {
+  Params p;
+  p.gearing = 10.0;
+  p.loadKg = 2.2679619;  // 5 lb
+  p.spoolRadiusMeters = 0.0127;
+  p.controlPeriodSeconds = 0.02;
+  p.maxSimSeconds = 6.0;
+  const auto rows = Simulate(p);
+  REQUIRE_FALSE(rows.empty());
+
+  CHECK(rows.back().success);
+}
+
 namespace {
 
 Params BrakingBeyondTheStatorLimitParams() {

@@ -77,7 +77,9 @@ describe('linear configuration orchestration fuzz cases', () => {
               () => {
                 resolve();
               },
-              (statorInputAmps - statorAmps + supplyInputAmps - supplyAmps) % 3,
+              Math.abs(
+                statorInputAmps - statorAmps + supplyInputAmps - supplyAmps,
+              ) % 3,
             );
           });
           return fakeCell(statorAmps, supplyAmps);
