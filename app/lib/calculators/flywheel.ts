@@ -4,7 +4,9 @@ import {
   choice,
   measurement,
   motor,
+  nonNegative,
   number,
+  positive,
   ratio,
 } from '~/lib/calculators/fields';
 import Measurement from '~/lib/models/Measurement';
@@ -17,7 +19,6 @@ export const SHOOTER_MODES = [
   'compound',
 ] as const;
 
-const positive = { min: 0, minExclusive: true };
 const MOI_NOTE = 'Moment of inertia from CAD.';
 const DISK_NOTE = 'instead of the solid-disk estimate from diameter and weight';
 const SECONDARY_NOTE = 'Used in dual-shooter and compound modes.';
@@ -51,7 +52,7 @@ export const flywheelCalculator = defineCalculator({
     }),
     batteryResistance: measurement(new Measurement(0.015, 'Ohm'), {
       label: 'Battery Resistance',
-      min: 0,
+      ...nonNegative,
     }),
     shooterDiameter: measurement(new Measurement(4, 'in'), {
       label: 'Shooter Diameter',
@@ -174,7 +175,7 @@ export const flywheelCalculator = defineCalculator({
       label: 'Sensor Delay',
       description:
         'The delay time for the sensor. This is used to compensate for the sensor delay.',
-      min: 0,
+      ...nonNegative,
     }),
     feedbackDt: measurement(new Measurement(1, 'ms'), {
       label: 'Control Loop Period',

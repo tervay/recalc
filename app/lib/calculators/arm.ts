@@ -1,11 +1,15 @@
 import { defineCalculator } from '~/lib/calculators';
-import { measurement, motor, number, ratio } from '~/lib/calculators/fields';
+import {
+  measurement,
+  motor,
+  nonNegative,
+  number,
+  positive,
+  ratio,
+} from '~/lib/calculators/fields';
 import Measurement from '~/lib/models/Measurement';
 import Motor from '~/lib/models/Motor';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
-
-const positive = { min: 0, minExclusive: true };
-const nonNegative = { min: 0 };
 
 export const armCalculator = defineCalculator({
   id: 'arm',

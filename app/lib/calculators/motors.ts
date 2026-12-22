@@ -1,9 +1,12 @@
 import { defineCalculator } from '~/lib/calculators';
-import { choice, measurement, motorName } from '~/lib/calculators/fields';
+import {
+  choice,
+  measurement,
+  motorName,
+  positive,
+} from '~/lib/calculators/fields';
 import Measurement from '~/lib/models/Measurement';
 import { ALL_MOTORS } from '~/lib/models/Motor';
-
-const positive = { min: 0, minExclusive: true };
 
 export const motorsCalculator = defineCalculator({
   id: 'motors',
