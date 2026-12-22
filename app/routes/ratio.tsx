@@ -11,6 +11,7 @@ import Trash2 from '~icons/lucide/trash-2';
 import CalcHeading from '~/components/recalc/calcHeading';
 import NumberInput from '~/components/recalc/io/number';
 import { Button } from '~/components/ui/button';
+import { ratioCalculator } from '~/lib/calculators/ratio';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
@@ -20,9 +21,9 @@ import {
 } from '~/lib/math/ratio';
 import { ALL_MOTORS } from '~/lib/models/Motor';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
-import { type RatioPair, RatioPairListParam } from '~/lib/types/queryParams';
+import type { RatioPair } from '~/lib/types/queryParams';
 
-const RATIO_PATH = '/ratio';
+const RATIO_PATH = ratioCalculator.path;
 const RATIO_TITLE = calcTitle('Gear Ratio Calculator');
 const RATIO_NAME = 'Ratio Calculator';
 const RATIO_DESCRIPTION =
@@ -61,12 +62,7 @@ interface RatioPairWithId {
 let ratioPairIdCounter = 0;
 const nextRatioPairId = () => `pair-${ratioPairIdCounter++}`;
 
-const DEFAULT_PARAMS = {
-  ratioPairs: RatioPairListParam.withDefault([
-    [18, 72],
-    [24, 48],
-  ] as RatioPair[]),
-};
+const DEFAULT_PARAMS = ratioCalculator.params;
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (

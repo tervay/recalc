@@ -23,6 +23,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '~/components/ui/popover';
+import { beltsCalculator } from '~/lib/calculators/belts';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
@@ -39,13 +40,8 @@ import {
   type ParsedBeltCtc,
 } from '~/lib/onshapeBeltCtc';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
-import {
-  BooleanParam,
-  MeasurementParam,
-  NumberParam,
-} from '~/lib/types/queryParams';
 
-const BELT_PATH = '/belts';
+const BELT_PATH = beltsCalculator.path;
 const BELT_TITLE = calcTitle('Belt Calculator');
 const BELT_NAME = 'Belt Calculator';
 const FRC_DESIGN_BELTS_URL =
@@ -78,16 +74,7 @@ export function meta() {
   ];
 }
 
-const DEFAULT_PARAMS = {
-  customBeltTeeth: NumberParam.withDefault(125),
-  desiredCenter: MeasurementParam.withDefault(new Measurement(5, 'in')),
-  extraCenter: MeasurementParam.withDefault(new Measurement(0, 'mm')),
-  p1Teeth: NumberParam.withDefault(16),
-  p2Teeth: NumberParam.withDefault(24),
-  pitch: MeasurementParam.withDefault(new Measurement(5, 'mm')),
-  toothIncrement: NumberParam.withDefault(5),
-  useCustomBelt: BooleanParam.withDefault(false),
-};
+const DEFAULT_PARAMS = beltsCalculator.params;
 
 function SuggestedBadge() {
   return (

@@ -4,6 +4,23 @@
 
 A design calculator website for FIRST Robotics Competition (FRC) and FIRST Tech Challenge (FTC).
 
+## Use ReCalc from an AI agent
+
+```sh
+claude mcp add --transport http recalc https://reca.lc/api/mcp   # Claude Code
+codex mcp add recalc --url https://reca.lc/api/mcp               # Codex
+```
+
+See [reca.lc/mcp](https://reca.lc/mcp) for the tool list and other clients.
+
+The MCP server is its own Worker (`mcp/worker.ts`, config in `mcp/wrangler.jsonc`) on the route `reca.lc/api/mcp*`, so the static site deploy is unchanged. Run it locally with `pnpm dev:mcp` and deploy with `pnpm deploy:mcp`; tool calls are recorded through a service binding to the analytics Worker's `ServerEvents` entrypoint, so deploy analytics first.
+
+Each calculator gets one MCP tool, named after its page. To expose a calculator:
+
+1. Move the page's query-param map into `app/lib/calculators/<id>.ts` and import it in the route, so the page and the tool share it.
+2. Add `app/lib/mcp/tools/<id>.ts` with `defineCalculatorTool`, calling the same math the page uses, plus a test beside it.
+3. Replace `null` with the tool in `app/lib/mcp/registry.ts`. The `/mcp` page and the server pick it up from there.
+
 ## Quick Start
 
 Install [mise](https://mise.jdx.dev/) to manage Node.js, pnpm, and other tools automatically.

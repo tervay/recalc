@@ -5,13 +5,13 @@ import CalcHeading from '~/components/recalc/calcHeading';
 import { GearTable } from '~/components/recalc/gearTable';
 import { MeasurementDisplayOutput } from '~/components/recalc/io/measurement';
 import NumberInput from '~/components/recalc/io/number';
+import { gearsCalculator } from '~/lib/calculators/gears';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import { calculateSpacing } from '~/lib/math/gears';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
-import { NumberParam } from '~/lib/types/queryParams';
 
-const GEARS_PATH = '/gears';
+const GEARS_PATH = gearsCalculator.path;
 const GEARS_TITLE = calcTitle('Gear Calculator');
 const GEARS_NAME = 'Gears Calculator';
 const GEARS_DESCRIPTION =
@@ -42,11 +42,7 @@ export function meta() {
   ];
 }
 
-const DEFAULT_PARAMS = {
-  gear1Teeth: NumberParam.withDefault(16),
-  gear2Teeth: NumberParam.withDefault(36),
-  gearDP: NumberParam.withDefault(20),
-};
+const DEFAULT_PARAMS = gearsCalculator.params;
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (

@@ -1,0 +1,30 @@
+// The recalc-mcp Worker: the MCP endpoint at reca.lc/api/mcp. It is separate
+// from the static-site Worker (cloudflare.config.ts) because giving that Worker
+// an entrypoint would replace `cf deploy ./build/client` with cf's delegated
+// Vite build. Route Workers run ahead of the site's custom domain, so only this
+// path reaches this Worker.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "recalc-mcp",
+  "account_id": "457faf2157908d04b73df7cb5800ff03",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-23",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "reca.lc/api/mcp*", "zone_name": "reca.lc" }],
+  "services": [
+    {
+      "binding": "ANALYTICS",
+      "service": "analytics",
+      "entrypoint": "ServerEvents",
+    },
+  ],
+  "ratelimits": [
+    {
+      "name": "LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 120, "period": 60 },
+    },
+  ],
+  "observability": { "enabled": true },
+}
