@@ -1,6 +1,7 @@
 import { cn } from 'cn';
 import { useId, useState } from 'react';
 
+import { InputWarning } from '~/components/recalc/io/inputWarning';
 import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
 import {
@@ -27,12 +28,15 @@ export default function NumberInput({
   testId,
   labelAbove,
   min,
+  validate,
 }: HasStateHook<number> & {
   label: string;
   tooltip?: string;
   testId?: string;
   labelAbove?: boolean;
   min?: number;
+  /** Returns why a value is not allowed; such a value never reaches the setter. */
+  validate?: (value: number) => string | undefined;
 }) {
   const [value, setValue] = stateHook;
   const inputId = useId();
@@ -59,8 +63,9 @@ export default function NumberInput({
   // mounting an input reports nothing to the state hook.
   const commit = (text: string) => {
     setProxyValue(text);
-    setValue(readProxy(text));
+    if (validate?.(readProxy(text)) === undefined) setValue(readProxy(text));
   };
+  const invalid = validate?.(readProxy(proxyValue));
 
   return (
     <div className={labelAbove ? 'flex flex-col' : 'flex flex-row'}>
@@ -94,24 +99,33 @@ export default function NumberInput({
           </Tooltip>
         </TooltipProvider>
       )}
-      <Input
-        type="number"
-        min={min}
-        id={inputId}
-        value={proxyValue}
-        onChange={(e) => commit(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-            const currentValue = Number(proxyValue) || 0;
-            const step = e.shiftKey ? 10 : 1;
-            const newValue =
-              e.key === 'ArrowUp' ? currentValue + step : currentValue - step;
-            commit(newValue.toString());
-            e.preventDefault();
-          }
-        }}
-        data-testid={testId}
-      />
+      <div className="flex w-full min-w-0 flex-row items-center gap-1">
+        <Input
+          type="number"
+          min={min}
+          id={inputId}
+          value={proxyValue}
+          aria-invalid={invalid === undefined ? undefined : true}
+          onChange={(e) => commit(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+              const currentValue = Number(proxyValue) || 0;
+              const step = e.shiftKey ? 10 : 1;
+              const newValue =
+                e.key === 'ArrowUp' ? currentValue + step : currentValue - step;
+              commit(newValue.toString());
+              e.preventDefault();
+            }
+          }}
+          data-testid={testId}
+        />
+        {invalid !== undefined && (
+          <InputWarning
+            message={invalid}
+            testId={testId ? `${testId}Warning` : 'number-input-warning'}
+          />
+        )}
+      </div>
     </div>
   );
 }

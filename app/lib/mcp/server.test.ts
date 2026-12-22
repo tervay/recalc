@@ -65,6 +65,18 @@ describe('MCP server', () => {
     expect(calls).toEqual([{ tool: 'gears', ok: true }]);
   });
 
+  // The SDK parses arguments into models before the tool runs, so a tool must
+  // not parse them a second time.
+  it('runs a tool whose inputs parse into models', async () => {
+    const { client } = await connect();
+    const result = await client.callTool({
+      name: 'arm',
+      arguments: { armLength: { value: 30, unit: 'in' } },
+    });
+    expect(result.isError).toBeFalsy();
+    expect(JSON.parse(text(result)).up.timeToGoal.unit).toBe('s');
+  });
+
   it('returns a tool error for an impossible setup', async () => {
     const { client, calls } = await connect();
     const result = await client.callTool({

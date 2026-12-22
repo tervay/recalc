@@ -31,6 +31,7 @@ import {
   CollapsibleTrigger,
 } from '~/components/ui/collapsible';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
+import { fieldProps, outputProps } from '~/lib/calculators';
 import { armCalculator } from '~/lib/calculators/arm';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
@@ -76,6 +77,7 @@ export function meta() {
 }
 
 const DEFAULT_PARAMS = armCalculator.params;
+const OUT = armCalculator.outputs;
 
 const CHART_CONFIG = {} as const;
 
@@ -216,23 +218,14 @@ export default function Arm() {
   const goingUpStates = armSim?.up ?? EMPTY_ARM_STATES;
   const goingDownStates = armSim?.down ?? EMPTY_ARM_STATES;
 
-  const goingUpTimeToGoal = useMemo(() => {
-    return new Measurement(
-      goingUpStates.length > 0
-        ? goingUpStates[goingUpStates.length - 1].timeSeconds
-        : 0,
-      's',
-    );
-  }, [goingUpStates]);
-
-  const goingDownTimeToGoal = useMemo(() => {
-    return new Measurement(
-      goingDownStates.length > 0
-        ? goingDownStates[goingDownStates.length - 1].timeSeconds
-        : 0,
-      's',
-    );
-  }, [goingDownStates]);
+  const goingUpTimeToGoal = new Measurement(
+    goingUpStates.at(-1)?.timeSeconds ?? 0,
+    OUT.goingUpTimeToGoal.unit,
+  );
+  const goingDownTimeToGoal = new Measurement(
+    goingDownStates.at(-1)?.timeSeconds ?? 0,
+    OUT.goingDownTimeToGoal.unit,
+  );
 
   const goalNotReached = useMemo(
     () =>
@@ -243,9 +236,9 @@ export default function Arm() {
   );
 
   const [feedforwardGains, setFeedforwardGains] = useState({
-    kV: new Measurement(0, 'V*s/rad'),
-    kA: new Measurement(0, 'V*s^2/rad'),
-    kG: new Measurement(0, 'V'),
+    kV: new Measurement(0, OUT.kV.unit),
+    kA: new Measurement(0, OUT.kA.unit),
+    kG: new Measurement(0, OUT.kG.unit),
   });
 
   useEffect(() => {
@@ -260,9 +253,9 @@ export default function Arm() {
       )
       .then(({ kV, kA, kG }) => {
         setFeedforwardGains({
-          kV: new Measurement(kV, 'V*s/rad'),
-          kA: new Measurement(kA, 'V*s^2/rad'),
-          kG: new Measurement(kG, 'V'),
+          kV: new Measurement(kV, OUT.kV.unit),
+          kA: new Measurement(kA, OUT.kA.unit),
+          kG: new Measurement(kG, OUT.kG.unit),
         });
       })
       .catch((error: unknown) => {
@@ -271,8 +264,8 @@ export default function Arm() {
   }, [motor, ratio, momentOfInertia, efficiency, load, armLength]);
 
   const [feedbackGains, setFeedbackGains] = useState({
-    kP: new Measurement(0, 'V/rad'),
-    kD: new Measurement(0, 'V*s/rad'),
+    kP: new Measurement(0, OUT.feedbackKP.unit),
+    kD: new Measurement(0, OUT.feedbackKD.unit),
   });
 
   useEffect(() => {
@@ -290,8 +283,8 @@ export default function Arm() {
       )
       .then(({ kP, kD }) => {
         setFeedbackGains({
-          kP: new Measurement(kP, 'V/rad'),
-          kD: new Measurement(kD, 'V*s/rad'),
+          kP: new Measurement(kP, OUT.feedbackKP.unit),
+          kD: new Measurement(kD, OUT.feedbackKD.unit),
         });
       })
       .catch((error: unknown) => {
@@ -469,32 +462,24 @@ export default function Arm() {
                 <IOLine>
                   <MeasurementInput
                     stateHook={[armLength, setArmLength]}
-                    label="Arm Length"
-                    tooltip="The length of the arm from the motor to the center of the load."
-                    testId="armLength"
+                    {...fieldProps(armCalculator, 'armLength')}
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[load, setLoad]}
-                    label="Load"
-                    tooltip="The weight of the load."
-                    testId="load"
+                    {...fieldProps(armCalculator, 'load')}
                     labelAbove
                   />
                 </IOLine>
                 <IOLine>
                   <MeasurementInput
                     stateHook={[minAngle, setMinAngle]}
-                    label="Min Angle"
-                    tooltip="The minimum angle the arm can move to."
-                    testId="minAngle"
+                    {...fieldProps(armCalculator, 'minAngle')}
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[maxAngle, setMaxAngle]}
-                    label="Max Angle"
-                    tooltip="The maximum angle the arm can move to."
-                    testId="maxAngle"
+                    {...fieldProps(armCalculator, 'maxAngle')}
                     labelAbove
                   />
                 </IOLine>
@@ -509,48 +494,36 @@ export default function Arm() {
                 <IOLine>
                   <MeasurementInput
                     stateHook={[statorLimit, setStatorLimit]}
-                    label="Stator Limit"
-                    tooltip="The current limit applied to the stator."
-                    testId="statorLimit"
+                    {...fieldProps(armCalculator, 'statorLimit')}
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[supplyLimit, setSupplyLimit]}
-                    label="Supply Limit"
-                    tooltip="The current limit applied to the supply (battery). This is *not* supported by REVLib, so make sure the supply power limit is higher than the stator power limit for REV motors."
-                    testId="supplyLimit"
+                    {...fieldProps(armCalculator, 'supplyLimit')}
                     labelAbove
                   />
                 </IOLine>
                 <IOLine>
                   <MeasurementInput
                     stateHook={[statorVoltage, setStatorVoltage]}
-                    label="Stator Voltage"
-                    tooltip="The voltage applied to the stator."
-                    testId="statorVoltage"
+                    {...fieldProps(armCalculator, 'statorVoltage')}
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[supplyVoltage, setSupplyVoltage]}
-                    label="Supply Voltage"
-                    tooltip="The voltage available from the supply (battery) at rest."
-                    testId="supplyVoltage"
+                    {...fieldProps(armCalculator, 'supplyVoltage')}
                     labelAbove
                   />
                 </IOLine>
                 <IOLine>
                   <NumberInput
                     stateHook={[efficiency, setEfficiency]}
-                    label="Efficiency"
-                    tooltip="The efficiency of the arm and gearbox. Typically ~92-97% per stage."
-                    testId="efficiency"
+                    {...fieldProps(armCalculator, 'efficiency')}
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[batteryResistance, setBatteryResistance]}
-                    label="Battery Resistance"
-                    tooltip="The resistance of the battery."
-                    testId="batteryResistance"
+                    {...fieldProps(armCalculator, 'batteryResistance')}
                     labelAbove
                   />
                 </IOLine>
@@ -570,41 +543,31 @@ export default function Arm() {
                     <IOLine>
                       <MeasurementInput
                         stateHook={[qPosition, setQPosition]}
-                        label="Q Position"
-                        tooltip="Maximum tolerable position error (Bryson's rule). Smaller values make the controller more aggressive about correcting position error."
-                        testId="qPosition"
+                        {...fieldProps(armCalculator, 'qPosition')}
                         labelAbove
                       />
                       <MeasurementInput
                         stateHook={[qVelocity, setQVelocity]}
-                        label="Q Velocity"
-                        tooltip="Maximum tolerable velocity error (Bryson's rule). Smaller values make the controller more aggressive about correcting velocity error."
-                        testId="qVelocity"
+                        {...fieldProps(armCalculator, 'qVelocity')}
                         labelAbove
                       />
                     </IOLine>
                     <IOLine>
                       <MeasurementInput
                         stateHook={[rVolts, setRVolts]}
-                        label="R (Volts)"
-                        tooltip="Maximum tolerable control effort in volts (Bryson's rule). Larger values reduce aggressiveness and limit output voltage."
-                        testId="rVolts"
+                        {...fieldProps(armCalculator, 'rVolts')}
                         labelAbove
                       />
                       <MeasurementInput
                         stateHook={[sensorDelay, setSensorDelay]}
-                        label="Sensor Delay"
-                        tooltip="The delay time for the sensor. This is used to compensate for the sensor delay."
-                        testId="sensorDelay"
+                        {...fieldProps(armCalculator, 'sensorDelay')}
                         labelAbove
                       />
                     </IOLine>
                     <IOLine>
                       <MeasurementInput
                         stateHook={[feedbackDt, setFeedbackDt]}
-                        label="Control Loop Period"
-                        tooltip="The period of the control loop that will run the PID controller (e.g. the main robot loop, or a faster onboard motor controller loop). Used to compute the discrete-time Feedback Gains below."
-                        testId="feedbackDt"
+                        {...fieldProps(armCalculator, 'feedbackDt')}
                         labelAbove
                       />
                     </IOLine>
@@ -619,15 +582,11 @@ export default function Arm() {
               <div className="grid grid-cols-2 gap-2 p-4">
                 <MeasurementDisplayOutput
                   state={goingUpTimeToGoal}
-                  label="Time to Goal (Up)"
-                  defaultUnit="s"
-                  testId="goingUpTimeToGoal"
+                  {...outputProps(armCalculator, 'goingUpTimeToGoal')}
                 />
                 <MeasurementDisplayOutput
                   state={goingDownTimeToGoal}
-                  label="Time to Goal (Down)"
-                  defaultUnit="s"
-                  testId="goingDownTimeToGoal"
+                  {...outputProps(armCalculator, 'goingDownTimeToGoal')}
                 />
               </div>
               {goalNotReached && (
@@ -839,24 +798,18 @@ export default function Arm() {
               <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2 p-4">
                 <MeasurementDisplayOutput
                   state={feedforwardGains.kV}
-                  label="kV"
-                  defaultUnit="V*s/rad"
+                  {...outputProps(armCalculator, 'kV')}
                   roundTo={3}
-                  testId="kV"
                 />
                 <MeasurementDisplayOutput
                   state={feedforwardGains.kA}
-                  label="kA"
-                  defaultUnit="V*s^2/rad"
+                  {...outputProps(armCalculator, 'kA')}
                   roundTo={3}
-                  testId="kA"
                 />
                 <MeasurementDisplayOutput
                   state={feedforwardGains.kG}
-                  label="kG"
-                  defaultUnit="V"
+                  {...outputProps(armCalculator, 'kG')}
                   roundTo={3}
-                  testId="kG"
                 />
               </div>
               <div className="border-t" />
@@ -865,17 +818,13 @@ export default function Arm() {
               <div className="grid grid-cols-2 gap-2 p-4">
                 <MeasurementDisplayOutput
                   state={feedbackGains.kP}
-                  label="Feedback kP"
-                  defaultUnit="V/rad"
+                  {...outputProps(armCalculator, 'feedbackKP')}
                   roundTo={3}
-                  testId="feedbackKP"
                 />
                 <MeasurementDisplayOutput
                   state={feedbackGains.kD}
-                  label="Feedback kD"
-                  defaultUnit="V*s/rad"
+                  {...outputProps(armCalculator, 'feedbackKD')}
                   roundTo={3}
-                  testId="feedbackKD"
                 />
               </div>
             </section>

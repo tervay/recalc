@@ -23,8 +23,8 @@ export type CalculatorTool = {
   examples: Examples;
   inputSchema: z.ZodObject;
   /**
-   * Validates raw arguments against inputSchema, then runs the calculator.
-   * May return a promise; the server awaits it.
+   * Runs the calculator on arguments the MCP SDK has already parsed with
+   * inputSchema. May return a promise; the server awaits it.
    */
   run: (input: unknown) => unknown;
 };
@@ -43,10 +43,12 @@ export function defineCalculatorTool<
   inputSchema: S;
   run: (input: z.output<S>) => unknown;
 }): CalculatorTool {
-  const { calculator, inputSchema, run } = definition;
+  const { calculator, run } = definition;
   return {
     ...definition,
     name: calculator.id.replaceAll('-', '_'),
-    run: (input) => run(inputSchema.parse(input)),
+    // Not parsed again: the schemas transform JSON into models, and a model
+    // does not parse as the JSON it came from.
+    run: (input) => run(input as z.output<S>),
   };
 }

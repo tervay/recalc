@@ -2,6 +2,7 @@ import { createSerializer, type inferParserType, type ParserMap } from 'nuqs';
 import * as z from 'zod';
 
 import type { Calculator } from '~/lib/calculators';
+import type { Field } from '~/lib/calculators/fields';
 import { strictlyEncodeQueryString } from '~/lib/copyLink';
 import { ToolInputError } from '~/lib/mcp/tool';
 import Measurement from '~/lib/models/Measurement';
@@ -48,13 +49,45 @@ export const motorDefault = (motor: Motor) => ({
 });
 
 export function toLength(m: Measurement, unit: LengthUnit): Length {
-  const value = Number(m.to(unit).scalar.toFixed(DECIMALS));
+  return out(m, unit);
+}
+
+export const round = (value: number) => Number(value.toFixed(DECIMALS));
+
+/**
+ * A result as tool JSON. A bare number is taken to be in `unit` already. A
+ * non-finite result means the setup has no answer, which the page shows as a
+ * blank but an agent could misread, so it becomes a tool error.
+ */
+export function out<U extends string>(
+  m: Measurement | number,
+  unit: U,
+): { value: number; unit: U } {
+  const value = round(typeof m === 'number' ? m : m.to(unit).scalar);
   if (!Number.isFinite(value)) {
     throw new ToolInputError(
       'The inputs produced an undefined result; check for zero or extreme values.',
     );
   }
   return { value, unit };
+}
+
+type FieldSchemas<F extends Record<string, Field>> = {
+  [K in keyof F]: ReturnType<F[K]['schema']>;
+};
+
+/**
+ * The tool input schema for a calculator: one property per page field, named
+ * as the page names it, parsing to the same models the page's state holds.
+ */
+export function calculatorSchema<F extends Record<string, Field>>(calculator: {
+  fields: F;
+}) {
+  const shape = Object.fromEntries(
+    Object.entries(calculator.fields).map(([key, f]) => [key, f.schema()]),
+  );
+  // Object.fromEntries cannot keep the per-key types the map above preserves.
+  return z.object(shape as FieldSchemas<F>);
 }
 
 /**

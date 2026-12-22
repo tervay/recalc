@@ -1,7 +1,7 @@
 import { cn } from 'cn';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import TriangleAlertIcon from '~icons/lucide/triangle-alert';
 
+import { InputWarning } from '~/components/recalc/io/inputWarning';
 import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
 import {
@@ -33,20 +33,10 @@ function sameReading(a: Measurement, b: Measurement) {
   return Object.is(a.scalar, b.scalar) && a.units() === b.units();
 }
 
-/**
- * `Qty` re-spells some units as it parses them: `in^2` comes back as `in2`, and
- * `hr` as `h`. The dropdown lists the spellings `Measurement.choices` uses, so
- * a raw `units()` string can name an option that is not there -- the trigger
- * then shows nothing and the current unit is unreachable. Match on the parsed
- * form and hand back the spelling the list uses.
- */
-function selectableUnit(meas: Measurement, choices: string[]) {
-  const parsed = meas.units();
-  return (
-    choices.find((choice) => new Measurement(1, choice).units() === parsed) ??
-    parsed
-  );
-}
+// A raw `units()` string can name an option the dropdown does not list, which
+// leaves the trigger blank and the current unit unreachable.
+const selectableUnit = (meas: Measurement, choices: string[]) =>
+  Measurement.choiceFor(meas, choices);
 
 export function MeasurementInput({
   stateHook,
@@ -57,6 +47,7 @@ export function MeasurementInput({
   testId,
   labelAbove,
   units,
+  validate,
 }: HasStateHook<Measurement> & {
   label: string;
   tooltip?: string;
@@ -65,6 +56,8 @@ export function MeasurementInput({
   testId?: string;
   labelAbove?: boolean;
   units?: string[];
+  /** Returns why a value is not allowed; such a value never reaches the setter. */
+  validate?: (value: Measurement) => string | undefined;
 }) {
   const [meas, setMeas] = stateHook;
   const inputId = useId();
@@ -80,13 +73,19 @@ export function MeasurementInput({
   const scalar =
     proxyValue !== '' && proxyValue !== '0' ? Number(proxyValue) : 0;
 
+  const typed = useMemo(() => new Measurement(scalar, unit), [scalar, unit]);
+  const invalid = validate?.(typed);
+  const shownError = error ?? invalid;
+
   useEffect(() => {
-    const newMeas = new Measurement(scalar, unit);
-    if (!sameReading(newMeas, lastInternalMeas.current)) {
-      lastInternalMeas.current = newMeas;
-      setMeas(newMeas);
+    if (
+      invalid === undefined &&
+      !sameReading(typed, lastInternalMeas.current)
+    ) {
+      lastInternalMeas.current = typed;
+      setMeas(typed);
     }
-  }, [scalar, unit, setMeas]);
+  }, [typed, invalid, setMeas]);
 
   useEffect(() => {
     if (!sameReading(meas, lastInternalMeas.current)) {
@@ -127,26 +126,11 @@ export function MeasurementInput({
     );
 
   const errorEl =
-    error === undefined ? null : (
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <button
-                type="button"
-                aria-label={error}
-                className="shrink-0 text-destructive"
-                data-testid={
-                  testId ? `${testId}Warning` : 'measurement-input-warning'
-                }
-              >
-                <TriangleAlertIcon className="size-4" />
-              </button>
-            }
-          />
-          <TooltipContent>{error}</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+    shownError === undefined ? null : (
+      <InputWarning
+        message={shownError}
+        testId={testId ? `${testId}Warning` : 'measurement-input-warning'}
+      />
     );
 
   return (
@@ -168,7 +152,7 @@ export function MeasurementInput({
             }}
             className="rounded-r-none disabled:bg-muted disabled:text-foreground"
             disabled={disabled?.()}
-            aria-invalid={error === undefined ? undefined : true}
+            aria-invalid={shownError === undefined ? undefined : true}
             data-testid={testId}
           />
           <Select
