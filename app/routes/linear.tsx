@@ -626,7 +626,7 @@ export default function Linear() {
         <div className="flex flex-row flex-wrap gap-6 px-1">
           {/* Left column: inputs */}
           <div className="flex min-w-72 flex-1 flex-col">
-            <section className="flex flex-col rounded-lg border">
+            <section className="flex flex-col rounded-lg border starry:bg-card/75 starry:backdrop-blur-md">
               {/* Motor & Gearing section */}
               <div className="flex flex-col gap-3 p-4">
                 <div className="flex items-center justify-between">
@@ -905,7 +905,7 @@ export default function Linear() {
           {/* Right column: outputs + chart */}
           <div className="flex min-w-72 flex-1 flex-col gap-4">
             {/* Results + Chart + Feedforward as one card */}
-            <section className="flex flex-col rounded-lg border">
+            <section className="flex flex-col rounded-lg border starry:bg-card/75 starry:backdrop-blur-md">
               <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2 p-4">
                 {isSimulating ? (
                   <>

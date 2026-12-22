@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
 import { expect, test } from 'playwright-tests/helpers';
 
 const ROUTES = [
@@ -18,7 +19,14 @@ const ROUTES = [
   '/ratio-finder',
 ];
 
-test.describe('Theme toggle', () => {
+async function chooseTheme(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Change theme' }).click();
+  await page.getByRole('menuitemradio', { name }).click();
+  // Wait out the close animation so the next open starts from a settled menu.
+  await expect(page.getByRole('menu')).toBeHidden();
+}
+
+test.describe('Theme menu', () => {
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
@@ -26,13 +34,13 @@ test.describe('Theme toggle', () => {
   });
 
   test('switches to dark mode from the navbar', async ({ page }) => {
-    await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+    await chooseTheme(page, 'Dark');
 
     await expect(page.locator('html')).toHaveClass(/\bdark\b/);
   });
 
   test('remembers dark mode after a reload', async ({ page }) => {
-    await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+    await chooseTheme(page, 'Dark');
     await expect(page.locator('html')).toHaveClass(/\bdark\b/);
     await page.reload();
 
@@ -40,8 +48,8 @@ test.describe('Theme toggle', () => {
   });
 
   test('switches back to light mode', async ({ page }) => {
-    await page.getByRole('button', { name: 'Switch to dark mode' }).click();
-    await page.getByRole('button', { name: 'Switch to light mode' }).click();
+    await chooseTheme(page, 'Dark');
+    await chooseTheme(page, 'Light');
 
     await expect(page.locator('html')).toHaveClass(/\blight\b/);
   });
@@ -49,12 +57,35 @@ test.describe('Theme toggle', () => {
   test('tints the browser chrome with the dark navbar color', async ({
     page,
   }) => {
-    await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+    await chooseTheme(page, 'Dark');
 
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
       'content',
       '#0b4f80',
     );
+  });
+
+  test('shows the starfield in starry mode', async ({ page }) => {
+    await expect(page.getByTestId('starfield')).toBeHidden();
+    await chooseTheme(page, 'Starry');
+
+    await expect(page.locator('html')).toHaveClass('dark starry');
+    await expect(page.getByTestId('starfield')).toBeVisible();
+  });
+
+  test('remembers starry mode after a reload', async ({ page }) => {
+    await chooseTheme(page, 'Starry');
+    await page.reload();
+
+    await expect(page.locator('html')).toHaveClass('dark starry');
+    await expect(page.getByTestId('starfield')).toBeVisible();
+  });
+
+  test('hides the starfield after leaving starry mode', async ({ page }) => {
+    await chooseTheme(page, 'Starry');
+    await chooseTheme(page, 'Dark');
+
+    await expect(page.getByTestId('starfield')).toBeHidden();
   });
 });
 
@@ -73,7 +104,13 @@ test.describe('Theme before hydration', () => {
   });
 });
 
-for (const theme of ['light', 'dark']) {
+const THEME_CLASSES = {
+  light: 'light',
+  dark: 'dark',
+  starry: 'dark starry',
+};
+
+for (const [theme, classes] of Object.entries(THEME_CLASSES)) {
   test.describe(`Contrast in ${theme} mode`, () => {
     for (const route of ROUTES) {
       test(`has no contrast violations on ${route}`, async ({ page }) => {
@@ -84,7 +121,7 @@ for (const theme of ['light', 'dark']) {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto(route);
         await page.waitForLoadState('networkidle');
-        await expect(page.locator('html')).toHaveClass(theme);
+        await expect(page.locator('html')).toHaveClass(classes);
 
         const results = await new AxeBuilder({ page })
           .withRules(['color-contrast'])

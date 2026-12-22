@@ -51,6 +51,10 @@ describe('parseStoredTheme', () => {
     expect(parseStoredTheme('light')).toBe('light');
   });
 
+  it('accepts starry', () => {
+    expect(parseStoredTheme('starry')).toBe('starry');
+  });
+
   it('treats the legacy system value as no preference', () => {
     expect(parseStoredTheme('system')).toBeNull();
   });
@@ -95,6 +99,25 @@ describe('applyTheme', () => {
     expect(html().className).toBe('light');
   });
 
+  it('applies starry on top of the dark class so dark variants still match', () => {
+    html().classList.add('light');
+    applyTheme('starry');
+    expect(html().classList.contains('dark')).toBe(true);
+    expect(html().classList.contains('starry')).toBe(true);
+    expect(html().classList.contains('light')).toBe(false);
+  });
+
+  it('removes the starry class when switching to dark', () => {
+    html().classList.add('dark', 'starry');
+    applyTheme('dark');
+    expect(html().className).toBe('dark');
+  });
+
+  it('sets the browser theme color for starry', () => {
+    applyTheme('starry');
+    expect(themeColorMeta()).toBe(THEME_COLORS.starry);
+  });
+
   it('sets the browser theme color to the dark navbar color', () => {
     applyTheme('dark');
     expect(themeColorMeta()).toBe(THEME_COLORS.dark);
@@ -119,6 +142,14 @@ describe('themeInitScript', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'light');
     runInitScript();
     expect(html().className).toBe('light');
+  });
+
+  it('applies a stored starry theme with the dark class', () => {
+    mockPrefersDark(false);
+    localStorage.setItem(THEME_STORAGE_KEY, 'starry');
+    runInitScript();
+    expect(html().className).toBe('dark starry');
+    expect(themeColorMeta()).toBe(THEME_COLORS.starry);
   });
 
   it('follows a dark OS without a stored theme', () => {

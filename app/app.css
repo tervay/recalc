@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant starry (&:is(.starry *));
 @custom-variant hover {
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -185,6 +186,137 @@
   --shadow-xl:
     0 8px 20px -4px hsl(0 0% 0% / 0.25), 0 8px 10px -6px hsl(0 0% 0% / 0.15);
   --shadow-2xl: 0 16px 32px -8px hsl(0 0% 0% / 0.3);
+}
+
+/* A navy dark palette after Tokyo Night. The html element also carries
+   .dark, so this block only overrides colors. */
+.starry {
+  --background: #16161e;
+  --foreground: #dfe5fa;
+  /* Opaque so a passing star never lowers the contrast of a number. */
+  --card: #1f2335;
+  --card-foreground: #dfe5fa;
+  --popover: #1f2335;
+  --popover-foreground: #dfe5fa;
+  --primary: #6b93e8;
+  --primary-foreground: #16161e;
+  --secondary: #292e42;
+  --secondary-foreground: #dfe5fa;
+  --muted: #232738;
+  --muted-foreground: #a9b1d6;
+  --accent: #292e42;
+  --accent-foreground: #dfe5fa;
+  --destructive: #f7768e;
+  --destructive-foreground: #16161e;
+  --border: #2f3549;
+  --input: #3b4261;
+  --ring: #6b93e8;
+  --chart-1: #7aa2f7;
+  --chart-2: #9ece6a;
+  --chart-3: #f7768e;
+  --chart-4: #e0af68;
+  --chart-5: #bb9af7;
+  --sidebar: #1a1b26;
+  --sidebar-foreground: #dfe5fa;
+  --sidebar-primary: #6b93e8;
+  --sidebar-primary-foreground: #16161e;
+  --sidebar-accent: #292e42;
+  --sidebar-accent-foreground: #dfe5fa;
+  --sidebar-border: #2f3549;
+  --sidebar-ring: #6b93e8;
+  --nav: rgb(22 22 30 / 0.55);
+  --nav-foreground: #dfe5fa;
+}
+
+/* The dark theme's bg-input/30 is nearly clear over the starfield. Inputs
+   sit inside frosted panels, so a denser tint is enough; a blur per input
+   would re-render every frame while the stars drift. Unlayered so it beats
+   the utility classes; hover and disabled are restated to keep them. */
+.starry :is([data-slot='input'], [data-slot='select-trigger']) {
+  background-color: rgb(31 35 53 / 0.6);
+}
+.starry [data-slot='select-trigger']:hover {
+  background-color: rgb(41 46 66 / 0.75);
+}
+.starry [data-slot='input']:disabled {
+  background-color: var(--muted);
+}
+.starry nav {
+  backdrop-filter: blur(12px);
+}
+
+/* Ported from the new-tab extension: two tiled layers of radial-gradient
+   stars drifting at different speeds. Only transform animates, so the
+   compositor does the work and the main thread stays free. */
+.starfield {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 80% 10%,
+      rgb(187 154 247 / 0.08),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 10% 90%,
+      rgb(125 207 255 / 0.06),
+      transparent 50%
+    ),
+    linear-gradient(#16161e, #1a1b2e 45%, #24283b);
+}
+.starry .starfield {
+  display: block;
+}
+.starfield::before,
+.starfield-near::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--tile-width)) 0 0;
+  background-size: var(--tile-width) var(--tile-height);
+  animation: stars-drift var(--drift-duration) linear infinite;
+  will-change: transform;
+}
+.starfield::before {
+  --tile-width: 328px;
+  --tile-height: 344px;
+  --drift-duration: 90s;
+  background-image:
+    radial-gradient(circle at 17px 33px, #fff 0, transparent 1.4px),
+    radial-gradient(circle at 64px 172px, #c0caf5 0, transparent 1.8px),
+    radial-gradient(circle at 112px 72px, #fff 0, transparent 1.1px),
+    radial-gradient(circle at 163px 278px, #dbe4ff 0, transparent 2px),
+    radial-gradient(circle at 232px 123px, #fff 0, transparent 1.5px),
+    radial-gradient(circle at 271px 305px, #c0caf5 0, transparent 1.2px),
+    radial-gradient(circle at 302px 211px, #fff 0, transparent 1.7px);
+}
+.starfield-near {
+  position: absolute;
+  inset: 0;
+}
+.starfield-near::before {
+  --tile-width: 574px;
+  --tile-height: 519px;
+  --drift-duration: 130s;
+  background-image:
+    radial-gradient(circle at 46px 96px, #fff 0, transparent 2.6px),
+    radial-gradient(circle at 197px 401px, #e4e9ff 0, transparent 3px),
+    radial-gradient(circle at 367px 239px, #b4c8ff 0, transparent 2.3px),
+    radial-gradient(circle at 506px 54px, #fff 0, transparent 2.2px);
+}
+@keyframes stars-drift {
+  to {
+    transform: translateX(calc(-1 * var(--tile-width)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .starfield::before,
+  .starfield-near::before {
+    animation: none;
+  }
 }
 
 @theme inline {

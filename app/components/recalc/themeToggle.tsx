@@ -1,25 +1,57 @@
 import { cn } from 'cn';
 import Moon from '~icons/lucide/moon';
+import Sparkles from '~icons/lucide/sparkles';
 import Sun from '~icons/lucide/sun';
 
-import { Button } from '~/components/ui/button';
+import { buttonVariants } from '~/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu';
 import { useTheme } from '~/hooks/useTheme';
+import { type Theme, zThemeSchema } from '~/lib/theme';
+
+const THEME_OPTIONS = [
+  { value: 'light', label: 'Light', Icon: Sun },
+  { value: 'dark', label: 'Dark', Icon: Moon },
+  { value: 'starry', label: 'Starry', Icon: Sparkles },
+] satisfies { value: Theme; label: string; Icon: typeof Sun }[];
 
 export function ThemeToggle({ className }: { className?: string }) {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
+  const CurrentIcon =
+    THEME_OPTIONS.find((option) => option.value === theme)?.Icon ?? Sun;
 
   return (
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      className={cn('relative', className)}
-      aria-label={
-        theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
-      }
-      onClick={toggleTheme}
-    >
-      <Sun className="size-5 scale-100 rotate-0 motion-safe:transition-[scale,rotate] dark:scale-0 dark:-rotate-90" />
-      <Moon className="absolute size-5 scale-0 rotate-90 motion-safe:transition-[scale,rotate] dark:scale-100 dark:rotate-0" />
-    </Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label="Change theme"
+        className={cn(
+          buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+          className,
+        )}
+      >
+        <CurrentIcon className="size-5" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto">
+        <DropdownMenuRadioGroup
+          value={theme}
+          onValueChange={(value) => {
+            const parsed = zThemeSchema.safeParse(value);
+            if (parsed.success) setTheme(parsed.data);
+          }}
+        >
+          {THEME_OPTIONS.map(({ value, label, Icon }) => (
+            <DropdownMenuRadioItem key={value} value={value}>
+              <Icon />
+              {label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

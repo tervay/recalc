@@ -66,8 +66,7 @@ function withViewTransition(update: () => void) {
   document.startViewTransition(update);
 }
 
-function toggleTheme() {
-  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+function setTheme(next: Theme) {
   storeTheme(next);
   withViewTransition(() => {
     applyTheme(next);
@@ -81,5 +80,5 @@ export function useTheme() {
     currentTheme,
     (): Theme => 'light',
   );
-  return { theme, toggleTheme };
+  return { theme, setTheme };
 }

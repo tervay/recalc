@@ -2,14 +2,21 @@ import * as z from 'zod';
 
 export const THEME_STORAGE_KEY = 'vite-ui-theme';
 
-export const zThemeSchema = z.enum(['light', 'dark']);
+export const zThemeSchema = z.enum(['light', 'dark', 'starry']);
 
 export type Theme = z.infer<typeof zThemeSchema>;
 
 export const THEME_COLORS: Record<Theme, string> = {
   light: '#006eb6',
   dark: '#0b4f80',
+  starry: '#16161e',
 };
+
+// Starry is a dark theme with its own palette, so it keeps the dark class
+// and every `dark:` variant still applies.
+export function themeClasses(theme: Theme): string[] {
+  return theme === 'starry' ? ['dark', 'starry'] : [theme];
+}
 
 export function parseStoredTheme(raw: string | null): Theme | null {
   const parsed = zThemeSchema.safeParse(raw);
@@ -25,8 +32,10 @@ export function resolveTheme(
 
 export function applyTheme(theme: Theme) {
   const root = document.documentElement;
-  root.classList.toggle('dark', theme === 'dark');
-  root.classList.toggle('light', theme === 'light');
+  const classes = themeClasses(theme);
+  for (const name of zThemeSchema.options) {
+    root.classList.toggle(name, classes.includes(name));
+  }
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', THEME_COLORS[theme]);
@@ -37,9 +46,10 @@ export const themeInitScript = `(() => {
   try {
     theme = localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});
   } catch {}
-  if (theme !== 'light' && theme !== 'dark') {
+  const classes = ${JSON.stringify(Object.fromEntries(zThemeSchema.options.map((theme) => [theme, themeClasses(theme)])))};
+  if (!Object.prototype.hasOwnProperty.call(classes, theme)) {
     theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
-  document.documentElement.classList.add(theme);
+  document.documentElement.classList.add(...classes[theme]);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ${JSON.stringify(THEME_COLORS)}[theme]);
 })();`;

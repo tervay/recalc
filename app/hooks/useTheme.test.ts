@@ -120,41 +120,48 @@ describe('useTheme', () => {
     expect(media.handlers.size).toBe(0);
   });
 
-  it('toggles from light to dark', () => {
+  it('switches to the chosen theme', () => {
     mockMediaQueries({ dark: false });
     const { result } = renderHook(() => useTheme());
-    act(() => result.current.toggleTheme());
+    act(() => result.current.setTheme('dark'));
     expect(result.current.theme).toBe('dark');
   });
 
-  it('toggles from dark to light', () => {
-    mockMediaQueries({ dark: true });
-    const { result } = renderHook(() => useTheme());
-    act(() => result.current.toggleTheme());
-    expect(result.current.theme).toBe('light');
-  });
-
-  it('persists the toggled theme', () => {
+  it('switches to starry', () => {
     mockMediaQueries({ dark: false });
     const { result } = renderHook(() => useTheme());
-    act(() => result.current.toggleTheme());
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+    act(() => result.current.setTheme('starry'));
+    expect(result.current.theme).toBe('starry');
   });
 
-  it('applies the toggled theme to the document', () => {
+  it('persists the chosen theme', () => {
     mockMediaQueries({ dark: false });
     const { result } = renderHook(() => useTheme());
-    act(() => result.current.toggleTheme());
-    expect(html().className).toBe('dark');
+    act(() => result.current.setTheme('starry'));
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('starry');
   });
 
-  it('keeps the toggled theme when storage writes are denied', () => {
+  it('restores a stored starry theme', () => {
+    mockMediaQueries({ dark: false });
+    localStorage.setItem(THEME_STORAGE_KEY, 'starry');
+    const { result } = renderHook(() => useTheme());
+    expect(result.current.theme).toBe('starry');
+  });
+
+  it('applies the chosen theme to the document', () => {
+    mockMediaQueries({ dark: false });
+    const { result } = renderHook(() => useTheme());
+    act(() => result.current.setTheme('starry'));
+    expect(html().className).toBe('dark starry');
+  });
+
+  it('keeps the chosen theme when storage writes are denied', () => {
     mockMediaQueries({ dark: false });
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('denied', 'QuotaExceededError');
     });
     const { result } = renderHook(() => useTheme());
-    act(() => result.current.toggleTheme());
+    act(() => result.current.setTheme('dark'));
     expect(result.current.theme).toBe('dark');
   });
 
@@ -179,7 +186,7 @@ describe('useTheme', () => {
     expect(result.current.theme).toBe('dark');
   });
 
-  it('cross-fades the toggle with a view transition when motion is allowed', () => {
+  it('cross-fades the theme change with a view transition when motion is allowed', () => {
     mockMediaQueries({ dark: false });
     const startViewTransition = vi.fn<(update: () => void) => void>(
       (update) => {
@@ -192,7 +199,7 @@ describe('useTheme', () => {
       value: startViewTransition,
     });
     const { result } = renderHook(() => useTheme());
-    act(() => result.current.toggleTheme());
+    act(() => result.current.setTheme('dark'));
     expect(startViewTransition).toHaveBeenCalledTimes(1);
   });
 
@@ -205,7 +212,7 @@ describe('useTheme', () => {
       value: startViewTransition,
     });
     const { result } = renderHook(() => useTheme());
-    act(() => result.current.toggleTheme());
+    act(() => result.current.setTheme('dark'));
     expect(startViewTransition).not.toHaveBeenCalled();
   });
 });

@@ -48,25 +48,8 @@ export function meta(_: Route.MetaArgs) {
 
 function Hero() {
   return (
-    <div className="relative overflow-hidden px-4 pt-12 pb-12 text-center md:pt-12 md:pb-12">
-      {/* Dot grid */}
-      <div
-        className="absolute inset-0 opacity-[0.045] dark:opacity-[0.07]"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle, currentColor 1px, transparent 1px)',
-          backgroundSize: '22px 22px',
-        }}
-      />
-      {/* Top glow */}
-      <div
-        className="pointer-events-none absolute inset-x-0 -top-16 h-96"
-        style={{
-          background:
-            'radial-gradient(ellipse 75% 55% at 50% 0%, rgb(0 110 182 / 0.1), transparent)',
-        }}
-      />
-      <div className="relative">
+    <div className="px-4 pt-12 pb-12 text-center md:pt-12 md:pb-12">
+      <div>
         {/* Heading */}
         <h1 className="mb-5 text-6xl font-bold tracking-tight text-foreground md:text-8xl">
           ReCalc

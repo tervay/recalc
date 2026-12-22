@@ -31,37 +31,37 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('ThemeToggle', () => {
-  it('offers dark mode while light', () => {
-    render(<ThemeToggle />);
-    expect(
-      screen.getByRole('button', { name: 'Switch to dark mode' }),
-    ).toBeDefined();
-  });
+async function chooseTheme(name: string) {
+  await userEvent.click(screen.getByRole('button', { name: 'Change theme' }));
+  await userEvent.click(await screen.findByRole('menuitemradio', { name }));
+}
 
-  it('offers light mode while dark', () => {
+describe('ThemeToggle', () => {
+  it('marks the current theme in the menu', async () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'dark');
     render(<ThemeToggle />);
-    expect(
-      screen.getByRole('button', { name: 'Switch to light mode' }),
-    ).toBeDefined();
+    await userEvent.click(screen.getByRole('button', { name: 'Change theme' }));
+    const dark = await screen.findByRole('menuitemradio', { name: 'Dark' });
+    expect(dark.getAttribute('aria-checked')).toBe('true');
   });
 
-  it('turns the document dark when clicked', async () => {
+  it('turns the document dark when Dark is chosen', async () => {
     render(<ThemeToggle />);
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Switch to dark mode' }),
-    );
+    await chooseTheme('Dark');
     expect(document.documentElement.className).toBe('dark');
   });
 
-  it('offers light mode after switching to dark', async () => {
+  it('turns the document starry when Starry is chosen', async () => {
     render(<ThemeToggle />);
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Switch to dark mode' }),
-    );
-    expect(
-      screen.getByRole('button', { name: 'Switch to light mode' }),
-    ).toBeDefined();
+    await chooseTheme('Starry');
+    expect(document.documentElement.className).toBe('dark starry');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('starry');
+  });
+
+  it('returns to light when Light is chosen', async () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'starry');
+    render(<ThemeToggle />);
+    await chooseTheme('Light');
+    expect(document.documentElement.className).toBe('light');
   });
 });
