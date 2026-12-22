@@ -6,51 +6,16 @@ import type { Field } from '~/lib/calculators/fields';
 import { strictlyEncodeQueryString } from '~/lib/copyLink';
 import { ToolInputError } from '~/lib/mcp/tool';
 import Measurement from '~/lib/models/Measurement';
-import type Motor from '~/lib/models/Motor';
 
-/**
- * Conversions between MCP tool JSON and the calculator models. Agents send and
- * receive lengths as `{ value, unit }` with a fixed unit list, which is easier
- * for them to produce correctly than js-quantities strings.
- */
+/** Helpers that turn calculator results into MCP tool JSON. */
 
 const SITE = 'https://reca.lc';
 const DECIMALS = 4;
 
-export const LENGTH_UNITS = ['in', 'mm', 'cm', 'm', 'ft'] as const;
-export const lengthUnitSchema = z.enum(LENGTH_UNITS);
-export type LengthUnit = z.infer<typeof lengthUnitSchema>;
-
-export const lengthSchema = z.object({
-  value: z.number().finite(),
-  unit: lengthUnitSchema,
-});
-export type Length = z.infer<typeof lengthSchema>;
-
-export const teethSchema = (description: string) =>
-  z.int().positive().max(1000).meta({ description });
-
-export const toMeasurement = ({ value, unit }: Length) =>
-  new Measurement(value, unit);
-
-/**
- * A page param's default as tool JSON, in the unit the tool's schema uses.
- * Tools take their defaults from the page's params this way, so a tool run
- * with no arguments always matches the page as it first opens.
- */
-export const quantityDefault = <U extends string>(
-  m: Measurement,
-  unit: U,
-): { value: number; unit: U } => ({ value: m.to(unit).scalar, unit });
-
-export const motorDefault = (motor: Motor) => ({
-  name: motor.identifier,
-  quantity: motor.quantity,
-});
-
-export function toLength(m: Measurement, unit: LengthUnit): Length {
-  return out(m, unit);
-}
+/** Units a tool may report a length in: the page's length dropdown. */
+export const lengthUnitSchema = z.enum(
+  Measurement.choices(new Measurement(1, 'in')),
+);
 
 export const round = (value: number) => Number(value.toFixed(DECIMALS));
 

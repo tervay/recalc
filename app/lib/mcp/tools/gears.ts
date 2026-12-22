@@ -6,7 +6,7 @@ import {
   calculatorLink,
   calculatorSchema,
   lengthUnitSchema,
-  toLength,
+  out,
 } from '~/lib/mcp/io';
 import { defineCalculatorTool } from '~/lib/mcp/tool';
 
@@ -20,7 +20,7 @@ export function gears({
 }: z.output<typeof gearsInputSchema>) {
   const { gear1Teeth, gear2Teeth, gearDP } = input;
   return {
-    centerDistance: toLength(
+    centerDistance: out(
       calculateSpacing(gear1Teeth, gear2Teeth, gearDP),
       outputUnit,
     ),

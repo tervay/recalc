@@ -44,26 +44,15 @@ export type FieldCalculator<
   O extends Record<string, Output> = Record<string, Output>,
 > = Calculator<ParamsOf<F>> & { fields: F; outputs: O };
 
-export function defineCalculator<M extends ParserMap>(
-  calculator: Calculator<M>,
-): Calculator<M>;
 export function defineCalculator<
   F extends Fields,
   const O extends Record<string, Output>,
->(calculator: {
-  id: CalculatorId;
-  path: `/${string}`;
-  fields: F;
-  outputs: O;
-}): FieldCalculator<F, O>;
-export function defineCalculator(
-  calculator: Calculator | Omit<FieldCalculator, 'params'>,
-) {
-  if (!('fields' in calculator)) return calculator;
+>(calculator: Omit<FieldCalculator<F, O>, 'params'>): FieldCalculator<F, O> {
   const params = Object.fromEntries(
     Object.entries(calculator.fields).map(([key, f]) => [key, f.parser]),
   );
-  return { ...calculator, params };
+  // Object.fromEntries cannot keep the per-key parser types.
+  return { ...calculator, params: params as ParamsOf<F> };
 }
 
 /** Props an io input takes from its field: label, tooltip, test id, limits. */
