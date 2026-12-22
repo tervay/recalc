@@ -130,8 +130,11 @@ export const beltsTool = defineCalculatorTool({
   title: 'Belt calculator',
   description:
     'Timing belt sizes closest to a target center for two pulleys, or the center distance for a chosen belt, with teeth in mesh.',
-  example:
+  examples: [
     'Pick an HTD belt for an 18T and 36T pulley near 5 in centers, and check teeth in mesh.',
+    'I already bought a 150T HTD belt. What center distance does it give with two 24T pulleys?',
+    'My plate has 120 mm between bearing bores for a 12T and 60T GT2 stage. Which belt is closest, and how far off is it?',
+  ],
   inputSchema: beltsInputSchema,
   run: belts,
 });

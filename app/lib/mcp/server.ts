@@ -26,10 +26,11 @@ export function createServer(
         inputSchema,
         annotations: { readOnlyHint: true, openWorldHint: false },
       },
-      (input: unknown): CallToolResult => {
+      async (input: unknown): Promise<CallToolResult> => {
         const done = (ok: boolean) => onToolCall({ tool: name, ok });
         try {
-          const result = run(input);
+          // Await so tools backed by the WPILib WASM can be async.
+          const result = await run(input);
           done(true);
           return {
             content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],

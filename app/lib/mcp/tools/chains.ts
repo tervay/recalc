@@ -85,7 +85,11 @@ export const chainsTool = defineCalculatorTool({
   title: 'Chain calculator',
   description:
     'Roller chain link counts and center distances closest to a target center for two sprockets.',
-  example: 'Which #25 chain fits a 16T and 32T sprocket about 8 in apart?',
+  examples: [
+    'Which #25 chain fits a 16T and 32T sprocket about 8 in apart?',
+    'For #35 chain on a 15T and 45T sprocket at 300 mm centers, is a half link worth it?',
+    'Size a #25 chain for 22T to 22T on a 12 in arm, leaving 0.05 in extra center for stretch.',
+  ],
   inputSchema: chainsInputSchema,
   run: chains,
 });

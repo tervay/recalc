@@ -103,10 +103,10 @@ export default function Privacy() {
                       MCP server
                     </a>
                     , we record which tool was called, the agent&apos;s product
-                    name (such as Claude Code), whether the call succeeded, how
-                    long it took, and the same approximate location. We do not
-                    store the values sent to the tool. Visitors are counted with
-                    the same one-way hash.
+                    name (such as Claude Code), whether the call succeeded, and
+                    the same approximate location. We do not store the values
+                    sent to the tool. Visitors are counted with the same one-way
+                    hash.
                   </p>
                 </div>
               </div>

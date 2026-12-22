@@ -2,12 +2,12 @@ async function createWpilibcModule(moduleArg = {}) {
   var Module = moduleArg;
   var aa = !!globalThis.window,
     ba = !!globalThis.WorkerGlobalScope,
-    u =
+    t =
       globalThis.process?.versions?.node &&
       globalThis.process?.type != 'renderer';
-  if (u) {
+  if (t) {
     let { createRequire: a } = await import('node:module');
-    var x = a(import.meta.url);
+    var w = a(import.meta.url);
   }
   var ca = './this.program',
     da = (a, b) => {
@@ -17,10 +17,10 @@ async function createWpilibcModule(moduleArg = {}) {
     z = '',
     fa,
     B;
-  if (u) {
-    var ha = x('node:fs');
+  if (t) {
+    var ha = w('node:fs');
     ea.startsWith('file:') &&
-      (z = x('node:path').dirname(x('node:url').fileURLToPath(ea)) + '/');
+      (z = w('node:path').dirname(w('node:url').fileURLToPath(ea)) + '/');
     B = (a) => {
       a = ja(a) ? new URL(a) : a;
       return ha.readFileSync(a);
@@ -100,7 +100,7 @@ async function createWpilibcModule(moduleArg = {}) {
   }
   async function xa(a) {
     var b = ua;
-    if (!u)
+    if (!t)
       try {
         var c = fetch(b, { credentials: 'same-origin' });
         return await WebAssembly.instantiateStreaming(c, a);
@@ -525,16 +525,16 @@ async function createWpilibcModule(moduleArg = {}) {
         };
       },
       ftfd6: function (a, b, c, d, e, f, k, g, h, m, l, n, p) {
-        return function (r, q, t, y, A, v) {
-          var w = [];
-          r = g(w, r);
-          q = h(w, q);
-          t = m(w, t);
-          y = l(w, y);
-          A = n(w, A);
-          v = p(w, v);
-          v = c(d, r, q, t, y, A, v);
-          e(w);
+        return function (r, q, u, y, A, v) {
+          var x = [];
+          r = g(x, r);
+          q = h(x, q);
+          u = m(x, u);
+          y = l(x, y);
+          A = n(x, A);
+          v = p(x, v);
+          v = c(d, r, q, u, y, A, v);
+          e(x);
           return f(v);
         };
       },
@@ -569,14 +569,14 @@ async function createWpilibcModule(moduleArg = {}) {
         };
       },
       ftfn6: function (a, b, c, d, e, f, k, g, h, m, l, n, p) {
-        return function (r, q, t, y, A, v) {
+        return function (r, q, u, y, A, v) {
           r = g(null, r);
           q = h(null, q);
-          t = m(null, t);
+          u = m(null, u);
           y = l(null, y);
           A = n(null, A);
           v = p(null, v);
-          v = c(d, r, q, t, y, A, v);
+          v = c(d, r, q, u, y, A, v);
           return f(v);
         };
       },
@@ -601,25 +601,25 @@ async function createWpilibcModule(moduleArg = {}) {
       },
       ftfs3: function (a, b, c, d, e, f, k, g, h, m, l, n) {
         return function (p, r, q) {
-          var t = g();
+          var u = g();
           p = m(null, p);
           r = l(null, r);
           q = n(null, q);
           q = c(d, p, r, q);
-          h(t);
+          h(u);
           return f(q);
         };
       },
       ftfs6: function (a, b, c, d, e, f, k, g, h, m, l, n, p, r, q) {
-        return function (t, y, A, v, w, D) {
+        return function (u, y, A, v, x, D) {
           var ia = g();
-          t = m(null, t);
+          u = m(null, u);
           y = l(null, y);
           A = n(null, A);
           v = p(null, v);
-          w = r(null, w);
+          x = r(null, x);
           D = q(null, D);
-          D = c(d, t, y, A, v, w, D);
+          D = c(d, u, y, A, v, x, D);
           h(ia);
           return f(D);
         };
@@ -904,12 +904,12 @@ async function createWpilibcModule(moduleArg = {}) {
     zb = new TextDecoder('utf-16le'),
     Ab = (a, b, c) => {
       a >>= 1;
-      return zb.decode(I.subarray(a, xb(I, a, b / 2, c)));
+      return zb.decode(I.subarray(a, xb(I, a, Math.floor(b / 2), c)));
     },
     Bb = (a, b, c) => {
       var d = '';
       a >>= 2;
-      for (var e = 0; !(e >= b / 4); e++) {
+      for (var e = 0; !(e * 4 + 4 > b); e++) {
         var f = K[a + e];
         if (!f && !c) break;
         d += String.fromCodePoint(f);
@@ -926,7 +926,7 @@ async function createWpilibcModule(moduleArg = {}) {
       if (c < 2) return 0;
       c -= 2;
       var d = b;
-      c = c < a.length * 2 ? c / 2 : a.length;
+      c = c < a.length * 2 ? Math.floor(c / 2) : a.length;
       for (var e = 0; e < c; ++e) ((G[b >> 1] = a.charCodeAt(e)), (b += 2));
       G[b >> 1] = 0;
       return b - d;
@@ -958,7 +958,9 @@ async function createWpilibcModule(moduleArg = {}) {
     },
     Kb = {
       '1f1': (a) => (b, c, d, e) => {
-        V(b)[Jb(c)](a(e));
+        b = V(b);
+        e = a(e);
+        b[Jb(c)](e);
       },
       '3t1': (a, b) => (c, d, e, f) => {
         d = b(f);
@@ -981,10 +983,11 @@ async function createWpilibcModule(moduleArg = {}) {
       }
       return c;
     },
+    Mb = (a) => V(K[a >> 2]),
     Z = new Map(),
-    Mb = {},
-    Ob = () => {
-      if (!Nb) {
+    Nb = {},
+    Pb = () => {
+      if (!Ob) {
         var a = {
             USER: 'web_user',
             LOGNAME: 'web_user',
@@ -997,23 +1000,23 @@ async function createWpilibcModule(moduleArg = {}) {
             _: ca,
           },
           b;
-        for (b in Mb) Mb[b] === void 0 ? delete a[b] : (a[b] = Mb[b]);
+        for (b in Nb) Nb[b] === void 0 ? delete a[b] : (a[b] = Nb[b]);
         var c = [];
         for (b in a) c.push(`${b}=${a[b]}`);
-        Nb = c;
+        Ob = c;
       }
-      return Nb;
+      return Ob;
     },
-    Nb,
-    Pb = [null, [], []],
-    Qb = () => {
-      if (u) {
-        var a = x('node:crypto');
+    Ob,
+    Qb = [null, [], []],
+    Rb = () => {
+      if (t) {
+        var a = w('node:crypto');
         return (b) => (a.randomFillSync(b), 0);
       }
       return (b) => (crypto.getRandomValues(b), 0);
     },
-    Rb = (a) => (Rb = Qb())(a);
+    Sb = (a) => (Sb = Rb())(a);
   (() => {
     var a = Ja.prototype;
     Object.assign(a, {
@@ -1117,17 +1120,17 @@ async function createWpilibcModule(moduleArg = {}) {
     },
   });
   var eb,
-    Sb,
-    fb,
     Tb,
+    fb,
+    Ub,
     ta,
     ib,
-    Ub,
+    Vb,
     kb,
     F,
     Ya,
-    Vb = {
-      H: () => sa(''),
+    Wb = {
+      G: () => sa(''),
       N: (a) => {
         var b = M[a];
         delete M[a];
@@ -1143,21 +1146,21 @@ async function createWpilibcModule(moduleArg = {}) {
             n;
           for ([l, n] of k.entries()) {
             let p = h[l],
-              r = n.Ia,
-              q = n.Ja,
-              t = h[l + k.length],
+              r = h[l + k.length],
+              q = n.Ia,
+              u = n.Ja,
               y = n.Qa,
               A = n.Sa;
             m[n.Fa] = {
-              read: (v) => p.ea(r(q, v)),
+              read: (v) => p.ea(q(u, v)),
               write:
-                t.xa || t.za
-                  ? (v, w) => {
+                r.xa || r.za
+                  ? (v, x) => {
                       var D = [];
-                      y(A, v, t.ha(D, w));
+                      y(A, v, r.ha(D, x));
                       za(D);
                     }
-                  : (v, w) => y(A, v, t.ha(null, w)),
+                  : (v, x) => y(A, v, r.ha(null, x)),
               optional: p.optional,
             };
           }
@@ -1176,11 +1179,11 @@ async function createWpilibcModule(moduleArg = {}) {
                   if (!(q in r || m[q].optional))
                     throw new TypeError(`Missing field: "${q}"`);
                 if (f && !p) {
-                  var t = Ub(e);
-                  H.fill(0, t, t + e);
-                } else ((t = c()), p && p.push(d, t));
-                for (q in m) m[q].write(t, r[q]);
-                return t;
+                  var u = Vb(e);
+                  H.fill(0, u, u + e);
+                } else ((u = c()), p && p.push(d, u));
+                for (q in m) m[q].write(u, r[q]);
+                return u;
               },
               la: L,
               xa: !f,
@@ -1208,7 +1211,7 @@ async function createWpilibcModule(moduleArg = {}) {
           la: Ea(b, c, !d),
         });
       },
-      K: (a, b, c, d) => {
+      J: (a, b, c, d) => {
         b = S(b);
         Q(a, {
           name: b,
@@ -1236,8 +1239,8 @@ async function createWpilibcModule(moduleArg = {}) {
         R([a, b, c], d ? [d] : [], (q) => {
           q = q[0];
           if (d) {
-            var t = q.aa;
-            var y = t.na;
+            var u = q.aa;
+            var y = u.na;
           } else y = Ja.prototype;
           q = Xa(l, function (...D) {
             if (Object.getPrototypeOf(this) !== A)
@@ -1253,18 +1256,18 @@ async function createWpilibcModule(moduleArg = {}) {
           });
           var A = Object.create(y, { constructor: { value: q } });
           q.prototype = A;
-          var v = new Ka(l, q, A, p, t, f, g, m);
+          var v = new Ka(l, q, A, p, u, f, g, m);
           if (v.ia) {
-            var w;
-            (w = v.ia).ya ?? (w.ya = []);
+            var x;
+            (x = v.ia).ya ?? (x.ya = []);
             v.ia.ya.push(v);
           }
-          t = new Wa(l, v, !0, !1, !1);
-          w = new Wa(l + '*', v, !1, !1, !1);
+          u = new Wa(l, v, !0, !1, !1);
+          x = new Wa(l + '*', v, !1, !1, !1);
           y = new Wa(l + ' const*', v, !1, !0, !1);
-          Ua[a] = { pointerType: w, Da: y };
+          Ua[a] = { pointerType: x, Da: y };
           cb(r, q);
-          return [t, w, y];
+          return [u, x, y];
         });
       },
       p: (a, b, c, d, e, f) => {
@@ -1308,17 +1311,17 @@ async function createWpilibcModule(moduleArg = {}) {
           (void 0 === q.fa && q.className !== l.name && q.oa === c - 2)
             ? ((n.oa = c - 2), (n.className = l.name), (r[b] = n))
             : (Za(r, b, p), (r[b].fa[c - 2] = n));
-          R([], m, (t) => {
-            t = nb(p, t, l, f, k, h);
+          R([], m, (u) => {
+            u = nb(p, u, l, f, k, h);
             void 0 === r[b].fa
-              ? ((t.oa = c - 2), (r[b] = t))
-              : (r[b].fa[c - 2] = t);
+              ? ((u.oa = c - 2), (r[b] = u))
+              : (r[b].fa[c - 2] = u);
             return [];
           });
           return [];
         });
       },
-      I: (a) => Q(a, sb),
+      H: (a) => Q(a, sb),
       r: (a, b, c) => {
         b = S(b);
         Q(a, { name: b, ea: (d) => d, ha: (d, e) => e, la: tb(b, c) });
@@ -1351,7 +1354,7 @@ async function createWpilibcModule(moduleArg = {}) {
         }
         Q(a, { name: b, ea: f, ha: (g, h) => h, la: Ea(b, c, d !== 0) });
       },
-      u: (a, b, c, d) => {
+      t: (a, b, c, d) => {
         c = S(c);
         d = S(d);
         R([], [a, b], (e) => {
@@ -1382,7 +1385,7 @@ async function createWpilibcModule(moduleArg = {}) {
       O: (a) => {
         Q(a, vb);
       },
-      J: (a, b) => {
+      I: (a, b) => {
         b = S(b);
         Q(a, {
           name: b,
@@ -1399,7 +1402,7 @@ async function createWpilibcModule(moduleArg = {}) {
             if (!(e || (ArrayBuffer.isView(d) && d.BYTES_PER_ELEMENT == 1)))
               throw new P('Cannot pass non-string to std::string');
             c = e ? yb(d) : d.length;
-            var f = Sb(4 + c + 1),
+            var f = Tb(4 + c + 1),
               k = f + 4;
             K[f >> 2] = c;
             e ? Y(d, k, c + 1) : H.set(d, k);
@@ -1426,7 +1429,7 @@ async function createWpilibcModule(moduleArg = {}) {
             if (typeof g !== 'string')
               throw new P(`Cannot pass non-string to C++ string type ${c}`);
             k = f(g);
-            var h = Sb(4 + k + b);
+            var h = Tb(4 + k + b);
             K[h >> 2] = k / b;
             e(g, h + 4, k + b);
             return h;
@@ -1451,15 +1454,15 @@ async function createWpilibcModule(moduleArg = {}) {
           Sa: m,
         });
       },
-      L: (a, b) => {
+      K: (a, b) => {
         b = S(b);
         Q(a, { va: !0, name: b, ea: () => {}, ha: () => {} });
       },
-      E: () => {},
+      D: () => {},
       n: (a, b, c) => {
         var d;
         [b, ...d] = Lb(a, b);
-        var e = d.map((f) => f.la.bind(f));
+        var e = d.map((f) => (f == sb ? Mb : f.la.bind(f)));
         a--;
         a = Kb[`${c}${b.va ? 'f' : 't'}${a}`];
         c = b.va ? e : [b.ha.bind(b), ...e];
@@ -1467,20 +1470,20 @@ async function createWpilibcModule(moduleArg = {}) {
         b = `methodCaller<(${d.map((f) => f.name)}) => ${b.name}>`;
         return Hb(Xa(b, a));
       },
-      v: rb,
-      M: (a) => {
+      u: rb,
+      L: (a) => {
         if (!a) return W(globalThis);
         a = Jb(a);
         return W(globalThis[a]);
       },
-      t: (a) => {
+      M: (a) => {
         a > 9 && (U[a + 1] += 1);
       },
       m: (a, b, c, d, e) => Gb[a](b, c, d, e),
       b: () => W([]),
       i: (a) => W(Jb(a)),
       l: () => W({}),
-      w: (a) => {
+      v: (a) => {
         var b = V(a);
         za(b);
         rb(a);
@@ -1491,13 +1494,13 @@ async function createWpilibcModule(moduleArg = {}) {
         c = V(c);
         a[b] = c;
       },
-      x: (a, b) => {
+      w: (a, b) => {
         Z.has(a) && (clearTimeout(Z.get(a)), Z.delete(a));
         if (!b) return 0;
         b = setTimeout(() => {
           Z.delete(a);
           var c = [a, performance.now()],
-            d = Tb;
+            d = Ub;
           if (!la)
             try {
               d(...c);
@@ -1509,7 +1512,7 @@ async function createWpilibcModule(moduleArg = {}) {
         Z.set(a, b);
         return 0;
       },
-      z: (a, b, c, d) => {
+      y: (a, b, c, d) => {
         var e = new Date().getFullYear(),
           f = new Date(e, 0, 1).getTimezoneOffset();
         e = new Date(e, 6, 1).getTimezoneOffset();
@@ -1523,7 +1526,7 @@ async function createWpilibcModule(moduleArg = {}) {
         b = b(e);
         e < f ? (Y(a, c, 17), Y(b, d, 17)) : (Y(a, d, 17), Y(b, c, 17));
       },
-      A: function (a, b, c) {
+      z: function (a, b, c) {
         if (!(a >= 0 && a <= 3)) return 28;
         qa[c >> 3] = BigInt(
           Math.round((a === 0 ? Date.now() : performance.now()) * 1e6),
@@ -1531,7 +1534,7 @@ async function createWpilibcModule(moduleArg = {}) {
         return 0;
       },
       e: () => performance.now(),
-      B: (a) => {
+      A: (a) => {
         var b = H.length;
         a >>>= 0;
         if (a > 268435456) return !1;
@@ -1557,11 +1560,11 @@ async function createWpilibcModule(moduleArg = {}) {
         }
         return !1;
       },
-      F: (a, b) => {
+      E: (a, b) => {
         var c = 0,
           d = 0,
           e;
-        for (e of Ob()) {
+        for (e of Pb()) {
           var f = b + c;
           K[(a + d) >> 2] = f;
           c += Y(e, f, Infinity) + 1;
@@ -1569,15 +1572,15 @@ async function createWpilibcModule(moduleArg = {}) {
         }
         return 0;
       },
-      G: (a, b) => {
-        var c = Ob();
+      F: (a, b) => {
+        var c = Pb();
         K[a >> 2] = c.length;
         a = 0;
         for (var d of c) a += yb(d) + 1;
         K[b >> 2] = a;
         return 0;
       },
-      C: (a, b, c, d) => {
+      B: (a, b, c, d) => {
         for (var e = 0, f = 0; f < c; f++) {
           var k = K[b >> 2],
             g = K[(b + 4) >> 2];
@@ -1585,7 +1588,7 @@ async function createWpilibcModule(moduleArg = {}) {
           for (var h = 0; h < g; h++) {
             var m = a,
               l = H[k + h],
-              n = Pb[m];
+              n = Qb[m];
             l && l !== 10
               ? n.push(l)
               : ((l = xb(n, 0)),
@@ -1600,35 +1603,46 @@ async function createWpilibcModule(moduleArg = {}) {
         K[d >> 2] = e;
         return 0;
       },
-      D: (a) => {
+      C: (a) => {
         da(a, new ya(a));
       },
-      y: (a, b) => Rb(H.subarray(a, a + b)),
+      x: (a, b) => Sb(H.subarray(a, a + b)),
     },
-    Wb;
-  Wb = await (async function () {
-    var a = { a: Vb };
+    Xb;
+  Xb = await (async function () {
+    function a(e) {
+      e = Xb = e.exports;
+      eb = e.R;
+      Tb = Module._malloc = e.S;
+      fb = Module._free = e.T;
+      Ub = e.V;
+      ta = e.W;
+      ib = e.X;
+      Vb = e.Y;
+      kb = e.Z;
+      F = e.P;
+      Ya = e.U;
+      na();
+      return Xb;
+    }
+    var b = { a: Wb },
+      c = Module.instantiateWasm;
+    if (c)
+      return new Promise((e) => {
+        c(b, (f) => {
+          e(a(f));
+        });
+      });
     ua ??= Module.locateFile
       ? Module.locateFile
         ? Module.locateFile('wpilibc_wasm.wasm', z)
         : z + 'wpilibc_wasm.wasm'
       : new URL('wpilibc_wasm.wasm', import.meta.url).href;
-    a = Wb = (await xa(a)).instance.exports;
-    eb = a.R;
-    Sb = Module._malloc = a.S;
-    fb = Module._free = a.T;
-    Tb = a.V;
-    ta = a.W;
-    ib = a.X;
-    Ub = a.Y;
-    kb = a.Z;
-    F = a.P;
-    Ya = a.U;
-    na();
-    return Wb;
+    var d = await xa(b);
+    return a(d.instance);
   })();
   await (async function () {
-    la || ((ma = !0), Wb.Q());
+    la || ((ma = !0), Xb.Q());
   })();
   return Module;
 }

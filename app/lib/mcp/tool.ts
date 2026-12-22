@@ -19,12 +19,18 @@ export type CalculatorTool = {
   calculator: Calculator;
   title: string;
   description: string;
-  /** A sample question, shown on the /mcp docs page. */
-  example: string;
+  /** Sample questions, each a different use, shown on the /mcp docs page. */
+  examples: Examples;
   inputSchema: z.ZodObject;
-  /** Validates raw arguments against inputSchema, then runs the calculator. */
+  /**
+   * Validates raw arguments against inputSchema, then runs the calculator.
+   * May return a promise; the server awaits it.
+   */
   run: (input: unknown) => unknown;
 };
+
+/** At least two, so the docs show more than one way to use each tool. */
+type Examples = readonly [string, string, ...string[]];
 
 export function defineCalculatorTool<
   S extends z.ZodObject,
@@ -33,7 +39,7 @@ export function defineCalculatorTool<
   calculator: Calculator<M>;
   title: string;
   description: string;
-  example: string;
+  examples: Examples;
   inputSchema: S;
   run: (input: z.output<S>) => unknown;
 }): CalculatorTool {

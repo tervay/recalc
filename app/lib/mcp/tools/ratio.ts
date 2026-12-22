@@ -46,7 +46,11 @@ export const ratioTool = defineCalculatorTool({
   title: 'Ratio calculator',
   description:
     'Net ratio of a multi-stage gear, belt, or chain reduction from tooth counts.',
-  example: 'What is the total reduction of a 12:60 stage into an 18:36 stage?',
+  examples: [
+    'What is the total reduction of a 12:60 stage into an 18:36 stage?',
+    'My swerve drive is 14:50, then 27:17, then 15:45. What is the overall ratio?',
+    'Is a 36T pulley driving an 18T pulley an overdrive or a reduction, and by how much?',
+  ],
   inputSchema: ratioInputSchema,
   run: ratio,
 });

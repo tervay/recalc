@@ -3,6 +3,7 @@ import { isbot } from 'isbot';
 
 export type Events = {
   'copy-link': { calculator: string; motor?: string };
+  'copy-mcp-command': { client: string };
 };
 
 let instance: Analytics<Events> | null = null;

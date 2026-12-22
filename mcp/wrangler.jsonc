@@ -7,7 +7,7 @@
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "recalc-mcp",
   "account_id": "457faf2157908d04b73df7cb5800ff03",
-  "main": "worker.ts",
+  "main": "index.ts",
   "compatibility_date": "2026-11-23",
   "workers_dev": false,
   "preview_urls": false,
