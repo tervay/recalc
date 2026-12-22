@@ -18,8 +18,12 @@ import {
   maxShooterSpeed,
   sphereMOI,
 } from '~/lib/math/flywheelModel';
-import { optimizeConfiguration } from '~/lib/math/flywheelOptimizer';
-import { calculatorLink, lengthSchema, toMeasurement } from '~/lib/mcp/io';
+import {
+  calculatorLink,
+  downsample,
+  lengthSchema,
+  toMeasurement,
+} from '~/lib/mcp/io';
 import { defineCalculatorTool, ToolInputError } from '~/lib/mcp/tool';
 import Measurement from '~/lib/models/Measurement';
 import Motor, { ALL_MOTORS, nominalVoltage } from '~/lib/models/Motor';
@@ -154,10 +158,6 @@ export const flywheelInputSchema = z.object({
     .meta({
       description: 'LQR tuning inputs for the feedback kP',
     }),
-  optimize: z.boolean().default(true).meta({
-    description:
-      'Also search reductions and current limits for the fastest spin-up. Slower; turn off for quick what-ifs.',
-  }),
 });
 
 type Input = z.output<typeof flywheelInputSchema>;
@@ -204,16 +204,6 @@ function positiveLength(length: z.output<typeof lengthSchema>, label: string) {
 
 const finalTime = (states: WpilibFlywheelSimState[]) =>
   new Measurement(states.at(-1)?.timeSeconds ?? 0, 's');
-
-/** Evenly spaced rows, always keeping the last one. */
-function downsample<T>(rows: readonly T[], count: number): T[] {
-  if (rows.length <= count + 1) return [...rows];
-  const step = (rows.length - 1) / count;
-  return Array.from(
-    { length: count + 1 },
-    (_, i) => rows[Math.round(i * step)],
-  ).filter((row) => row !== undefined);
-}
 
 export async function flywheel(input: Input) {
   const warnings: string[] = [];
@@ -319,7 +309,7 @@ export async function flywheel(input: Input) {
   });
   const recoveryStates = await simulate(shot.postShotOmega.to('rad/s').scalar);
 
-  const [feedforward, feedback, optimization] = await Promise.all([
+  const [feedforward, feedback] = await Promise.all([
     computeFlywheelFeedforwardGains(
       motor.toDict(),
       ratio.toDict(),
@@ -336,22 +326,7 @@ export async function flywheel(input: Input) {
       new Measurement(input.control.loopPeriodMs, 'ms').toDict(),
       new Measurement(input.control.sensorDelayMs, 'ms').toDict(),
     ),
-    input.optimize
-      ? optimizeConfiguration(
-          motor.toDict(),
-          combinedMOI.toDict(),
-          targetSpeed.toDict(),
-          nominalVoltage.toDict(),
-          batteryResistance.toDict(),
-          supplyVoltage.toDict(),
-          input.statorLimitAmps,
-          input.supplyLimitAmps,
-          efficiency,
-          BATTERY_VOLTAGE_FILTER_SECONDS,
-        )
-      : null,
   ]);
-  const recommended = optimization?.recommended ?? null;
 
   // Params left out keep the page's defaults.
   const link = calculatorLink(flywheelCalculator, {
@@ -432,14 +407,6 @@ export async function flywheel(input: Input) {
       speedDrop: out(targetSpeedUsed.sub(shot.postShotOmega.to('rpm')), 'rpm'),
       postShotSpeed: out(shot.postShotOmega, 'rpm'),
     },
-    optimization: recommended && {
-      reduction: round(recommended.optimalRatio),
-      statorLimitAmps: recommended.statorLimitAmps,
-      supplyLimitAmps: recommended.supplyLimitAmps,
-      spinUpTime: out(new Measurement(recommended.timeToGoalSeconds, 's'), 's'),
-      peakSupplyCurrentAmps: round(recommended.peakCurrentAmps),
-      energyJoules: round(recommended.energyJoules),
-    },
     warnings,
     link,
   };
@@ -448,11 +415,11 @@ export const flywheelTool = defineCalculatorTool({
   calculator: flywheelCalculator,
   title: 'Flywheel calculator',
   description:
-    'Simulates a shooter flywheel with WPILib: spin-up and recovery time, max speed, feedforward and feedback gains, ball exit velocity and spin, and the fastest reduction and current limits.',
+    'Simulates a shooter flywheel with WPILib: spin-up and recovery time, max speed, feedforward and feedback gains, and ball exit velocity and spin.',
   examples: [
     'How long will two Kraken X60s at 1:1 take to spin a 4 in, 1 lb shooter wheel to 4000 rpm?',
     'What exit velocity and spin does a 5 in, 0.5 lb ball get from a hooded 4 in shooter at 3500 rpm, and how much speed does the wheel lose?',
-    'Pick the reduction and current limits that spin up my dual-wheel shooter fastest on two NEO Vortexes, and give me kV and kP.',
+    'Compare spin-up time for my dual-wheel shooter on two NEO Vortexes at 1:1 versus 1.5:1, and give me kV and kP for the faster one.',
   ],
   inputSchema: flywheelInputSchema,
   run: flywheel,

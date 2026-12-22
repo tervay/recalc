@@ -33,6 +33,7 @@ describe('MCP server', () => {
       'chains',
       'flywheel',
       'gears',
+      'linear',
       'ratio',
     ]);
   });

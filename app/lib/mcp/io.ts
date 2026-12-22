@@ -56,6 +56,16 @@ export function calculatorLink<M extends ParserMap>(
   return `${SITE}${calculator.path}?${strictlyEncodeQueryString(query.replace(/^\?/, ''))}`;
 }
 
+/** Evenly spaced rows, always keeping the last one. */
+export function downsample<T>(rows: readonly T[], count: number): T[] {
+  if (rows.length <= count + 1) return [...rows];
+  const step = (rows.length - 1) / count;
+  return Array.from(
+    { length: count + 1 },
+    (_, i) => rows[Math.round(i * step)],
+  ).filter((row) => row !== undefined);
+}
+
 /** Picks the option whose result lands closest to the target. */
 export function closestToTarget<C extends string>(
   options: { choice: C; differenceFromTarget: Length }[],

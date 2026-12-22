@@ -7,7 +7,7 @@ import { flywheel, flywheelInputSchema } from '~/lib/mcp/tools/flywheel';
 
 const run = async (input: object) => flywheel(flywheelInputSchema.parse(input));
 type Result = Awaited<ReturnType<typeof flywheel>>;
-const defaults = run({ optimize: false });
+const defaults = run({});
 
 describe('flywheel tool', () => {
   // Reference values are what the flywheel page shows for its defaults, from
@@ -47,7 +47,7 @@ describe('flywheel tool', () => {
   );
 
   it('returns a short spin-up curve that ends at the target speed', async () => {
-    const result = await run({ optimize: false });
+    const result = await run({});
     const { samples } = result.spinUp;
     expect(samples.length).toBeGreaterThan(2);
     expect(samples.length).toBeLessThanOrEqual(21);
@@ -55,17 +55,8 @@ describe('flywheel tool', () => {
     expect(samples.at(-1)?.speedRpm).toBeCloseTo(3000, -2);
   });
 
-  it('recommends a configuration that spins up no slower than the input', async () => {
-    const result = await run({ optimize: true });
-    expect(result.optimization).not.toBeNull();
-    expect(result.optimization?.spinUpTime.value).toBeLessThanOrEqual(
-      result.spinUp.time.value,
-    );
-    expect(result.optimization?.reduction).toBeGreaterThan(0);
-  });
-
   it('caps the target at the shooter free speed and says so', async () => {
-    const result = await run({ targetSpeedRpm: 9000, optimize: false });
+    const result = await run({ targetSpeedRpm: 9000 });
     expect(result.targetSpeedUsed.value).toBeCloseTo(5784, 0);
     expect(result.warnings.join(' ')).toContain('free speed');
   });
@@ -80,21 +71,19 @@ describe('flywheel tool', () => {
         weight: { value: 1, unit: 'lb' },
         moi: { value: 10000, unit: 'lb*in^2' },
       },
-      optimize: false,
     });
     expect(result.spinUp.reachedTarget).toBe(false);
     expect(result.warnings.join(' ')).toContain('did not reach');
   });
 
   it('accounts for a geared flywheel in the combined MOI', async () => {
-    const plain = await run({ optimize: false });
+    const plain = await run({});
     const withFlywheel = await run({
       flywheel: {
         diameter: { value: 4, unit: 'in' },
         weight: { value: 1.5, unit: 'lb' },
         shooterTurnsPerFlywheelTurn: 1,
       },
-      optimize: false,
     });
     // A 1.5 lb, 4 in disk adds 3 in2*lbs at 1:1.
     expect(withFlywheel.effectiveMoi.value).toBeCloseTo(5, 3);
@@ -108,7 +97,6 @@ describe('flywheel tool', () => {
       motor: { name: 'NEO Vortex', quantity: 1 },
       reduction: 0.5,
       targetSpeedRpm: 4000,
-      optimize: false,
     });
     const url = new URL(result.link);
     expect(url.pathname).toBe(flywheelCalculator.path);
@@ -139,9 +127,7 @@ describe('flywheel tool', () => {
       ToolInputError,
     ],
   ])('rejects %s', async (_, input, errorType) => {
-    await expect(run({ ...input, optimize: false })).rejects.toBeInstanceOf(
-      errorType,
-    );
+    await expect(run(input)).rejects.toBeInstanceOf(errorType);
   });
 
   it('rejects a weightless shooter as a tool error, not zeros', async () => {
@@ -151,7 +137,6 @@ describe('flywheel tool', () => {
           diameter: { value: 4, unit: 'in' },
           weight: { value: 0, unit: 'lb' },
         },
-        optimize: false,
       }),
     ).rejects.toBeInstanceOf(ToolInputError);
   });

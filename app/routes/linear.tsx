@@ -8,7 +8,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import * as z from 'zod';
 import ChevronDownIcon from '~icons/lucide/chevron-down';
 
 import IOLine from '~/components/recalc/blocks';
@@ -34,6 +33,7 @@ import {
 import { Skeleton } from '~/components/ui/skeleton';
 import { useIsMobile } from '~/hooks/use-mobile';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
+import { linearCalculator, zSpoolTypeSchema } from '~/lib/calculators/linear';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
@@ -61,23 +61,12 @@ import {
   VELOCITY_UNITS,
 } from '~/lib/math/motorRotations';
 import Measurement from '~/lib/models/Measurement';
-import Motor from '~/lib/models/Motor';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
 import { getPool } from '~/lib/pool';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
 import { spoolPitchDiameter } from '~/lib/spoolPitchDiameter';
-import { zBeltProfileSchema } from '~/lib/types/pulleys';
-import {
-  BooleanParam,
-  MeasurementParam,
-  MotorParam,
-  NumberParam,
-  RatioParam,
-  StringParam,
-} from '~/lib/types/queryParams';
-import { zChainTypeSchema } from '~/lib/types/sprockets';
 
-const LINEAR_PATH = '/linear';
+const LINEAR_PATH = linearCalculator.path;
 const LINEAR_TITLE = calcTitle('Linear Mechanism Calculator');
 const LINEAR_NAME = 'Linear Mechanism Calculator';
 const LINEAR_DESCRIPTION =
@@ -116,12 +105,6 @@ type WpilibElevatorSimState = LinearWorker.WpilibElevatorSimState;
 
 const EMPTY_ELEVATOR_STATES: WpilibElevatorSimState[] = [];
 
-const zSpoolTypeSchema = z.union([
-  z.literal('custom'),
-  zBeltProfileSchema,
-  zChainTypeSchema,
-]);
-
 const SPOOL_TYPE_CHOICES = [
   { label: 'Custom Diameter', value: 'custom' },
   { label: 'GT2 (3mm)', value: 'GT2' },
@@ -131,42 +114,7 @@ const SPOOL_TYPE_CHOICES = [
   { label: '#35 Chain', value: '#35' },
 ];
 
-const DEFAULT_PARAMS = {
-  motor: MotorParam.withDefault(Motor.KrakenX60sFOC(1)),
-  travelDistance: MeasurementParam.withDefault(new Measurement(60, 'in')),
-  spoolDiameter: MeasurementParam.withDefault(new Measurement(1, 'in')),
-  spoolType: StringParam.withDefault('custom'),
-  spoolTeeth: NumberParam.withDefault(18),
-  load: MeasurementParam.withDefault(new Measurement(5, 'lb')),
-  ratio: RatioParam.withDefault(new Ratio(2, RatioType.REDUCTION)),
-  efficiency: NumberParam.withDefault(100),
-  statorLimit: MeasurementParam.withDefault(new Measurement(80, 'A')),
-  supplyLimit: MeasurementParam.withDefault(new Measurement(60, 'A')),
-  supplyVoltage: MeasurementParam.withDefault(new Measurement(12, 'V')),
-  angle: MeasurementParam.withDefault(new Measurement(90, 'deg')),
-  batteryResistance: MeasurementParam.withDefault(
-    new Measurement(0.015, 'Ohm'),
-  ),
-  cascade: BooleanParam.withDefault(false),
-  enableCustomMaxVelocity: BooleanParam.withDefault(false),
-  maxVelocity: MeasurementParam.withDefault(new Measurement(2, 'm/s')),
-  enableCustomMaxAcceleration: BooleanParam.withDefault(false),
-  maxAcceleration: MeasurementParam.withDefault(new Measurement(10, 'm/s^2')),
-  qPosition: MeasurementParam.withDefault(new Measurement(0.02, 'm')),
-  qVelocity: MeasurementParam.withDefault(new Measurement(0.4, 'm/s')),
-  rVolts: MeasurementParam.withDefault(new Measurement(12, 'V')),
-  sensorDelay: MeasurementParam.withDefault(new Measurement(1, 'ms')),
-  feedbackDt: MeasurementParam.withDefault(new Measurement(1, 'ms')),
-  kalmanFilterPositionStdDev: MeasurementParam.withDefault(
-    new Measurement(2, 'in'),
-  ),
-  kalmanFilterVelocityStdDev: MeasurementParam.withDefault(
-    new Measurement(40, 'in/s'),
-  ),
-  kalmanFilterEncoderPositionStdDev: MeasurementParam.withDefault(
-    new Measurement(0.001, 'in'),
-  ),
-};
+const DEFAULT_PARAMS = linearCalculator.params;
 
 // Constructed lazily (not at module scope) so importing this route module
 // never touches the `Worker` global — required for prerendering, where the
