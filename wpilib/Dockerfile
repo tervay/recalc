@@ -121,6 +121,7 @@ COPY patches/wpilibc/wasm/bindings.cc \
      patches/wpilibc/wasm/feedforward_gains.h \
      patches/wpilibc/wasm/flywheel_sim.h \
      patches/wpilibc/wasm/hal_init.h \
+     patches/wpilibc/wasm/kalman_filter.h \
      patches/wpilibc/wasm/motor_curve_sim.h \
      patches/wpilibc/wasm/sim_util.h \
      patches/wpilibc/wasm/wasm_console.h \

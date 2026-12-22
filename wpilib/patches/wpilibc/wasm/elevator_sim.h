@@ -13,11 +13,11 @@
 
 #include "dc_motor.h"
 #include "hal_init.h"
+#include "kalman_filter.h"
 #include "sim_util.h"
 #include "wasm_console.h"
 #include "wpi/math/controller/LinearPlantInversionFeedforward.hpp"
 #include "wpi/math/controller/LinearQuadraticRegulator.hpp"
-#include "wpi/math/estimator/KalmanFilter.hpp"
 #include "wpi/math/filter/LinearFilter.hpp"
 #include "wpi/math/system/LinearSystem.hpp"
 #include "wpi/math/system/Models.hpp"
@@ -251,8 +251,11 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
   wpi::math::LinearSystem<2, 1, 1> plant{controllerA, controllerB, controllerC,
                                          controllerD};
 
-  // Kalman filter (fixed noise -- not user-exposed)
-  wpi::math::KalmanFilter<2, 1, 1> observer{
+  // Kalman filter (fixed noise -- not user-exposed). StiffKalmanFilter rather
+  // than wpi::math::KalmanFilter: high reductions on light carriages make the
+  // velocity pole fast enough that upstream's process noise discretization
+  // loses all precision at common loop periods. See kalman_filter.h.
+  StiffKalmanFilter<2, 1, 1> observer{
       plant,
       {params.kalmanFilterPositionStdDev, params.kalmanFilterVelocityStdDev},
       {params.kalmanFilterEncoderPositionStdDev},

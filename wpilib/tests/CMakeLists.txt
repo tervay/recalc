@@ -205,6 +205,7 @@ add_executable(recalc_tests
     feedback_gains_test.cc
     feedforward_gains_test.cc
     flywheel_sim_test.cc
+    kalman_filter_test.cc
     motor_curve_sim_test.cc
     sim_util_test.cc
     wasm_console_test.cc

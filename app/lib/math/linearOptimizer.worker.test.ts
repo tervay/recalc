@@ -109,6 +109,42 @@ describe('linearOptimizer wasm cleanup', () => {
   }, 60_000);
 });
 
+describe('simulateOnce with a stiff plant', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // A high reduction on a light carriage, run at a 20 ms loop, makes the
+  // velocity pole fast relative to the control period. Discretizing the
+  // Kalman filter's process noise naively loses all precision there, so the
+  // sim used to return no states and these realistic elevators read as
+  // infeasible.
+  it.each([8, 10, 14, 20])(
+    'reaches the goal at a %d:1 reduction',
+    async (ratioMagnitude) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      const result = await simulateOnce({
+        ...baseParams,
+        motorDict: Motor.KrakenX60sFOC(2).toDict(),
+        loadDict: new Measurement(15, 'lb').toDict(),
+        travelDistanceDict: new Measurement(30, 'in').toDict(),
+        ratioMagnitude,
+        statorLimitAmps: 80,
+        supplyLimitAmps: 60,
+        maxVelocityMPS: 0.5,
+        maxAccelerationMPS2: 5,
+        controlPeriodSeconds: 0.02,
+      });
+
+      expect(warn).not.toHaveBeenCalled();
+      expect(result.success).toBe(true);
+      expect(Number.isFinite(result.timeToGoalSeconds)).toBe(true);
+    },
+    60_000,
+  );
+});
+
 describe('optimizeConfiguration grid consistency', () => {
   // A pinned motion profile (both max velocity and max acceleration fixed)
   // makes time-to-goal identical for every feasible ratio, so the ratio search
