@@ -1,34 +1,14 @@
-import * as z from 'zod';
+import type * as z from 'zod';
 
 import { ratioCalculator } from '~/lib/calculators/ratio';
 import { calculateInverseRatio, calculateNetRatio } from '~/lib/math/ratio';
-import { calculatorLink } from '~/lib/mcp/io';
+import { calculatorLink, calculatorSchema } from '~/lib/mcp/io';
 import { defineCalculatorTool } from '~/lib/mcp/tool';
 
-export const ratioInputSchema = z.object({
-  stages: z
-    .array(
-      z.tuple([
-        z
-          .number()
-          .positive()
-          .meta({ description: 'Driving (input side) teeth' }),
-        z
-          .number()
-          .positive()
-          .meta({ description: 'Driven (output side) teeth' }),
-      ]),
-    )
-    .min(1)
-    .max(20)
-    .meta({
-      description:
-        'Stages in order from the motor, each [driving teeth, driven teeth]. Example: [[12, 60], [18, 36]].',
-    }),
-});
+export const ratioInputSchema = calculatorSchema(ratioCalculator);
 
-export function ratio({ stages }: z.output<typeof ratioInputSchema>) {
-  const netRatio = calculateNetRatio(stages);
+export function ratio(input: z.output<typeof ratioInputSchema>) {
+  const netRatio = calculateNetRatio(input.ratioPairs);
   const reduction = calculateInverseRatio(netRatio);
   return {
     netRatio,
@@ -37,7 +17,7 @@ export function ratio({ stages }: z.output<typeof ratioInputSchema>) {
       netRatio <= 1
         ? `${reduction.toFixed(3)}:1 reduction`
         : `${netRatio.toFixed(3)}:1 overdrive`,
-    link: calculatorLink(ratioCalculator, { ratioPairs: stages }),
+    link: calculatorLink(ratioCalculator, input),
   };
 }
 

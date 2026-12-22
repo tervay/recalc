@@ -11,7 +11,7 @@ import Trash2 from '~icons/lucide/trash-2';
 import CalcHeading from '~/components/recalc/calcHeading';
 import NumberInput from '~/components/recalc/io/number';
 import { Button } from '~/components/ui/button';
-import { ratioCalculator } from '~/lib/calculators/ratio';
+import { ratioCalculator, validateTeeth } from '~/lib/calculators/ratio';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
@@ -298,6 +298,7 @@ function RatioPairRow({
           stateHook={[driving, setDrivingValue]}
           label=""
           testId={drivingTestId}
+          validate={validateTeeth}
         />
       </div>
       <div>
@@ -305,6 +306,7 @@ function RatioPairRow({
           stateHook={[driven, setDrivenValue]}
           label=""
           testId={drivenTestId}
+          validate={validateTeeth}
         />
       </div>
       <span className="text-right font-mono text-xs text-muted-foreground tabular-nums">
