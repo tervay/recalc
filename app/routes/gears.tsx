@@ -5,6 +5,7 @@ import CalcHeading from '~/components/recalc/calcHeading';
 import { GearTable } from '~/components/recalc/gearTable';
 import { MeasurementDisplayOutput } from '~/components/recalc/io/measurement';
 import NumberInput from '~/components/recalc/io/number';
+import { fieldProps, outputProps } from '~/lib/calculators';
 import { gearsCalculator } from '~/lib/calculators/gears';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
@@ -88,15 +89,13 @@ export default function Gears() {
               <div className="flex flex-wrap gap-x-4 gap-y-3 *:grow *:basis-48">
                 <NumberInput
                   stateHook={[gear1Teeth, setGear1Teeth]}
-                  label="Gear 1 Teeth"
-                  testId="gear1Teeth"
+                  {...fieldProps(gearsCalculator, 'gear1Teeth')}
                   labelAbove
                   min={1}
                 />
                 <NumberInput
                   stateHook={[gear2Teeth, setGear2Teeth]}
-                  label="Gear 2 Teeth"
-                  testId="gear2Teeth"
+                  {...fieldProps(gearsCalculator, 'gear2Teeth')}
                   labelAbove
                   min={1}
                 />
@@ -104,8 +103,7 @@ export default function Gears() {
               <div className="flex flex-wrap gap-x-4 gap-y-3 *:grow *:basis-48">
                 <NumberInput
                   stateHook={[gearDP, setGearDP]}
-                  label="Gear DP"
-                  testId="gearDP"
+                  {...fieldProps(gearsCalculator, 'gearDP')}
                   labelAbove
                 />
               </div>
@@ -114,9 +112,7 @@ export default function Gears() {
 
           <MeasurementDisplayOutput
             state={spacing}
-            label="Center Distance"
-            defaultUnit="in"
-            testId="spacing"
+            {...outputProps(gearsCalculator, 'spacing')}
           />
 
           {/* Warning */}

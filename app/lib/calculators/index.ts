@@ -49,7 +49,7 @@ export function defineCalculator<M extends ParserMap>(
 ): Calculator<M>;
 export function defineCalculator<
   F extends Fields,
-  O extends Record<string, Output>,
+  const O extends Record<string, Output>,
 >(calculator: {
   id: CalculatorId;
   path: `/${string}`;

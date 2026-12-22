@@ -1,45 +1,30 @@
-import * as z from 'zod';
+import type * as z from 'zod';
 
 import { gearsCalculator } from '~/lib/calculators/gears';
 import { calculateSpacing } from '~/lib/math/gears';
 import {
   calculatorLink,
+  calculatorSchema,
   lengthUnitSchema,
-  teethSchema,
   toLength,
 } from '~/lib/mcp/io';
 import { defineCalculatorTool } from '~/lib/mcp/tool';
 
-export const gearsInputSchema = z.object({
-  gear1Teeth: teethSchema('Teeth on the first gear'),
-  gear2Teeth: teethSchema('Teeth on the second gear'),
-  diametralPitch: z
-    .number()
-    .positive()
-    .default(gearsCalculator.params.gearDP.defaultValue)
-    .meta({
-      description:
-        'Diametral pitch (teeth per inch of pitch diameter). FRC gears are usually 20 DP.',
-    }),
-  outputUnit: lengthUnitSchema.default('in'),
+export const gearsInputSchema = calculatorSchema(gearsCalculator).extend({
+  outputUnit: lengthUnitSchema.default(gearsCalculator.outputs.spacing.unit),
 });
 
 export function gears({
-  gear1Teeth,
-  gear2Teeth,
-  diametralPitch,
   outputUnit,
+  ...input
 }: z.output<typeof gearsInputSchema>) {
+  const { gear1Teeth, gear2Teeth, gearDP } = input;
   return {
     centerDistance: toLength(
-      calculateSpacing(gear1Teeth, gear2Teeth, diametralPitch),
+      calculateSpacing(gear1Teeth, gear2Teeth, gearDP),
       outputUnit,
     ),
-    link: calculatorLink(gearsCalculator, {
-      gear1Teeth,
-      gear2Teeth,
-      gearDP: diametralPitch,
-    }),
+    link: calculatorLink(gearsCalculator, input),
   };
 }
 

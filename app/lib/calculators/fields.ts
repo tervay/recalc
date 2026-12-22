@@ -1,13 +1,16 @@
+import type { ParserMap } from 'nuqs';
 import * as z from 'zod';
 
 import Measurement from '~/lib/models/Measurement';
 import Motor, { ALL_MOTORS } from '~/lib/models/Motor';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
 import {
+  BooleanParam,
   MeasurementParam,
   MotorParam,
   NumberParam,
   RatioParam,
+  StringParam,
 } from '~/lib/types/queryParams';
 
 /**
@@ -21,6 +24,7 @@ export type Bounds = {
   min?: number;
   minExclusive?: boolean;
   max?: number;
+  int?: boolean;
 };
 
 export type FieldMeta = Bounds & {
@@ -33,11 +37,12 @@ export type FieldMeta = Bounds & {
 
 export function boundsError(
   value: number,
-  { min, minExclusive, max }: Bounds,
+  { min, minExclusive, max, int }: Bounds,
   unit?: string,
 ): string | undefined {
   const suffix = unit ? ` ${unit}` : '';
   if (!Number.isFinite(value)) return 'Must be a number.';
+  if (int && !Number.isInteger(value)) return 'Must be a whole number.';
   if (min !== undefined && (minExclusive ? value <= min : value < min)) {
     return `Must be ${minExclusive ? 'greater than' : 'at least'} ${min}${suffix}.`;
   }
@@ -48,8 +53,8 @@ export function boundsError(
 }
 
 /** A number schema with the bounds in it, so agents see them up front. */
-function boundedNumber(base: z.ZodNumber, { min, minExclusive, max }: Bounds) {
-  let schema = base;
+function boundedNumber({ min, minExclusive, max, int }: Bounds) {
+  let schema = int ? z.int() : z.number();
   if (min !== undefined)
     schema = minExclusive ? schema.gt(min) : schema.min(min);
   if (max !== undefined) schema = schema.max(max);
@@ -69,7 +74,11 @@ const describe = ({ description, agentNote }: FieldMeta) => {
   return text ? { description: text } : {};
 };
 
-function defineField<T, P>(
+/**
+ * A field of any other type: give its query parser and the schema agents use.
+ * The schema's output must be the page's value.
+ */
+export function defineField<T, P>(
   meta: FieldMeta,
   parser: P,
   validate: (value: T) => string | undefined,
@@ -116,13 +125,13 @@ export function number(defaultValue: number, meta: FieldMeta) {
     meta,
     NumberParam.withDefault(defaultValue),
     validate,
-    () => boundedNumber(z.number(), meta).default(defaultValue),
+    () => boundedNumber(meta).default(defaultValue),
   );
 }
 
 const POSITIVE: Bounds = { min: 0, minExclusive: true };
 const MOTOR_NAMES = ALL_MOTORS.map((m) => m.name);
-const MOTOR_QUANTITY: Bounds = { min: 1, max: 12 };
+const MOTOR_QUANTITY: Bounds = { min: 1, max: 12, int: true };
 
 /** Agents send `{ name, quantity }`. */
 export function motor(defaultValue: Motor, meta: FieldMeta) {
@@ -131,7 +140,7 @@ export function motor(defaultValue: Motor, meta: FieldMeta) {
     z
       .object({
         name: z.enum(MOTOR_NAMES),
-        quantity: boundedNumber(z.int(), MOTOR_QUANTITY),
+        quantity: boundedNumber(MOTOR_QUANTITY),
       })
       .transform(({ name, quantity }) => Motor.fromName(name, quantity))
       .prefault({
@@ -158,7 +167,7 @@ export function ratio(defaultValue: Ratio, meta: FieldMeta) {
     RatioParam.withDefault(defaultValue),
     validate,
     () =>
-      boundedNumber(z.number(), POSITIVE)
+      boundedNumber(POSITIVE)
         .transform((turns) =>
           turns >= 1
             ? new Ratio(turns, RatioType.REDUCTION)
@@ -168,6 +177,35 @@ export function ratio(defaultValue: Ratio, meta: FieldMeta) {
   );
 }
 
-export type Field = ReturnType<
-  typeof measurement | typeof number | typeof motor | typeof ratio
->;
+export function boolean(defaultValue: boolean, meta: FieldMeta) {
+  return defineField(
+    meta,
+    BooleanParam.withDefault(defaultValue),
+    () => undefined,
+    () => z.boolean().default(defaultValue),
+  );
+}
+
+/** One of a fixed list of strings. */
+export function choice<const C extends string>(
+  options: readonly [C, ...C[]],
+  defaultValue: NoInfer<C>,
+  meta: FieldMeta,
+) {
+  return defineField(
+    meta,
+    StringParam.withDefault(defaultValue),
+    (value: string) =>
+      options.some((option) => option === value)
+        ? undefined
+        : `Must be one of ${options.join(', ')}.`,
+    (): z.ZodType<string> => z.enum(options).default(defaultValue),
+  );
+}
+
+/** Any field. `never` lets a field of any value type fit. */
+export type Field = FieldMeta & {
+  parser: ParserMap[string];
+  validate: (value: never) => string | undefined;
+  schema: () => z.ZodType;
+};

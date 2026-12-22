@@ -24,7 +24,7 @@ describe('gears tool', () => {
     const link = run({
       gear1Teeth: 14,
       gear2Teeth: 50,
-      diametralPitch: 32,
+      gearDP: 32,
     }).link;
     expect(new URL(link).pathname).toBe('/gears');
     expect(createLoader(gearsCalculator.params)(link)).toEqual({
