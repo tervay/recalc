@@ -2,6 +2,7 @@ import { useQueryStates } from 'nuqs';
 import { lazy, Suspense, useMemo } from 'react';
 import BookOpen from '~icons/lucide/book-open';
 import Box from '~icons/lucide/box';
+import Clapperboard from '~icons/lucide/clapperboard';
 import Code from '~icons/lucide/code';
 import MessagesSquare from '~icons/lucide/messages-square';
 import Video from '~icons/lucide/video';
@@ -28,6 +29,8 @@ import {
 } from '~/lib/knowledge/schema';
 import {
   ALL_KNOWLEDGE_TAGS,
+  KNOWLEDGE_TAG_CATEGORIES,
+  KNOWLEDGE_TAG_CATEGORY,
   KNOWLEDGE_TAG_LABELS,
   KnowledgeTagSchema,
 } from '~/lib/knowledge/tags';
@@ -108,41 +111,51 @@ export default function Knowledge() {
         </details>
       )}
 
-      {YEARS.length > 0 && (
-        <ButtonGroup aria-label="Season">
-          <Button
-            variant={showAll ? 'default' : 'outline'}
-            aria-pressed={showAll}
-            onClick={() => void setQuery({ year: 'all' })}
-          >
-            All
-          </Button>
-          {YEARS.map((y) => (
-            <Button
-              key={y}
-              variant={y === year ? 'default' : 'outline'}
-              aria-pressed={y === year}
-              onClick={() => void setQuery({ year: String(y) })}
-            >
-              {y}
-            </Button>
-          ))}
-        </ButtonGroup>
-      )}
-
-      <div className="flex flex-col gap-3 rounded-lg border p-4">
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="knowledge-team">Team</Label>
-          <Input
-            id="knowledge-team"
-            inputMode="numeric"
-            placeholder="Team number"
-            className="max-w-48"
-            value={query.team}
-            onChange={(e) => void setQuery({ team: e.target.value })}
-          />
+      <div className="flex flex-col gap-4 rounded-lg border p-3 sm:p-4">
+        <div className="flex flex-wrap gap-4">
+          {YEARS.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <span className="text-sm font-medium" id="knowledge-season-label">
+                Season
+              </span>
+              <ButtonGroup aria-labelledby="knowledge-season-label">
+                <Button
+                  size="sm"
+                  className="max-sm:px-2.5"
+                  variant={showAll ? 'default' : 'outline'}
+                  aria-pressed={showAll}
+                  onClick={() => void setQuery({ year: 'all' })}
+                >
+                  All
+                </Button>
+                {YEARS.map((y) => (
+                  <Button
+                    key={y}
+                    size="sm"
+                    className="max-sm:px-2.5"
+                    variant={y === year ? 'default' : 'outline'}
+                    aria-pressed={y === year}
+                    onClick={() => void setQuery({ year: String(y) })}
+                  >
+                    {y}
+                  </Button>
+                ))}
+              </ButtonGroup>
+            </div>
+          )}
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="knowledge-team">Team</Label>
+            <Input
+              id="knowledge-team"
+              inputMode="numeric"
+              placeholder="Team number"
+              className="h-8 w-40"
+              value={query.team}
+              onChange={(e) => void setQuery({ team: e.target.value })}
+            />
+          </div>
         </div>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2">
           <span className="text-sm font-medium" id="knowledge-tags-label">
             Mechanisms (all must match)
           </span>
@@ -151,16 +164,35 @@ export default function Knowledge() {
             size="sm"
             variant="outline"
             aria-labelledby="knowledge-tags-label"
-            className="w-auto flex-wrap"
+            className="w-full flex-col items-stretch gap-2"
             value={[...query.tags]}
             onValueChange={(value) =>
               void setQuery({ tags: KnowledgeTagSchema.array().parse(value) })
             }
           >
-            {ALL_KNOWLEDGE_TAGS.map((tag) => (
-              <ToggleGroupItem key={tag} value={tag}>
-                {KNOWLEDGE_TAG_LABELS[tag]}
-              </ToggleGroupItem>
+            {KNOWLEDGE_TAG_CATEGORIES.map((category) => (
+              // A rendered legend cannot sit beside the chips in a row, so the
+              // legend names the group for screen readers and a span shows it.
+              <fieldset key={category} className="min-w-0">
+                <legend className="sr-only">{category}</legend>
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                  <span
+                    aria-hidden
+                    className="text-sm text-muted-foreground sm:w-16 sm:shrink-0"
+                  >
+                    {category}
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {ALL_KNOWLEDGE_TAGS.filter(
+                      (tag) => KNOWLEDGE_TAG_CATEGORY[tag] === category,
+                    ).map((tag) => (
+                      <ToggleGroupItem key={tag} value={tag}>
+                        {KNOWLEDGE_TAG_LABELS[tag]}
+                      </ToggleGroupItem>
+                    ))}
+                  </div>
+                </div>
+              </fieldset>
             ))}
           </ToggleGroup>
         </div>
@@ -172,7 +204,8 @@ export default function Knowledge() {
             {showAll && <TableHead className="w-16">Year</TableHead>}
             <TableHead className="w-16">Rank</TableHead>
             <TableHead>Team</TableHead>
-            <TableHead className="text-right">Norm XP</TableHead>
+            {/* Rank carries the same ordering, so phones drop this column. */}
+            <TableHead className="text-right max-sm:hidden">Norm XP</TableHead>
             <TableHead>Mechanisms</TableHead>
             <TableHead>Links</TableHead>
           </TableRow>
@@ -221,7 +254,7 @@ function KnowledgeRow({
       {showYear && <TableCell>{entry.year}</TableCell>}
       <TableCell>{entry.rating ? `#${entry.rating.rank}` : '—'}</TableCell>
       <TableCell className="font-medium">{entry.team}</TableCell>
-      <TableCell className="text-right tabular-nums">
+      <TableCell className="text-right tabular-nums max-sm:hidden">
         {entry.rating ? entry.rating.normXp.toFixed(0) : '—'}
       </TableCell>
       <TableCell>
@@ -234,7 +267,7 @@ function KnowledgeRow({
         </div>
       </TableCell>
       <TableCell>
-        <div className="flex flex-wrap gap-1">
+        <div className="grid grid-cols-3 gap-1 sm:flex sm:flex-wrap">
           <ReleaseLink
             href={entry.code}
             label="Code"
@@ -268,7 +301,7 @@ function KnowledgeRow({
             label="Behind the Bumpers"
             owner={`${entry.team} ${entry.year}`}
           >
-            <Video />
+            <Clapperboard />
           </ReleaseLink>
           {entry.discussion?.map((href, index) => (
             <ReleaseLink
@@ -310,10 +343,12 @@ function ReleaseLink({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${owner} ${label}`}
+      title={label}
       className={buttonVariants({ variant: 'outline', size: 'sm' })}
     >
       {children}
-      {label}
+      {/* Phones show icons only so a row of links fits the screen. */}
+      <span className="max-sm:hidden">{label}</span>
     </a>
   );
 }

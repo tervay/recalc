@@ -149,6 +149,22 @@ test.describe('Knowledge', () => {
     expect(await rowTeams(page)).toEqual([target.team]);
   });
 
+  test('fits a phone screen without horizontal scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/knowledge');
+    await page.waitForLoadState('networkidle');
+
+    const overflow = await page.evaluate(() => {
+      const table = document.querySelector('[data-testid="knowledge-table"]');
+      const scroller = table?.parentElement;
+      return {
+        page: document.documentElement.scrollWidth - window.innerWidth,
+        table: scroller ? scroller.scrollWidth - scroller.clientWidth : -1,
+      };
+    });
+    expect(overflow).toEqual({ page: 0, table: 0 });
+  });
+
   test('a tag filter with no matches shows the empty state', async ({
     page,
   }) => {
