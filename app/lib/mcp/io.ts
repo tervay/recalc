@@ -117,7 +117,7 @@ export function downsample<T>(rows: readonly T[], count: number): T[] {
 
 /** Picks the option whose result lands closest to the target. */
 export function closestToTarget<C extends string>(
-  options: { choice: C; differenceFromTarget: Length }[],
+  options: { choice: C; differenceFromTarget: { value: number } }[],
 ): C {
   const [best] = options.toSorted(
     (a, b) =>
