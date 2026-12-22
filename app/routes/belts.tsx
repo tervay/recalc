@@ -23,6 +23,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '~/components/ui/popover';
+import { fieldProps, outputProps } from '~/lib/calculators';
 import { beltsCalculator } from '~/lib/calculators/belts';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
@@ -355,7 +356,7 @@ export default function Belts() {
                 </Button>
                 <BooleanInput
                   stateHook={[useCustomBelt, setUseCustomBelt]}
-                  label="Use Custom Belt"
+                  label={beltsCalculator.fields.useCustomBelt.label}
                   testId="enableCustomBelt"
                 />
               </div>
@@ -396,13 +397,12 @@ export default function Belts() {
               <div className="flex flex-wrap gap-x-4 gap-y-3 *:grow *:basis-48">
                 <MeasurementInput
                   stateHook={[pitch, setPitch]}
-                  label="Pitch"
-                  testId="pitch"
+                  {...fieldProps(beltsCalculator, 'pitch')}
                   labelAbove
                 />
                 <NumberInput
                   stateHook={[toothIncrement, setToothIncrement]}
-                  label="Tooth Increment"
+                  {...fieldProps(beltsCalculator, 'toothIncrement')}
                   testId="beltToothIncrement"
                   labelAbove
                 />
@@ -411,14 +411,13 @@ export default function Belts() {
                 <div className="flex flex-wrap gap-x-4 gap-y-3 *:grow *:basis-48">
                   <NumberInput
                     stateHook={[customBeltTeeth, setCustomBeltTeeth]}
-                    label="Custom Belt Teeth"
+                    {...fieldProps(beltsCalculator, 'customBeltTeeth')}
                     testId="specificBeltTeeth"
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[extraCenter, setExtraCenter]}
-                    label="Extra Center"
-                    testId="extraCenter"
+                    {...fieldProps(beltsCalculator, 'extraCenter')}
                     labelAbove
                   />
                 </div>
@@ -426,14 +425,12 @@ export default function Belts() {
                 <div className="flex flex-wrap gap-x-4 gap-y-3 *:grow *:basis-48">
                   <MeasurementInput
                     stateHook={[desiredCenter, setDesiredCenter]}
-                    label="Target Center"
-                    testId="desiredCenter"
+                    {...fieldProps(beltsCalculator, 'desiredCenter')}
                     labelAbove
                   />
                   <MeasurementInput
                     stateHook={[extraCenter, setExtraCenter]}
-                    label="Extra Center"
-                    testId="extraCenter"
+                    {...fieldProps(beltsCalculator, 'extraCenter')}
                     labelAbove
                   />
                 </div>
@@ -452,14 +449,12 @@ export default function Belts() {
               <CardContent className="flex flex-col gap-y-2 px-4">
                 <NumberInput
                   stateHook={[p1Teeth, setP1Teeth]}
-                  label="Teeth"
-                  testId="p1Teeth"
+                  {...fieldProps(beltsCalculator, 'p1Teeth')}
                   labelAbove
                 />
                 <MeasurementDisplayOutput
                   state={p1PitchDiameter}
-                  label="Pitch Diameter"
-                  defaultUnit="in"
+                  {...outputProps(beltsCalculator, 'pitchDiameter')}
                   testId="p1PitchDiameter"
                 />
               </CardContent>
@@ -474,14 +469,12 @@ export default function Belts() {
               <CardContent className="flex flex-col gap-y-2 px-4">
                 <NumberInput
                   stateHook={[p2Teeth, setP2Teeth]}
-                  label="Teeth"
-                  testId="p2Teeth"
+                  {...fieldProps(beltsCalculator, 'p2Teeth')}
                   labelAbove
                 />
                 <MeasurementDisplayOutput
                   state={p2PitchDiameter}
-                  label="Pitch Diameter"
-                  defaultUnit="in"
+                  {...outputProps(beltsCalculator, 'pitchDiameter')}
                   testId="p2PitchDiameter"
                 />
               </CardContent>
@@ -595,8 +588,7 @@ function BeltResultCard({
           />
           <MeasurementDisplayOutput
             state={centerDistance}
-            label="Center Distance"
-            defaultUnit="in"
+            {...outputProps(beltsCalculator, 'centerDistance')}
             testId={`${testPrefix}Center`}
           />
         </div>
@@ -617,16 +609,14 @@ function BeltResultCard({
           />
           <MeasurementDisplayOutput
             state={gapBetweenPulleys}
-            label="Pulley Clearance"
-            defaultUnit="in"
+            {...outputProps(beltsCalculator, 'pulleyGap')}
             testId={`${testPrefix}PulleyGap`}
             compact
           />
           {differenceFromTarget !== undefined && (
             <MeasurementDisplayOutput
               state={differenceFromTarget}
-              label="Error"
-              defaultUnit="in"
+              {...outputProps(beltsCalculator, 'error')}
               testId={`${testPrefix}DiffFromTarget`}
               compact
             />

@@ -81,7 +81,12 @@ describe('MCP server', () => {
     const { client, calls } = await connect();
     const result = await client.callTool({
       name: 'belts',
-      arguments: { pulley1Teeth: 20, pulley2Teeth: 30, beltTeeth: 20 },
+      arguments: {
+        p1Teeth: 20,
+        p2Teeth: 30,
+        useCustomBelt: true,
+        customBeltTeeth: 20,
+      },
     });
     expect(result.isError).toBe(true);
     expect(text(result)).toContain('too short');

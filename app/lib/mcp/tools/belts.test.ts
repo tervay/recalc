@@ -11,13 +11,13 @@ const run = (input: object) =>
 const BASE = {
   pitch: { value: 5, unit: 'mm' },
   toothIncrement: 5,
-  pulley1Teeth: 20,
-  pulley2Teeth: 30,
+  p1Teeth: 20,
+  p2Teeth: 30,
 };
 
 describe('belts tool', () => {
   it('finds the belts on either side of a target center', () => {
-    const result = run({ targetCenter: { value: 187.331, unit: 'mm' } });
+    const result = run({ desiredCenter: { value: 187.331, unit: 'mm' } });
     // 187.331 mm is the exact center for a 100-tooth belt, which the math
     // treats as the smaller option.
     expect(result.options.map((o) => [o.choice, o.beltTeeth])).toEqual([
@@ -33,7 +33,11 @@ describe('belts tool', () => {
   });
 
   it('solves the center for a chosen belt', () => {
-    const result = run({ beltTeeth: 100, outputUnit: 'mm' });
+    const result = run({
+      useCustomBelt: true,
+      customBeltTeeth: 100,
+      outputUnit: 'mm',
+    });
     expect(result.options).toHaveLength(1);
     expect(result.options[0]?.choice).toBe('chosen');
     expect(result.options[0]?.beltTeeth).toBe(100);
@@ -41,26 +45,21 @@ describe('belts tool', () => {
     expect(result.options[0]).not.toHaveProperty('differenceFromTarget');
   });
 
-  it('requires exactly one of targetCenter and beltTeeth', () => {
-    expect(() => run({})).toThrow(ToolInputError);
-    expect(() =>
-      run({ beltTeeth: 100, targetCenter: { value: 187, unit: 'mm' } }),
-    ).toThrow(ToolInputError);
-  });
-
   it('rejects a belt too short to wrap both pulleys', () => {
-    expect(() => run({ beltTeeth: 20 })).toThrow(ToolInputError);
+    expect(() => run({ useCustomBelt: true, customBeltTeeth: 20 })).toThrow(
+      ToolInputError,
+    );
   });
 
   it('rejects a target center smaller than the pulleys allow', () => {
-    expect(() => run({ targetCenter: { value: 10, unit: 'mm' } })).toThrow(
+    expect(() => run({ desiredCenter: { value: 10, unit: 'mm' } })).toThrow(
       ToolInputError,
     );
   });
 
   it('links to the belt calculator in custom-belt mode', () => {
     const state = createLoader(beltsCalculator.params)(
-      run({ beltTeeth: 100 }).link,
+      run({ useCustomBelt: true, customBeltTeeth: 100 }).link,
     );
     expect(state.useCustomBelt).toBe(true);
     expect(state.customBeltTeeth).toBe(100);
@@ -70,7 +69,7 @@ describe('belts tool', () => {
   });
 
   it('links to the belt calculator in target-center mode', () => {
-    const link = run({ targetCenter: { value: 7, unit: 'in' } }).link;
+    const link = run({ desiredCenter: { value: 7, unit: 'in' } }).link;
     expect(new URL(link).pathname).toBe('/belts');
     const state = createLoader(beltsCalculator.params)(link);
     expect(state.useCustomBelt).toBe(false);
