@@ -54,6 +54,22 @@ export default defineConfig({
       maxOutputLength: Infinity,
     },
     unstubGlobals: true,
+    projects: [
+      {
+        extends: true,
+        test: { name: 'app', exclude: ['mcp/**'] },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'mcp-worker',
+          include: ['mcp/**/*.test.ts'],
+          // Workers forbid eval and new Function. Apply the same V8 rule here so
+          // a dependency that generates code fails in tests, not in production.
+          execArgv: ['--disallow-code-generation-from-strings'],
+        },
+      },
+    ],
   },
   server: {
     watch: {

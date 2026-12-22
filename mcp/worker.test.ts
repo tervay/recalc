@@ -116,6 +116,32 @@ describe('MCP worker', () => {
     ]);
   });
 
+  it('runs the ratio finder tool and tracks it', async () => {
+    const { fetch, tracked, settle } = harness();
+    const res = await fetch(
+      rpc('tools/call', {
+        name: 'ratio_finder',
+        arguments: {
+          targetReduction: 20,
+          startingBore: ['SplineXS'],
+          enableREV: true,
+          enableWCP: true,
+          enablePlanetaries: true,
+        },
+      }),
+    );
+    const body = await res.json();
+    // Asserting on the whole result puts the error text in the failure message.
+    expect(body.result).not.toHaveProperty('isError', true);
+    expect(
+      JSON.parse(body.result.content[0].text).totalSolutions,
+    ).toBeGreaterThan(0);
+    await settle();
+    expect(tracked.map((e) => e.props)).toEqual([
+      { tool: 'ratio_finder', client: 'claude-code', ok: true },
+    ]);
+  });
+
   it('still answers when analytics fails', async () => {
     const { fetch, settle } = harness({ failTracking: true });
     const res = await fetch(callGear());
