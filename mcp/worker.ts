@@ -75,14 +75,14 @@ export default {
 
     const ua = request.headers.get('User-Agent') ?? '';
     const geo = geoSchema.parse(Reflect.get(request, 'cf') ?? {});
-    const server = createServer(({ tool, ok, ms }) => {
+    const server = createServer(({ tool, ok }) => {
       // Analytics must never fail or delay a tool call.
       ctx.waitUntil(
         env.ANALYTICS.track({
           site: 'recalc-mcp',
           name: 'tool-call',
           path: PATH,
-          props: { tool, client: clientName(ua), ok, ms },
+          props: { tool, client: clientName(ua), ok },
           ip,
           ua,
           geo,

@@ -78,7 +78,6 @@ describe('MCP worker', () => {
           tool: 'gear_center_distance',
           client: 'claude-code',
           ok: true,
-          ms: expect.any(Number),
         },
         ip: '203.0.113.7',
         ua: 'claude-code/2.1.0 (cli)',

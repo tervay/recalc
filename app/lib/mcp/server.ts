@@ -4,7 +4,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { TOOLS } from '~/lib/mcp/catalog';
 import { ToolInputError } from '~/lib/mcp/tools';
 
-export type ToolCallRecord = { tool: string; ok: boolean; ms: number };
+export type ToolCallRecord = { tool: string; ok: boolean };
 
 export function createServer(
   onToolCall: (record: ToolCallRecord) => void = () => {},
@@ -27,13 +27,7 @@ export function createServer(
         annotations: { readOnlyHint: true, openWorldHint: false },
       },
       (input: unknown): CallToolResult => {
-        const start = performance.now();
-        const done = (ok: boolean) =>
-          onToolCall({
-            tool: name,
-            ok,
-            ms: Math.round(performance.now() - start),
-          });
+        const done = (ok: boolean) => onToolCall({ tool: name, ok });
         try {
           const result = run(input);
           done(true);

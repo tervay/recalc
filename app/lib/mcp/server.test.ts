@@ -56,9 +56,7 @@ describe('MCP server', () => {
       value: 1.3,
       unit: 'in',
     });
-    expect(calls).toEqual([
-      { tool: 'gear_center_distance', ok: true, ms: expect.any(Number) },
-    ]);
+    expect(calls).toEqual([{ tool: 'gear_center_distance', ok: true }]);
   });
 
   it('returns a tool error for an impossible setup', async () => {
@@ -69,9 +67,7 @@ describe('MCP server', () => {
     });
     expect(result.isError).toBe(true);
     expect(text(result)).toContain('too short');
-    expect(calls).toEqual([
-      { tool: 'belt_centers', ok: false, ms: expect.any(Number) },
-    ]);
+    expect(calls).toEqual([{ tool: 'belt_centers', ok: false }]);
   });
 
   it('rejects zero teeth instead of returning NaN', async () => {
