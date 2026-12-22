@@ -32,7 +32,7 @@
     "deploy:mcp": "wrangler deploy -c mcp/wrangler.jsonc"
   },
   "dependencies": {
-    "@base-ui/react": "1.9.0",
+    "@base-ui/react": "1.10.0",
     "@modelcontextprotocol/sdk": "1.32.3",
     "@react-router/node": "8.5.5",
     "@react-router/serve": "8.5.5",
