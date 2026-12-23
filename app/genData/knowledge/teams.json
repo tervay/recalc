@@ -661,7 +661,7 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/team-254-presents-2024-vortex-technical-binder-code-q-a/472576"
     ],
-    "tags": [],
+    "tags": ["turret", "under-bumper-intake"],
     "rating": {
       "xp": 50.2818,
       "normXp": 2126,
@@ -678,7 +678,7 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/team-604-quixilver-presents-our-2024-robot-cad-and-code-release/477799"
     ],
-    "tags": [],
+    "tags": ["slap-down", "over-bumper-intake"],
     "rating": {
       "xp": 49.9594,
       "normXp": 2122,
@@ -696,7 +696,7 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/citrus-circuits-2024-code-cad-and-strategy-release/466792"
     ],
-    "tags": [],
+    "tags": ["slap-down", "over-bumper-intake"],
     "rating": {
       "xp": 57.4117,
       "normXp": 2213,
@@ -713,7 +713,7 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/frc-orbit-1690-2024-robot-cad-release/464838"
     ],
-    "tags": [],
+    "tags": ["under-bumper-intake", "single-jointed-arm"],
     "rating": {
       "xp": 51.87,
       "normXp": 2146,
@@ -747,7 +747,7 @@
     "cad": "https://a360.co/3u6Vbgm",
     "reveal": "https://www.chiefdelphi.com/t/team-1756-argos-2024-robot-reveal/457292",
     "behindTheBumpers": "https://youtu.be/Vnbv20qEBwQ",
-    "tags": [],
+    "tags": ["under-bumper-intake"],
     "rating": {
       "xp": 53.1685,
       "normXp": 2162,
@@ -764,7 +764,7 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/team-2056-op-robotics-2024-technical-binder-release/465867"
     ],
-    "tags": [],
+    "tags": ["under-bumper-intake", "single-jointed-arm"],
     "rating": {
       "xp": 51.6547,
       "normXp": 2144,
@@ -795,7 +795,7 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/2910-cad-code-and-tech-binder-release-2024/467192"
     ],
-    "tags": [],
+    "tags": ["under-bumper-intake", "turret"],
     "rating": {
       "xp": 51.6389,
       "normXp": 2143,
@@ -828,7 +828,7 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/3005-robochargers-public-cad-release-2024/462933"
     ],
-    "tags": [],
+    "tags": ["under-bumper-intake", "single-jointed-arm"],
     "rating": {
       "xp": 55.044,
       "normXp": 2185,
@@ -908,7 +908,7 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/frc-6328-mechanical-advantage-2024-build-thread/442736"
     ],
-    "tags": [],
+    "tags": ["under-bumper-intake", "single-jointed-arm"],
     "rating": {
       "xp": 55.9781,
       "normXp": 2196,
@@ -941,7 +941,7 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/frc-95-the-grasshoppers-2023-build-thread/419845"
     ],
-    "tags": [],
+    "tags": ["single-jointed-arm", "slap-down"],
     "rating": {
       "xp": 67.085,
       "normXp": 2089,
@@ -959,7 +959,7 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/wildstang-robotics-program-team-111-and-112-build-blog-2023/420243/290"
     ],
-    "tags": [],
+    "tags": ["two-stage-elevator", "continuous-elevator", "single-jointed-arm"],
     "rating": {
       "xp": 69.3806,
       "normXp": 2119,
@@ -973,7 +973,7 @@
     "cad": "https://grabcad.com/library/robonauts-118-2023-robot-echo-1",
     "reveal": "https://www.chiefdelphi.com/t/the-robonauts-118-2023-video/429565",
     "behindTheBumpers": "https://youtu.be/bPuOgj_urzc",
-    "tags": [],
+    "tags": ["single-jointed-arm", "telescope", "slap-down"],
     "rating": {
       "xp": 70.8897,
       "normXp": 2138,
@@ -985,7 +985,7 @@
     "team": 133,
     "year": 2023,
     "cad": "https://grabcad.com/library/bert-133-robot-2023-1",
-    "tags": [],
+    "tags": ["two-stage-elevator", "single-jointed-arm"],
     "rating": {
       "xp": 67.8613,
       "normXp": 2099,
@@ -1020,7 +1020,12 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/team-930-mukwonago-bears-cad-and-code-release/438584"
     ],
-    "tags": [],
+    "tags": [
+      "continuous-elevator",
+      "two-stage-elevator",
+      "single-jointed-arm",
+      "wrist"
+    ],
     "rating": {
       "xp": 66.7134,
       "normXp": 2084,
@@ -1033,7 +1038,7 @@
     "year": 2023,
     "code": "https://github.com/Team973/2023-inseason",
     "behindTheBumpers": "https://youtu.be/89oDWctl8AI",
-    "tags": [],
+    "tags": ["two-stage-elevator", "wrist", "cascade-elevator"],
     "rating": {
       "xp": 67.6391,
       "normXp": 2096,
@@ -1051,7 +1056,7 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/1678-citrus-circuits-2023-cad-and-code-release/437632"
     ],
-    "tags": [],
+    "tags": ["single-jointed-arm", "two-stage-elevator", "continuous-elevator"],
     "rating": {
       "xp": 72.0624,
       "normXp": 2153,
@@ -1065,7 +1070,7 @@
     "code": "https://github.com/Team1923/Charged-Up-2023",
     "reveal": "https://www.chiefdelphi.com/t/frc-1923-the-midknight-inventors-2023-robot-overreach/429376",
     "behindTheBumpers": "https://youtu.be/hX_xsmIae8w",
-    "tags": [],
+    "tags": ["wrist"],
     "rating": {
       "xp": 68.98,
       "normXp": 2114,
@@ -1079,7 +1084,7 @@
     "code": "https://github.com/bear-metal-2046/robot-2023",
     "behindTheBumpers": "https://youtu.be/2NLt-NnRgAo",
     "discussion": ["https://www.chiefdelphi.com/t/team-2046-teaser/429375"],
-    "tags": [],
+    "tags": ["double-jointed-arm"],
     "rating": {
       "xp": 72.2096,
       "normXp": 2155,
@@ -1113,7 +1118,7 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/team-2075-enigma-robotics-presents-cypher/430484"
     ],
-    "tags": [],
+    "tags": ["slap-down", "double-jointed-arm"],
     "rating": {
       "xp": 67.4364,
       "normXp": 2094,
@@ -1133,7 +1138,7 @@
       "https://www.chiefdelphi.com/t/2910-cad-and-tech-binder-release-2023/436653",
       "https://www.chiefdelphi.com/t/team-2910-code-release-2023/443663"
     ],
-    "tags": [],
+    "tags": ["telescope", "wrist"],
     "rating": {
       "xp": 70.0256,
       "normXp": 2127,
@@ -1167,7 +1172,7 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/team-3467-2023-build-blog/417264"
     ],
-    "tags": [],
+    "tags": ["double-jointed-arm", "wrist"],
     "rating": {
       "xp": 67.8339,
       "normXp": 2099,
@@ -1180,7 +1185,7 @@
     "year": 2023,
     "code": "https://github.com/FRC-Team3538/FRC2023-beta",
     "behindTheBumpers": "https://youtu.be/wmEajgIojAA",
-    "tags": [],
+    "tags": ["virtual-four-bar"],
     "rating": {
       "xp": 68.2003,
       "normXp": 2104,
@@ -1205,7 +1210,7 @@
     "year": 2023,
     "code": "https://github.com/Woodland4678/CyberCavs2023SwerveAuto",
     "behindTheBumpers": "https://youtu.be/nZ6cJy5_MzA",
-    "tags": [],
+    "tags": ["double-jointed-arm", "wrist"],
     "rating": {
       "xp": 67.865,
       "normXp": 2099,
@@ -1222,7 +1227,13 @@
     "discussion": [
       "https://www.chiefdelphi.com/t/5940-bread-2023-cad-and-code-release/445374"
     ],
-    "tags": [],
+    "tags": [
+      "two-stage-elevator",
+      "continuous-elevator",
+      "wrist",
+      "slap-down",
+      "over-bumper-intake"
+    ],
     "rating": {
       "xp": 70.2743,
       "normXp": 2131,
@@ -1234,7 +1245,9 @@
     "team": 27,
     "year": 2022,
     "code": "https://github.com/TeamRUSH/2022-Robot-Public",
-    "binder": "https://www.chiefdelphi.com/t/team-rush-27-2022-robot-reveal/404549",
+    "discussion": [
+      "https://www.chiefdelphi.com/t/team-rush-27-2022-robot-reveal/404549"
+    ],
     "tags": ["four-bar", "over-bumper-intake", "roller-floor"],
     "rating": {
       "xp": 66.6052,
