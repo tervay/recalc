@@ -170,6 +170,24 @@ function KnowledgeEditorForm({ source }: { source: string }) {
             ))}
           </select>
         </div>
+        <Button
+          variant="outline"
+          disabled={selected === 0 || entries.length === 0}
+          onClick={() => selectEntry((selected ?? entries.length) - 1)}
+        >
+          Previous entry
+        </Button>
+        <Button
+          variant="outline"
+          disabled={
+            selected === null
+              ? entries.length === 0
+              : selected >= entries.length - 1
+          }
+          onClick={() => selectEntry(selected === null ? 0 : selected + 1)}
+        >
+          Next entry
+        </Button>
         <Button variant="outline" onClick={() => selectEntry(null)}>
           Add entry
         </Button>

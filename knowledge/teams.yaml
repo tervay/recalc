@@ -151,7 +151,7 @@
   behindTheBumpers: https://youtu.be/2NLt-NnRgAo
   discussion:
     - https://www.chiefdelphi.com/t/team-2046-teaser/429375
-  tags: []
+  tags: [double-jointed-arm]
 
 - team: 1678
   year: 2023
@@ -161,14 +161,14 @@
   behindTheBumpers: https://youtu.be/r6JDy85dax8
   discussion:
     - https://www.chiefdelphi.com/t/1678-citrus-circuits-2023-cad-and-code-release/437632
-  tags: []
+  tags: [single-jointed-arm, two-stage-elevator, continuous-elevator]
 
 - team: 118
   year: 2023
   cad: https://grabcad.com/library/robonauts-118-2023-robot-echo-1
   reveal: https://www.chiefdelphi.com/t/the-robonauts-118-2023-video/429565
   behindTheBumpers: https://youtu.be/bPuOgj_urzc
-  tags: []
+  tags: [single-jointed-arm, telescope, slap-down]
 
 - team: 5940
   year: 2023
@@ -177,7 +177,7 @@
   behindTheBumpers: https://youtu.be/merzyA-beto
   discussion:
     - https://www.chiefdelphi.com/t/5940-bread-2023-cad-and-code-release/445374
-  tags: []
+  tags: [two-stage-elevator, continuous-elevator, wrist, slap-down, over-bumper-intake]
 
 - team: 2910
   year: 2023
@@ -189,7 +189,7 @@
   discussion:
     - https://www.chiefdelphi.com/t/2910-cad-and-tech-binder-release-2023/436653
     - https://www.chiefdelphi.com/t/team-2910-code-release-2023/443663
-  tags: []
+  tags: [telescope, wrist]
 
 - team: 111
   year: 2023
@@ -199,31 +199,31 @@
   behindTheBumpers: https://youtu.be/iKxRiTgii4k
   discussion:
     - https://www.chiefdelphi.com/t/wildstang-robotics-program-team-111-and-112-build-blog-2023/420243/290
-  tags: []
+  tags: [two-stage-elevator, continuous-elevator, single-jointed-arm]
 
 - team: 1923
   year: 2023
   code: https://github.com/Team1923/Charged-Up-2023
   reveal: https://www.chiefdelphi.com/t/frc-1923-the-midknight-inventors-2023-robot-overreach/429376
   behindTheBumpers: https://youtu.be/hX_xsmIae8w
-  tags: []
+  tags: [wrist]
 
 - team: 3538
   year: 2023
   code: https://github.com/FRC-Team3538/FRC2023-beta
   behindTheBumpers: https://youtu.be/wmEajgIojAA
-  tags: []
+  tags: [virtual-four-bar]
 
 - team: 4678
   year: 2023
   code: https://github.com/Woodland4678/CyberCavs2023SwerveAuto
   behindTheBumpers: https://youtu.be/nZ6cJy5_MzA
-  tags: []
+  tags: [double-jointed-arm, wrist]
 
 - team: 133
   year: 2023
   cad: https://grabcad.com/library/bert-133-robot-2023-1
-  tags: []
+  tags: [two-stage-elevator, single-jointed-arm]
 
 - team: 3467
   year: 2023
@@ -231,13 +231,13 @@
   behindTheBumpers: https://youtu.be/zqoVcHclGuM
   discussion:
     - https://www.chiefdelphi.com/t/team-3467-2023-build-blog/417264
-  tags: []
+  tags: [double-jointed-arm, wrist]
 
 - team: 973
   year: 2023
   code: https://github.com/Team973/2023-inseason
   behindTheBumpers: https://youtu.be/89oDWctl8AI
-  tags: []
+  tags: [two-stage-elevator, wrist, cascade-elevator]
 
 - team: 2075
   year: 2023
@@ -247,7 +247,7 @@
   behindTheBumpers: https://youtu.be/YCgAOm7wFq4
   discussion:
     - https://www.chiefdelphi.com/t/team-2075-enigma-robotics-presents-cypher/430484
-  tags: []
+  tags: [slap-down, double-jointed-arm]
 
 - team: 4028
   year: 2023
@@ -270,7 +270,7 @@
   cad: https://cad.onshape.com/documents/f39c65f0231d5f8868892a7b/w/992aa826d21f73a3e6208eac/e/baa93adb8eec6a291f849550
   discussion:
     - https://www.chiefdelphi.com/t/frc-95-the-grasshoppers-2023-build-thread/419845
-  tags: []
+  tags: [single-jointed-arm, slap-down]
 
 - team: 930
   year: 2023
@@ -279,7 +279,7 @@
   behindTheBumpers: https://youtu.be/wzWFWZzy9C8
   discussion:
     - https://www.chiefdelphi.com/t/team-930-mukwonago-bears-cad-and-code-release/438584
-  tags: []
+  tags: [continuous-elevator, two-stage-elevator, single-jointed-arm, wrist]
 
 # ==================== 2024 ====================
 
@@ -291,7 +291,7 @@
   behindTheBumpers: https://youtu.be/wmNuuUsm9GY
   discussion:
     - https://www.chiefdelphi.com/t/citrus-circuits-2024-code-cad-and-strategy-release/466792
-  tags: []
+  tags: [slap-down, over-bumper-intake]
 
 - team: 6328
   year: 2024
@@ -300,7 +300,7 @@
   behindTheBumpers: https://youtu.be/4BlE5zDQwBE
   discussion:
     - https://www.chiefdelphi.com/t/frc-6328-mechanical-advantage-2024-build-thread/442736
-  tags: []
+  tags: [under-bumper-intake, single-jointed-arm]
 
 - team: 3005
   year: 2024
@@ -310,7 +310,7 @@
   behindTheBumpers: https://youtu.be/rmW-vyC5Gdo
   discussion:
     - https://www.chiefdelphi.com/t/3005-robochargers-public-cad-release-2024/462933
-  tags: []
+  tags: [under-bumper-intake, single-jointed-arm]
 
 - team: 1756
   year: 2024
@@ -318,7 +318,7 @@
   cad: https://a360.co/3u6Vbgm
   reveal: https://www.chiefdelphi.com/t/team-1756-argos-2024-robot-reveal/457292
   behindTheBumpers: https://youtu.be/Vnbv20qEBwQ
-  tags: []
+  tags: [under-bumper-intake]
 
 - team: 1690
   year: 2024
@@ -327,7 +327,7 @@
   behindTheBumpers: https://youtu.be/jB7OqueRYf0
   discussion:
     - https://www.chiefdelphi.com/t/frc-orbit-1690-2024-robot-cad-release/464838
-  tags: []
+  tags: [under-bumper-intake, single-jointed-arm]
 
 - team: 2056
   year: 2024
@@ -336,7 +336,7 @@
   behindTheBumpers: https://youtu.be/IZindhVMrX0
   discussion:
     - https://www.chiefdelphi.com/t/team-2056-op-robotics-2024-technical-binder-release/465867
-  tags: []
+  tags: [under-bumper-intake, single-jointed-arm]
 
 - team: 2910
   year: 2024
@@ -347,7 +347,7 @@
   behindTheBumpers: https://youtu.be/AefyOa_38F8
   discussion:
     - https://www.chiefdelphi.com/t/2910-cad-code-and-tech-binder-release-2024/467192
-  tags: []
+  tags: [under-bumper-intake, turret]
 
 - team: 254
   year: 2024
@@ -357,7 +357,7 @@
   behindTheBumpers: https://youtu.be/IykJdvD_h7k
   discussion:
     - https://www.chiefdelphi.com/t/team-254-presents-2024-vortex-technical-binder-code-q-a/472576
-  tags: []
+  tags: [turret, under-bumper-intake]
 
 - team: 604
   year: 2024
@@ -366,7 +366,7 @@
   behindTheBumpers: https://youtu.be/bGivb7bY7kI
   discussion:
     - https://www.chiefdelphi.com/t/team-604-quixilver-presents-our-2024-robot-cad-and-code-release/477799
-  tags: []
+  tags: [slap-down, over-bumper-intake]
 
 - team: 1706
   year: 2024

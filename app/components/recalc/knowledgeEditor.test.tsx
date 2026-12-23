@@ -201,3 +201,24 @@ it('reloads the editor when the underlying YAML changes', async () => {
     'https://example.com/updated',
   );
 });
+
+it('steps through entries with the previous and next buttons', async () => {
+  render(<KnowledgeEditor source={source} />);
+  const user = userEvent.setup();
+  const team = screen.getByLabelText<HTMLInputElement>('Team number');
+  const prev = screen.getByRole<HTMLButtonElement>('button', {
+    name: 'Previous entry',
+  });
+  const next = screen.getByRole<HTMLButtonElement>('button', {
+    name: 'Next entry',
+  });
+
+  await user.click(next);
+  expect(team.value).toBe('254');
+  expect(prev.disabled).toBe(true);
+  await user.click(next);
+  expect(team.value).toBe('1678');
+  expect(next.disabled).toBe(true);
+  await user.click(prev);
+  expect(team.value).toBe('254');
+});
