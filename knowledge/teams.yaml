@@ -177,7 +177,14 @@
   behindTheBumpers: https://youtu.be/merzyA-beto
   discussion:
     - https://www.chiefdelphi.com/t/5940-bread-2023-cad-and-code-release/445374
-  tags: [two-stage-elevator, continuous-elevator, wrist, slap-down, over-bumper-intake]
+  tags:
+    [
+      two-stage-elevator,
+      continuous-elevator,
+      wrist,
+      slap-down,
+      over-bumper-intake,
+    ]
 
 - team: 2910
   year: 2023
