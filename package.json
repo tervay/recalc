@@ -36,7 +36,7 @@
     "@modelcontextprotocol/sdk": "1.32.3",
     "@react-router/node": "8.5.5",
     "@react-router/serve": "8.5.5",
-    "@tanstack/react-table": "9.3.1",
+    "@tanstack/react-table": "9.3.7",
     "@tervay/analytics": "github:tervay/analytics#9a269c9b3601d38905bfb59afb83170dd3367a45&path:/packages/client",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
