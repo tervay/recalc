@@ -27,34 +27,35 @@ double ExpectedVoltage(double nominalVolts, double resistanceOhms,
 }  // namespace
 
 // ============================================================================
-// RoboRio supply voltage round-trip
+// Systemcore supply voltage round-trip
 //
 // The simulation loops in arm_sim.h / flywheel_sim.h / elevator_sim.h write the
-// filtered battery voltage back through RoboRioSim_SetVInVoltage and read it
+// filtered battery voltage back through SystemcoreSim_SetVInVoltage and read it
 // again through RobotController_GetInputVoltage on the next iteration. These
 // pin that the pair is a faithful round-trip rather than a constant.
 // ============================================================================
 
-TEST_CASE("RoboRioVoltage: SetThenGetRoundTripsNominal", "[RoboRioVoltage]") {
-  RoboRioSim_SetVInVoltage(12.0);
+TEST_CASE("SystemcoreVoltage: SetThenGetRoundTripsNominal",
+          "[SystemcoreVoltage]") {
+  SystemcoreSim_SetVInVoltage(12.0);
   CHECK_THAT(RobotController_GetInputVoltage(), WithinAbs(12.0, 1e-9));
 }
 
 // A distinct, non-nominal value: a getter hardcoded to 12 would pass the test
 // above but fail this one.
-TEST_CASE("RoboRioVoltage: RoundTripsANonNominalValue", "[RoboRioVoltage]") {
-  RoboRioSim_SetVInVoltage(7.25);
+TEST_CASE("SystemcoreVoltage: RoundTripsANonNominalValue",
+          "[SystemcoreVoltage]") {
+  SystemcoreSim_SetVInVoltage(7.25);
   CHECK_THAT(RobotController_GetInputVoltage(), WithinAbs(7.25, 1e-9));
 }
 
-// Zero is the boundary SupplyCurrentFromStator (sim_util.h:61) branches on, so
-// the sim loops depend on it surviving the round-trip exactly.
-TEST_CASE("RoboRioVoltage: RoundTripsZero", "[RoboRioVoltage]") {
-  RoboRioSim_SetVInVoltage(0.0);
+// The simulation can reach zero bus voltage under extreme loads.
+TEST_CASE("SystemcoreVoltage: RoundTripsZero", "[SystemcoreVoltage]") {
+  SystemcoreSim_SetVInVoltage(0.0);
   CHECK_THAT(RobotController_GetInputVoltage(), WithinAbs(0.0, 1e-9));
 
   // Restore, so a later test in this binary is not left with a dead battery.
-  RoboRioSim_SetVInVoltage(12.0);
+  SystemcoreSim_SetVInVoltage(12.0);
 }
 
 // ============================================================================
@@ -104,8 +105,7 @@ TEST_CASE("BatterySimDefault: MixedSignCurrentsNetOut", "[BatterySimDefault]") {
              WithinULP(kNominalVolts, 4));
 }
 
-// The lower clamp. Without it this would return -8 V, and the sim loops would
-// divide by a negative supply voltage in SupplyCurrentFromStator.
+// Under extreme load the simulated battery voltage bottoms out at zero.
 TEST_CASE("BatterySimDefault: ClampsAtZeroUnderExtremeLoad",
           "[BatterySimDefault]") {
   CHECK_THAT(BatterySim_CalculateDefaultBatteryLoadedVoltage({1000.0}),

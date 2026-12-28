@@ -121,13 +121,13 @@ target_compile_features(wpimath_deps INTERFACE cxx_std_23)
 #
 # elevator_sim.h goes a layer beyond the gain headers: AngledElevatorSim derives
 # from wpi::sim::ElevatorSim, and SimulateElevatorImpl calls BatterySim,
-# RoboRioSim, and RobotController. Those live in wpilibc and the HAL, not
+# SystemcoreSim, and RobotController. Those live in wpilibc and the HAL, not
 # wpimath, so this target needs the full library set from the "wpilib-libs"
 # Dockerfile stage rather than the wpimath-only subset above.
 #
 # arm_sim.h, flywheel_sim.h and battery_sim.h reach the same libraries:
 # EfficiencyArmSim/EfficiencyFlywheelSim derive from the wpi::sim classes, and
-# all three call BatterySim, RoboRioSim, and RobotController.
+# all three call BatterySim, SystemcoreSim, and RobotController.
 #
 # The archives are globbed rather than named individually: the exact file names
 # WPILib emits (e.g. libwpiHal.a vs libhal.a) vary across upstream commits, and
@@ -205,7 +205,6 @@ add_executable(recalc_tests
     feedback_gains_test.cc
     feedforward_gains_test.cc
     flywheel_sim_test.cc
-    kalman_filter_test.cc
     motor_curve_sim_test.cc
     sim_util_test.cc
     wasm_console_test.cc

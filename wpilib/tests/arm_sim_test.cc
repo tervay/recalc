@@ -17,7 +17,7 @@
 #include "dc_motor.h"
 #include "wpi/math/system/DCMotor.hpp"
 #include "wpi/math/system/Models.hpp"
-#include "wpi/simulation/RoboRioSim.hpp"
+#include "wpi/simulation/SystemcoreSim.hpp"
 #include "wpi/system/RobotController.hpp"
 #include "wpi/units/angle.hpp"
 #include "wpi/units/length.hpp"
@@ -63,12 +63,12 @@ auto IdealPlant(double moi = kMoi, double gearing = kGearing) {
       TestMotor(), wpi::units::kilogram_square_meter_t(moi), gearing);
 }
 
-// SimulateArm leaves RoboRioSim's VIn wherever the battery model ended up, and
-// SingleJointedArmSim::SetInputVoltage clamps its argument to it. Reset before
-// any test that drives a sim directly, so results never depend on the order the
-// tests happen to run in.
+// SimulateArm leaves SystemcoreSim's VIn wherever the battery model ended up,
+// and SingleJointedArmSim::SetInputVoltage clamps its argument to it. Reset
+// before any test that drives a sim directly, so results never depend on the
+// order the tests happen to run in.
 void ResetSupplyVoltage() {
-  wpi::sim::RoboRioSim::SetVInVoltage(wpi::units::volt_t{12.0});
+  wpi::sim::SystemcoreSim::SetVInVoltage(wpi::units::volt_t{12.0});
 }
 
 // ---------------------------------------------------------------------------
@@ -224,13 +224,14 @@ double SteadyStateArmVelocity(double efficiency, wpi::units::volt_t voltage) {
 // Harness
 // ============================================================================
 
-// RoboRio sim data is usable after EnsureHalInitialized (see hal_init.h).
+// Systemcore sim data is usable after EnsureHalInitialized (see hal_init.h).
 // Production SimulateArm calls the same helper. Without it, SetVInVoltage
-// writes through a null SimRoboRioData into the Wasm null page.
-TEST_CASE("ArmSimHarness: RoboRioVoltageIsReadableAfterHalInit",
+// writes through a null SimSystemcoreData into the Wasm null page.
+TEST_CASE("ArmSimHarness: SystemcoreVoltageIsReadableAfterHalInit",
           "[ArmSimHarness]") {
-  wpi::sim::RoboRioSim::SetVInVoltage(wpi::units::volt_t{12.0});
-  CHECK_THAT(wpi::RobotController::GetInputVoltage(), WithinAbs(12.0, 1e-9));
+  wpi::sim::SystemcoreSim::SetVInVoltage(wpi::units::volt_t{12.0});
+  CHECK_THAT(wpi::RobotController::GetBatteryVoltage().to<double>(),
+             WithinAbs(12.0, 1e-9));
 }
 
 // ============================================================================
@@ -1100,7 +1101,7 @@ TEST_CASE("SimulateArmDecimation: EmitsEveryNthRowPlusTheLast",
 
 namespace {
 // The voltage clamp is computed from the velocity at the START of a timestep,
-// but GetCurrentDraw() reports current from the velocity AFTER the step. That
+// but the simulator reports current from the velocity AFTER the step. That
 // one-step lag lets the reported current overshoot the limit slightly, so these
 // assertions allow a small margin rather than demanding an exact bound.
 constexpr double kCurrentLimitMargin = 1.05;

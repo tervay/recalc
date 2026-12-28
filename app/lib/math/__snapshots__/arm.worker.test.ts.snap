@@ -6,12 +6,12 @@ exports[`arm > should calculate the time to goal going down 1`] = `
     "angleRadians": 1.5700420177949306,
     "angularVelocityRadPerSec": -0.7689755891445621,
     "batteryVoltageVolts": 11.999999999885762,
-    "energyJoules": 9.184725026205756e-9,
+    "energyJoules": 9.184725026205754e-9,
     "motorAppliedVoltageVolts": -1.5122936874340998,
     "motorRpm": 734.317596776157,
     "statorCurrentDrawAmps": 0.000006073373910453483,
     "success": true,
-    "supplyCurrentDrawAmps": 7.65393752183813e-7,
+    "supplyCurrentDrawAmps": 7.653937521838129e-7,
     "timeSeconds": 0.001,
   },
   {
@@ -47,7 +47,7 @@ exports[`arm > should calculate the time to goal going down 1`] = `
     "motorRpm": 5826.834571392067,
     "statorCurrentDrawAmps": -0.0039488431940526425,
     "success": true,
-    "supplyCurrentDrawAmps": -0.003948840842878331,
+    "supplyCurrentDrawAmps": -0.00394884084287833,
     "timeSeconds": 0.03100000000000002,
   },
   {
@@ -59,7 +59,7 @@ exports[`arm > should calculate the time to goal going down 1`] = `
     "motorRpm": 5826.852087537276,
     "statorCurrentDrawAmps": -0.00538006125384527,
     "success": true,
-    "supplyCurrentDrawAmps": -0.0053800554012808765,
+    "supplyCurrentDrawAmps": -0.005380055401280877,
     "timeSeconds": 0.04100000000000003,
   },
   {
@@ -131,7 +131,7 @@ exports[`arm > should calculate the time to goal going down 1`] = `
     "motorRpm": 5826.949969372276,
     "statorCurrentDrawAmps": -0.013377839778172529,
     "success": true,
-    "supplyCurrentDrawAmps": -0.013377757694162306,
+    "supplyCurrentDrawAmps": -0.013377757694162305,
     "timeSeconds": 0.10100000000000008,
   },
   {
@@ -155,7 +155,7 @@ exports[`arm > should calculate the time to goal going down 1`] = `
     "motorRpm": 5826.978188875544,
     "statorCurrentDrawAmps": -0.015683613236603833,
     "success": true,
-    "supplyCurrentDrawAmps": -0.015683482806464127,
+    "supplyCurrentDrawAmps": -0.015683482806464123,
     "timeSeconds": 0.1210000000000001,
   },
   {
@@ -215,7 +215,7 @@ exports[`arm > should calculate the time to goal going down 1`] = `
     "motorRpm": 5827.035807783774,
     "statorCurrentDrawAmps": -0.02039156815823162,
     "success": true,
-    "supplyCurrentDrawAmps": -0.020391281488896316,
+    "supplyCurrentDrawAmps": -0.020391281488896313,
     "timeSeconds": 0.17100000000000012,
   },
   {
@@ -340,7 +340,7 @@ exports[`arm > should calculate the time to goal going up 1`] = `
     "motorRpm": 734.0243769284401,
     "statorCurrentDrawAmps": 0.023964629126091097,
     "success": true,
-    "supplyCurrentDrawAmps": 0.003020129779090578,
+    "supplyCurrentDrawAmps": 0.0030201297790905775,
     "timeSeconds": 0.001,
   },
   {
@@ -352,7 +352,7 @@ exports[`arm > should calculate the time to goal going up 1`] = `
     "motorRpm": 5826.48270784343,
     "statorCurrentDrawAmps": 0.02390421216455252,
     "success": true,
-    "supplyCurrentDrawAmps": 0.023904212164552515,
+    "supplyCurrentDrawAmps": 0.02390421216455252,
     "timeSeconds": 0.011000000000000003,
   },
   {
@@ -388,7 +388,7 @@ exports[`arm > should calculate the time to goal going up 1`] = `
     "motorRpm": 5826.448230636332,
     "statorCurrentDrawAmps": 0.023303243954785557,
     "success": true,
-    "supplyCurrentDrawAmps": 0.023303243954785554,
+    "supplyCurrentDrawAmps": 0.023303243954785557,
     "timeSeconds": 0.04100000000000003,
   },
   {
@@ -400,7 +400,7 @@ exports[`arm > should calculate the time to goal going up 1`] = `
     "motorRpm": 5826.441759042562,
     "statorCurrentDrawAmps": 0.022932155784701536,
     "success": true,
-    "supplyCurrentDrawAmps": 0.02293215578470154,
+    "supplyCurrentDrawAmps": 0.022932155784701536,
     "timeSeconds": 0.05100000000000004,
   },
   {
@@ -604,7 +604,7 @@ exports[`arm > should calculate the time to goal going up 1`] = `
     "motorRpm": 5826.623630909029,
     "statorCurrentDrawAmps": 0.005801123373316841,
     "success": true,
-    "supplyCurrentDrawAmps": 0.00580112337331684,
+    "supplyCurrentDrawAmps": 0.005801123373316841,
     "timeSeconds": 0.22100000000000017,
   },
   {
@@ -628,7 +628,7 @@ exports[`arm > should calculate the time to goal going up 1`] = `
     "motorRpm": 5826.669360442602,
     "statorCurrentDrawAmps": 0.002947074801625149,
     "success": true,
-    "supplyCurrentDrawAmps": 0.0029470748016251496,
+    "supplyCurrentDrawAmps": 0.002947074801625149,
     "timeSeconds": 0.2410000000000002,
   },
   {
@@ -640,7 +640,7 @@ exports[`arm > should calculate the time to goal going up 1`] = `
     "motorRpm": 5826.693485751274,
     "statorCurrentDrawAmps": 0.0014758713249420907,
     "success": true,
-    "supplyCurrentDrawAmps": 0.001475871324942091,
+    "supplyCurrentDrawAmps": 0.0014758713249420907,
     "timeSeconds": 0.25100000000000017,
   },
   {

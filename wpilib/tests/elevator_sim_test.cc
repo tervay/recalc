@@ -19,7 +19,7 @@
 #include "wpi/math/system/DCMotor.hpp"
 #include "wpi/math/system/Models.hpp"
 #include "wpi/math/trajectory/TrapezoidProfile.hpp"
-#include "wpi/simulation/RoboRioSim.hpp"
+#include "wpi/simulation/SystemcoreSim.hpp"
 #include "wpi/system/RobotController.hpp"
 #include "wpi/units/acceleration.hpp"
 #include "wpi/units/angle.hpp"
@@ -195,14 +195,16 @@ std::vector<ElevatorSimStateInternal> Simulate(Params p) {
 // Harness
 // ============================================================================
 
-// RoboRio sim data is usable after EnsureHalInitialized (see
+// Systemcore sim data is usable after EnsureHalInitialized (see
 // hal_init_listener.cc). Production SimulateElevator calls the same helper.
 // Without it,
-// SetVInVoltage writes through a null SimRoboRioData into the Wasm null page.
-TEST_CASE("ElevatorSimHarness: RoboRioVoltageIsReadableAfterHalInit",
+// SetVInVoltage writes through a null SimSystemcoreData into the Wasm null
+// page.
+TEST_CASE("ElevatorSimHarness: SystemcoreVoltageIsReadableAfterHalInit",
           "[ElevatorSimHarness]") {
-  wpi::sim::RoboRioSim::SetVInVoltage(wpi::units::volt_t{12.0});
-  CHECK_THAT(wpi::RobotController::GetInputVoltage(), WithinAbs(12.0, 1e-9));
+  wpi::sim::SystemcoreSim::SetVInVoltage(wpi::units::volt_t{12.0});
+  CHECK_THAT(wpi::RobotController::GetBatteryVoltage().to<double>(),
+             WithinAbs(12.0, 1e-9));
 }
 
 // ============================================================================
@@ -606,18 +608,11 @@ namespace {
 
 double ProfileDurationSeconds(Params p) {
   DeriveConstraints(p);
-  wpi::math::TrapezoidProfile<wpi::units::meters> profile{
-      {wpi::units::meters_per_second_t(p.maxVelocityMPS),
-       wpi::units::meters_per_second_squared_t(p.maxAccelerationMPS2)}};
-  profile.Calculate(wpi::units::second_t(0.0),
-                    {
-                        .position = wpi::units::meter_t(0.0),
-                        .velocity = wpi::units::meters_per_second_t(0.0),
-                    },
-                    {
-                        .position = wpi::units::meter_t(p.travelDistanceMeters),
-                        .velocity = wpi::units::meters_per_second_t(0.0),
-                    });
+  const auto profile =
+      wpi::math::TrapezoidProfile<wpi::units::meters>::Generate(
+          {wpi::units::meters_per_second_t(p.maxVelocityMPS),
+           wpi::units::meters_per_second_squared_t(p.maxAccelerationMPS2)},
+          {}, {.position = wpi::units::meter_t(p.travelDistanceMeters)});
   return profile.Duration().to<double>();
 }
 
@@ -949,7 +944,7 @@ TEST_CASE("SimulateElevatorDecimation: PositionIsSampledNotAveraged",
 
 namespace {
 // The voltage clamp is computed from the velocity at the START of a timestep,
-// but GetCurrentDraw() reports current from the velocity AFTER the step. That
+// but the simulator reports current from the velocity AFTER the step. That
 // one-step lag lets the reported current overshoot the limit slightly, so these
 // assertions allow a small margin rather than demanding an exact bound.
 constexpr double kCurrentLimitMargin = 1.05;
@@ -1093,9 +1088,7 @@ TEST_CASE("SimulateElevatorEnergy: NetEnergyIsPositiveWhenLifting",
 // While decelerating, back-EMF exceeds the applied voltage and the motor pushes
 // current back into the battery. The supply current must go negative and the
 // accumulated energy must drop, proving recovered energy is credited rather
-// than counted as consumption. This is the whole-simulation counterpart to the
-// SupplyCurrent.Regen_NegativeStator_YieldsNegativeSupply case in
-// sim_util_test.cc.
+// than counted as consumption.
 TEST_CASE("SimulateElevatorEnergy: RegenerationCreditsEnergyBack",
           "[SimulateElevatorEnergy]") {
   Params p;
@@ -1159,25 +1152,16 @@ TEST_CASE("SimulateElevatorControl: TracksTheProfileAtEachControlUpdate",
   const auto rows = ToRows(RunRaw(p));
   REQUIRE(rows.size() > 40);
 
-  using Distance = wpi::units::meters;
-  wpi::math::TrapezoidProfile<Distance> profile{
-      {wpi::units::meters_per_second_t(p.maxVelocityMPS),
-       wpi::units::meters_per_second_squared_t(p.maxAccelerationMPS2)}};
-  const wpi::math::TrapezoidProfile<Distance>::State start{
-      .position = wpi::units::meter_t(0.0),
-      .velocity = wpi::units::meters_per_second_t(0.0),
-  };
-  const wpi::math::TrapezoidProfile<Distance>::State goal{
-      .position = wpi::units::meter_t(p.travelDistanceMeters),
-      .velocity = wpi::units::meters_per_second_t(0.0),
-  };
+  const auto profile =
+      wpi::math::TrapezoidProfile<wpi::units::meters>::Generate(
+          {wpi::units::meters_per_second_t(p.maxVelocityMPS),
+           wpi::units::meters_per_second_squared_t(p.maxAccelerationMPS2)},
+          {}, {.position = wpi::units::meter_t(p.travelDistanceMeters)});
 
   double worstErrorMeters = 0.0;
   for (size_t i = 19; i < rows.size(); i += 20) {
     const double expected =
-        profile
-            .Calculate(wpi::units::second_t(rows.at(i).timeSeconds), start,
-                       goal)
+        profile.SampleAt(wpi::units::second_t(rows.at(i).timeSeconds))
             .position.value();
     worstErrorMeters = std::max(worstErrorMeters,
                                 std::abs(rows.at(i).positionMeters - expected));
@@ -1234,9 +1218,9 @@ TEST_CASE("SimulateElevatorControl: SettlesWithATwentyMillisecondLoop",
 }
 
 // A 10:1 reduction on a 5 lb carriage with a 0.5 in spool puts the velocity
-// pole near -4200/s, so |a| * dt is about 84 at a 20 ms loop. WPILib's
-// DiscretizeAQ loses all precision there, and the Kalman filter used to throw
-// "Q was not positive semidefinite", leaving an empty run.
+// pole near -4200/s, so |a| * dt is about 84 at a 20 ms loop. Before WPILib
+// fixed DiscretizeAQ for stiff plants, the Kalman filter threw and the run
+// returned no states.
 TEST_CASE("SimulateElevatorControl: RunsAStiffPlantWithATwentyMillisecondLoop",
           "[SimulateElevatorControl]") {
   Params p;

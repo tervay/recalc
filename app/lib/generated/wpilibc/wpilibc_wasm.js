@@ -1292,7 +1292,7 @@ async function createWpilibcModule(moduleArg = {}) {
           return [];
         });
       },
-      f: (a, b, c, d, e, f, k, g, h) => {
+      e: (a, b, c, d, e, f, k, g, h) => {
         var m = ob(c, d);
         b = S(b);
         b = pb(b);
@@ -1533,7 +1533,7 @@ async function createWpilibcModule(moduleArg = {}) {
         );
         return 0;
       },
-      e: () => performance.now(),
+      f: () => performance.now(),
       A: (a) => {
         var b = H.length;
         a >>>= 0;

@@ -46,8 +46,12 @@ class DCMotorSimWasm {
 
   [[nodiscard]] double getJ() const { return motorSim.GetJ().to<double>(); }
 
-  [[nodiscard]] double getCurrentDraw() const {
-    return motorSim.GetCurrentDraw().to<double>();
+  [[nodiscard]] double getMotorCurrent() const {
+    return motorSim.GetMotorCurrent().to<double>();
+  }
+
+  [[nodiscard]] double getSupplyCurrent() const {
+    return motorSim.GetSupplyCurrent().to<double>();
   }
 
  private:

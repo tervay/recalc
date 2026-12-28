@@ -13,7 +13,7 @@
 #include "wasm_console.h"
 #include "wpi/math/system/Models.hpp"
 #include "wpi/simulation/DCMotorSim.hpp"
-#include "wpi/simulation/RoboRioSim.hpp"
+#include "wpi/simulation/SystemcoreSim.hpp"
 #include "wpi/system/RobotController.hpp"
 
 EMSCRIPTEN_DECLARE_VAL_TYPE(MotorCurveRows);
@@ -64,8 +64,8 @@ inline emscripten::val SimulateMotorCurveImpl(const DCMotorWasm* motor,
           kGearing),
       motor->getMotor());
 
-  // SetInputVoltage clamps to the RoboRIO bus voltage, so publish it here.
-  wpi::sim::RoboRioSim::SetVInVoltage(
+  // SetInputVoltage clamps to the Systemcore bus voltage, so publish it here.
+  wpi::sim::SystemcoreSim::SetVInVoltage(
       wpi::units::volt_t(params.supplyVoltageVolts));
 
   const double rOhms = motor->getROhms();
@@ -84,7 +84,7 @@ inline emscripten::val SimulateMotorCurveImpl(const DCMotorWasm* motor,
     const double vBackEmf = kvRadPerSecPerVolt > 0.0
                                 ? motorShaftRadPerSec / kvRadPerSecPerVolt
                                 : 0.0;
-    const double vSupply = wpi::RobotController::GetInputVoltage();
+    const auto vSupply = wpi::RobotController::GetBatteryVoltage().to<double>();
 
     const double vApplied = ClampVoltageForCurrentLimits({
         .vApplied = params.statorVoltageVolts,
@@ -100,9 +100,9 @@ inline emscripten::val SimulateMotorCurveImpl(const DCMotorWasm* motor,
     // Recorded before Update(), unlike flywheel_sim.h: a characteristic curve
     // needs every field at the same instant, and sampling after the step would
     // drop the stall point.
-    const auto statorCurrent = sim.GetCurrentDraw().to<double>();
-    const double supplyCurrent =
-        SupplyCurrentFromStator(statorCurrent, vApplied, vSupply);
+    const double statorCurrent =
+        StatorCurrentDraw(sim.GetMotorCurrent().to<double>(), vApplied);
+    const auto supplyCurrent = sim.GetSupplyCurrent().to<double>();
 
     // Shaft power as back-EMF times torque-producing current, not Kt * I * w:
     // the plant is frictionless and Kt (stall-derived) is inconsistent with Kv
