@@ -227,8 +227,7 @@ inline emscripten::val SimulateArmImpl(const DCMotorWasm* motor,
 
     const double statorCurrent =
         StatorCurrentDraw(arm.GetMotorCurrent().to<double>(), vApplied);
-    const double supplyCurrent =
-        SupplyCurrentFromStator(statorCurrent, vApplied, vSupply);
+    const auto supplyCurrent = arm.GetSupplyCurrent().to<double>();
     energyJoules += supplyCurrent * vSupply * params.simTimestep;
 
     // Battery voltage under load, smoothed by a single-pole IIR filter
