@@ -49,8 +49,7 @@ TEST_CASE("SystemcoreVoltage: RoundTripsANonNominalValue",
   CHECK_THAT(RobotController_GetInputVoltage(), WithinAbs(7.25, 1e-9));
 }
 
-// Zero is the boundary SupplyCurrentFromStator (sim_util.h:61) branches on, so
-// the sim loops depend on it surviving the round-trip exactly.
+// The simulation can reach zero bus voltage under extreme loads.
 TEST_CASE("SystemcoreVoltage: RoundTripsZero", "[SystemcoreVoltage]") {
   SystemcoreSim_SetVInVoltage(0.0);
   CHECK_THAT(RobotController_GetInputVoltage(), WithinAbs(0.0, 1e-9));
@@ -106,8 +105,7 @@ TEST_CASE("BatterySimDefault: MixedSignCurrentsNetOut", "[BatterySimDefault]") {
              WithinULP(kNominalVolts, 4));
 }
 
-// The lower clamp. Without it this would return -8 V, and the sim loops would
-// divide by a negative supply voltage in SupplyCurrentFromStator.
+// Under extreme load the simulated battery voltage bottoms out at zero.
 TEST_CASE("BatterySimDefault: ClampsAtZeroUnderExtremeLoad",
           "[BatterySimDefault]") {
   CHECK_THAT(BatterySim_CalculateDefaultBatteryLoadedVoltage({1000.0}),

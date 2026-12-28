@@ -156,67 +156,6 @@ TEST_CASE("ClampVoltage: NegativeVAppliedWithNegativeBackEmf",
 }
 
 // ============================================================================
-// SupplyCurrentFromStator
-// ============================================================================
-
-TEST_CASE("SupplyCurrent: Motoring_DrawsPositiveFromBattery",
-          "[SupplyCurrent]") {
-  // Positive stator current with positive applied voltage => power flows from
-  // the battery into the motor, so supply current is positive.
-  CHECK_THAT(SupplyCurrentFromStator(8.0, 6.0, 12.0), WithinAbs(4.0, kTol));
-}
-
-TEST_CASE("SupplyCurrent: PowerBalanceScaling", "[SupplyCurrent]") {
-  // I_supply = I_stator * |V_applied| / V_supply = 10 * 6 / 12 = 5
-  CHECK_THAT(SupplyCurrentFromStator(10.0, 6.0, 12.0), WithinAbs(5.0, kTol));
-}
-
-TEST_CASE("SupplyCurrent: StepUpWhenAppliedBelowSupply", "[SupplyCurrent]") {
-  // Applying less than the supply voltage steps the current up on the battery
-  // side (a boost-converter-like relationship): 10 * 3 / 12 = 2.5
-  CHECK_THAT(SupplyCurrentFromStator(10.0, 3.0, 12.0), WithinAbs(2.5, kTol));
-}
-
-// Regression for the elevator supply-current sign bug: during regenerative
-// braking the stator current is negative while the applied voltage is still
-// positive, so the supply current MUST come out negative (energy returned to
-// the battery). A stray abs() on the stator term (as elevator_sim.h once had)
-// would wrongly report this as positive.
-TEST_CASE("SupplyCurrent: Regen_NegativeStator_YieldsNegativeSupply",
-          "[SupplyCurrent]") {
-  CHECK_THAT(SupplyCurrentFromStator(-8.0, 6.0, 12.0), WithinAbs(-4.0, kTol));
-}
-
-TEST_CASE("SupplyCurrent: NegativeAppliedVoltage_UsesMagnitude",
-          "[SupplyCurrent]") {
-  // StatorCurrentDraw already folds sgn(V_applied) into the stator current, so
-  // only the magnitude of V_applied is used here. 5 * |-6| / 12 = 2.5
-  CHECK_THAT(SupplyCurrentFromStator(5.0, -6.0, 12.0), WithinAbs(2.5, kTol));
-}
-
-TEST_CASE("SupplyCurrent: ZeroSupplyVoltage_ReturnsZero", "[SupplyCurrent]") {
-  // Divide-by-zero guard: BatterySim clamps the battery to >= 0V under extreme
-  // load, so a 0V supply must not produce inf/nan.
-  CHECK(SupplyCurrentFromStator(8.0, 6.0, 0.0) == 0.0);
-}
-
-TEST_CASE("SupplyCurrent: NegativeSupplyVoltage_ReturnsZero",
-          "[SupplyCurrent]") {
-  CHECK(SupplyCurrentFromStator(8.0, 6.0, -1.0) == 0.0);
-}
-
-TEST_CASE("SupplyCurrent: EnergyIsCreditedDuringRegen", "[SupplyCurrent]") {
-  // Integrating instantaneous supply power (I_supply * V_supply * dt) over a
-  // regen sample must decrease accumulated energy, proving recovered energy is
-  // credited rather than ignored.
-  const double dt = 0.001;
-  const double vSupply = 12.0;
-  const double regenSupply = SupplyCurrentFromStator(-8.0, 6.0, vSupply);
-  const double deltaJoules = regenSupply * vSupply * dt;
-  CHECK(deltaJoules < 0.0);
-}
-
-// ============================================================================
 // DecimateToJsArray
 // ============================================================================
 

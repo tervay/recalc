@@ -102,8 +102,7 @@ inline emscripten::val SimulateMotorCurveImpl(const DCMotorWasm* motor,
     // drop the stall point.
     const double statorCurrent =
         StatorCurrentDraw(sim.GetMotorCurrent().to<double>(), vApplied);
-    const double supplyCurrent =
-        SupplyCurrentFromStator(statorCurrent, vApplied, vSupply);
+    const auto supplyCurrent = sim.GetSupplyCurrent().to<double>();
 
     // Shaft power as back-EMF times torque-producing current, not Kt * I * w:
     // the plant is frictionless and Kt (stall-derived) is inconsistent with Kv

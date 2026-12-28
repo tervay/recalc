@@ -1088,9 +1088,7 @@ TEST_CASE("SimulateElevatorEnergy: NetEnergyIsPositiveWhenLifting",
 // While decelerating, back-EMF exceeds the applied voltage and the motor pushes
 // current back into the battery. The supply current must go negative and the
 // accumulated energy must drop, proving recovered energy is credited rather
-// than counted as consumption. This is the whole-simulation counterpart to the
-// SupplyCurrent.Regen_NegativeStator_YieldsNegativeSupply case in
-// sim_util_test.cc.
+// than counted as consumption.
 TEST_CASE("SimulateElevatorEnergy: RegenerationCreditsEnergyBack",
           "[SimulateElevatorEnergy]") {
   Params p;

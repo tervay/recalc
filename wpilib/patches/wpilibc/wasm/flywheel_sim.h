@@ -173,8 +173,7 @@ inline emscripten::val SimulateFlywheelImpl(const DCMotorWasm* motor,
 
     const double statorCurrent =
         StatorCurrentDraw(flywheel.GetMotorCurrent().to<double>(), vApplied);
-    const double supplyCurrent =
-        SupplyCurrentFromStator(statorCurrent, vApplied, vSupply);
+    const auto supplyCurrent = flywheel.GetSupplyCurrent().to<double>();
     energyJoules += supplyCurrent * vSupply * params.simTimestep;
 
     // Battery voltage under load, smoothed by a single-pole IIR filter
