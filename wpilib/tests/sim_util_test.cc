@@ -189,7 +189,7 @@ TEST_CASE("SupplyCurrent: Regen_NegativeStator_YieldsNegativeSupply",
 
 TEST_CASE("SupplyCurrent: NegativeAppliedVoltage_UsesMagnitude",
           "[SupplyCurrent]") {
-  // GetCurrentDraw() already folds sgn(V_applied) into the stator current, so
+  // StatorCurrentDraw already folds sgn(V_applied) into the stator current, so
   // only the magnitude of V_applied is used here. 5 * |-6| / 12 = 2.5
   CHECK_THAT(SupplyCurrentFromStator(5.0, -6.0, 12.0), WithinAbs(2.5, kTol));
 }

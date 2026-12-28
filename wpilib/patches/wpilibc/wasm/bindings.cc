@@ -95,8 +95,9 @@ EMSCRIPTEN_BINDINGS(wpilibc) {
       .function("getJ", &DCMotorSimWasm::getJ)
       .function("getCurrentDraw", &DCMotorSimWasm::getCurrentDraw);
 
-  // RoboRioSim static methods
-  function("RoboRioSim_setVInVoltage(voltageVolts)", &RoboRioSim_SetVInVoltage);
+  // SystemcoreSim static methods
+  function("RoboRioSim_setVInVoltage(voltageVolts)",
+           &SystemcoreSim_SetVInVoltage);
 
   // RobotController static methods
   function("RobotController_getInputVoltage", &RobotController_GetInputVoltage);

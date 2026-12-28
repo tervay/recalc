@@ -13,11 +13,11 @@
 
 #include "dc_motor.h"
 #include "hal_init.h"
-#include "kalman_filter.h"
 #include "sim_util.h"
 #include "wasm_console.h"
 #include "wpi/math/controller/LinearPlantInversionFeedforward.hpp"
 #include "wpi/math/controller/LinearQuadraticRegulator.hpp"
+#include "wpi/math/estimator/KalmanFilter.hpp"
 #include "wpi/math/filter/LinearFilter.hpp"
 #include "wpi/math/system/LinearSystem.hpp"
 #include "wpi/math/system/Models.hpp"
@@ -25,7 +25,7 @@
 #include "wpi/math/trajectory/TrapezoidProfile.hpp"
 #include "wpi/simulation/BatterySim.hpp"
 #include "wpi/simulation/ElevatorSim.hpp"
-#include "wpi/simulation/RoboRioSim.hpp"
+#include "wpi/simulation/SystemcoreSim.hpp"
 #include "wpi/system/RobotController.hpp"
 #include "wpi/units/length.hpp"
 #include "wpi/units/math.hpp"
@@ -204,8 +204,8 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
   const auto delaySteps = static_cast<size_t>(std::max<int64_t>(
       0, std::llround(params.sensorDelaySeconds / params.simTimestep)));
 
-  // RoboRioSim / RobotController / ElevatorSim::SetInputVoltage all touch
-  // SimRoboRioData without lazy-init; see hal_init.h.
+  // SystemcoreSim / RobotController / ElevatorSim::SetInputVoltage all touch
+  // SimSystemcoreData without lazy-init; see hal_init.h.
   EnsureHalInitialized();
 
   AngledElevatorSim elevator(
@@ -221,7 +221,7 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
           .efficiency = params.efficiency,
       });
 
-  wpi::sim::RoboRioSim::SetVInVoltage(
+  wpi::sim::SystemcoreSim::SetVInVoltage(
       wpi::units::volt_t(params.batteryVoltageVolts));
 
   // Build ideal plant from physical constants for deriving kG and feedforward.
@@ -251,11 +251,7 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
   wpi::math::LinearSystem<2, 1, 1> plant{controllerA, controllerB, controllerC,
                                          controllerD};
 
-  // Kalman filter (fixed noise -- not user-exposed). StiffKalmanFilter rather
-  // than wpi::math::KalmanFilter: high reductions on light carriages make the
-  // velocity pole fast enough that upstream's process noise discretization
-  // loses all precision at common loop periods. See kalman_filter.h.
-  StiffKalmanFilter<2, 1, 1> observer{
+  wpi::math::KalmanFilter<2, 1, 1> observer{
       plant,
       {params.kalmanFilterPositionStdDev, params.kalmanFilterVelocityStdDev},
       {params.kalmanFilterEncoderPositionStdDev},
@@ -288,23 +284,11 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
                       std::span<const double>{&params.batteryVoltageVolts, 1});
 
   // Build motion profile
-  using Distance = wpi::units::meters;
-
-  wpi::math::TrapezoidProfile<Distance> profile{
-      {wpi::units::meters_per_second_t(params.maxVelocityMPS),
-       wpi::units::meters_per_second_squared_t(params.maxAccelerationMPS2)}};
-
-  wpi::math::TrapezoidProfile<Distance>::State profileState{
-      .position = wpi::units::meter_t(0.0),
-      .velocity = wpi::units::meters_per_second_t(0.0),
-  };
-  const wpi::math::TrapezoidProfile<Distance>::State goalState{
-      .position = wpi::units::meter_t(params.travelDistanceMeters),
-      .velocity = wpi::units::meters_per_second_t(0.0),
-  };
-
-  // Pre-compute total profile time
-  profile.Calculate(wpi::units::second_t(0.0), profileState, goalState);
+  const auto profile =
+      wpi::math::TrapezoidProfile<wpi::units::meters>::Generate(
+          {wpi::units::meters_per_second_t(params.maxVelocityMPS),
+           wpi::units::meters_per_second_squared_t(params.maxAccelerationMPS2)},
+          {}, {.position = wpi::units::meter_t(params.travelDistanceMeters)});
   const auto totalProfileTime = profile.Duration().to<double>();
 
   std::vector<ElevatorSimStateInternal> states;
@@ -322,7 +306,9 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
       observer.Correct(
           controlInput,
           wpi::math::Vectord<1>{DelayedPositionMeters(states, delaySteps)});
-      profileState = profile.Calculate(controlDt, profileState, goalState);
+      const auto controlTick = step / controlSteps;
+      const auto profileState =
+          profile.SampleAt(controlDt * static_cast<double>(controlTick + 1));
       const wpi::math::Vectord<2> nextReference{profileState.position.value(),
                                                 profileState.velocity.value()};
       controlInput(0) =
@@ -343,7 +329,7 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
         velocityMPS / params.spoolRadiusMeters * params.gearing;
     const double vBackEmf = motorShaftRadPerSec / kvRadPerSecPerVolt;
 
-    const double vSupply = wpi::RobotController::GetInputVoltage();
+    const auto vSupply = wpi::RobotController::GetBatteryVoltage().to<double>();
 
     vApplied = ClampVoltageForCurrentLimits({
         .vApplied = vApplied,
@@ -359,7 +345,8 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
 
     timestamp += params.simTimestep;
 
-    const auto statorCurrent = elevator.GetCurrentDraw().to<double>();
+    const double statorCurrent =
+        StatorCurrentDraw(elevator.GetMotorCurrent().to<double>(), vApplied);
     const double supplyCurrent =
         SupplyCurrentFromStator(statorCurrent, vApplied, vSupply);
     energyJoules += supplyCurrent * vSupply * params.simTimestep;
@@ -406,7 +393,7 @@ inline emscripten::val SimulateElevatorImpl(const DCMotorWasm* motor,
     }
     inGoalBand = nowInGoalBand;
 
-    wpi::sim::RoboRioSim::SetVInVoltage(
+    wpi::sim::SystemcoreSim::SetVInVoltage(
         wpi::units::volt_t(filteredBatteryVoltage));
   }
 

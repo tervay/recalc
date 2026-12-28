@@ -16,7 +16,7 @@ RUN apt-get update -qq && \
 #
 # This mirrors the production "libs" stage rather than the cheaper wpimath-only
 # build it replaced: elevator_sim.h's AngledElevatorSim derives from
-# wpi::sim::ElevatorSim and SimulateElevatorImpl calls BatterySim, RoboRioSim,
+# wpi::sim::ElevatorSim and SimulateElevatorImpl calls BatterySim, SystemcoreSim,
 # and RobotController, all of which live in wpilibc and the HAL. The gain tests
 # still only need wpimath, but a superset build keeps one stage instead of two.
 #

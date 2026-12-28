@@ -1,6 +1,7 @@
 #pragma once
 
 #include "dc_motor.h"
+#include "sim_util.h"
 #include "wpi/math/system/Models.hpp"
 #include "wpi/simulation/DCMotorSim.hpp"
 
@@ -47,7 +48,8 @@ class DCMotorSimWasm {
   [[nodiscard]] double getJ() const { return motorSim.GetJ().to<double>(); }
 
   [[nodiscard]] double getCurrentDraw() const {
-    return motorSim.GetCurrentDraw().to<double>();
+    return StatorCurrentDraw(motorSim.GetMotorCurrent().to<double>(),
+                             getInputVoltage());
   }
 
  private:

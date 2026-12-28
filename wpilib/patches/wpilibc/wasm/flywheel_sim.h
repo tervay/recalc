@@ -16,7 +16,7 @@
 #include "wpi/math/system/NumericalIntegration.hpp"
 #include "wpi/simulation/BatterySim.hpp"
 #include "wpi/simulation/FlywheelSim.hpp"
-#include "wpi/simulation/RoboRioSim.hpp"
+#include "wpi/simulation/SystemcoreSim.hpp"
 #include "wpi/system/RobotController.hpp"
 
 // FlywheelSim subclass that supports torque efficiency [0, 1].
@@ -129,7 +129,7 @@ inline emscripten::val SimulateFlywheelImpl(const DCMotorWasm* motor,
     flywheel.SetState(initialState);
   }
 
-  wpi::sim::RoboRioSim::SetVInVoltage(
+  wpi::sim::SystemcoreSim::SetVInVoltage(
       wpi::units::volt_t(params.batteryVoltageVolts));
 
   const double rOhms = motor->getROhms();
@@ -156,7 +156,7 @@ inline emscripten::val SimulateFlywheelImpl(const DCMotorWasm* motor,
                                 ? motorShaftRadPerSec / kvRadPerSecPerVolt
                                 : 0.0;
 
-    const double vSupply = wpi::RobotController::GetInputVoltage();
+    const auto vSupply = wpi::RobotController::GetBatteryVoltage().to<double>();
 
     vApplied = ClampVoltageForCurrentLimits({
         .vApplied = vApplied,
@@ -171,7 +171,8 @@ inline emscripten::val SimulateFlywheelImpl(const DCMotorWasm* motor,
     flywheel.Update(wpi::units::second_t(params.simTimestep));
     timestamp += params.simTimestep;
 
-    const auto statorCurrent = flywheel.GetCurrentDraw().to<double>();
+    const double statorCurrent =
+        StatorCurrentDraw(flywheel.GetMotorCurrent().to<double>(), vApplied);
     const double supplyCurrent =
         SupplyCurrentFromStator(statorCurrent, vApplied, vSupply);
     energyJoules += supplyCurrent * vSupply * params.simTimestep;
@@ -208,7 +209,7 @@ inline emscripten::val SimulateFlywheelImpl(const DCMotorWasm* motor,
         .success = true,
     });
 
-    wpi::sim::RoboRioSim::SetVInVoltage(
+    wpi::sim::SystemcoreSim::SetVInVoltage(
         wpi::units::volt_t(filteredBatteryVoltage));
 
     if (timestamp > params.maxSimSeconds) {

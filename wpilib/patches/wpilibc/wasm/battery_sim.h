@@ -4,17 +4,17 @@
 
 #include "hal_init.h"
 #include "wpi/simulation/BatterySim.hpp"
-#include "wpi/simulation/RoboRioSim.hpp"
+#include "wpi/simulation/SystemcoreSim.hpp"
 #include "wpi/system/RobotController.hpp"
 
-inline void RoboRioSim_SetVInVoltage(double voltageVolts) {
+inline void SystemcoreSim_SetVInVoltage(double voltageVolts) {
   EnsureHalInitialized();
-  wpi::sim::RoboRioSim::SetVInVoltage(wpi::units::volt_t(voltageVolts));
+  wpi::sim::SystemcoreSim::SetVInVoltage(wpi::units::volt_t(voltageVolts));
 }
 
 inline double RobotController_GetInputVoltage() {
   EnsureHalInitialized();
-  return wpi::RobotController::GetInputVoltage();
+  return wpi::RobotController::GetBatteryVoltage().to<double>();
 }
 
 // Uses default 12 V nominal voltage and 20 mΩ internal resistance.

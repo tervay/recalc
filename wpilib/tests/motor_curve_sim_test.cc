@@ -13,7 +13,9 @@
 #include <vector>
 
 #include "dc_motor.h"
+#include "dc_motor_sim.h"
 #include "wpi/math/system/DCMotor.hpp"
+#include "wpi/simulation/SystemcoreSim.hpp"
 
 using Catch::Matchers::WithinAbs;
 using Catch::Matchers::WithinULP;
@@ -87,6 +89,22 @@ std::vector<MotorCurveSimStateInternal> Simulate(const Params& p) {
 }
 
 }  // namespace
+
+TEST_CASE("DCMotorSim: CurrentDrawUsesAppliedVoltageDirection",
+          "[DCMotorSim]") {
+  wpi::sim::SystemcoreSim::SetVInVoltage(wpi::units::volt_t{12.0});
+  const auto motor = MakeMotorWasm(TestMotor(), 1);
+  DCMotorSimWasm sim{motor.get(), 1.0, kMoi};
+
+  sim.setInputVoltage(-6.0);
+  CHECK_THAT(sim.getCurrentDraw(),
+             WithinAbs(motor->getStallCurrentAmps() * 0.5, 1e-9));
+
+  sim.update(kTimestep);
+  REQUIRE(sim.getAngularVelocity() < 0.0);
+  sim.setInputVoltage(0.0);
+  CHECK(sim.getCurrentDraw() == 0.0);
+}
 
 // ============================================================================
 // Linearity — regression coverage for the non-linear /motors curve. With no
