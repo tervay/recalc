@@ -129,7 +129,7 @@ RUN git clone --depth 1 --branch "${CATCH2_VERSION}" \
 FROM base AS clang-tidy
 
 # renovate: datasource=pypi depName=clang-tidy
-ARG CLANG_TIDY_VERSION=23.1.7
+ARG CLANG_TIDY_VERSION=23.1.8
 
 RUN pip3 install --no-cache-dir --break-system-packages \
         "clang-tidy==${CLANG_TIDY_VERSION}" \
