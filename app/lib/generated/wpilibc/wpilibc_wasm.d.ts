@@ -108,7 +108,8 @@ export interface DCMotorSim extends ClassHandle {
   getTorque(): number;
   getInputVoltage(): number;
   getJ(): number;
-  getCurrentDraw(): number;
+  getMotorCurrent(): number;
+  getSupplyCurrent(): number;
 }
 
 export type ElevatorSimParams = {
@@ -258,7 +259,7 @@ interface EmbindModule {
   DCMotorSim: {
     new (_0: DCMotor | null, _1: number, _2: number): DCMotorSim;
   };
-  RoboRioSim_setVInVoltage(voltageVolts: number): void;
+  SystemcoreSim_setVInVoltage(voltageVolts: number): void;
   RobotController_getInputVoltage(): number;
   BatterySim_calculateDefaultBatteryLoadedVoltage(
     currentDrawsAmps: VectorDouble,

@@ -62,12 +62,13 @@ const workloads = {
     sim.getTorque();
     sim.getInputVoltage();
     sim.getJ();
-    sim.getCurrentDraw();
+    sim.getMotorCurrent();
+    sim.getSupplyCurrent();
     sim.delete();
     motor.delete();
   },
   BatterySim: () => {
-    m.RoboRioSim_setVInVoltage(12.5);
+    m.SystemcoreSim_setVInVoltage(12.5);
     m.RobotController_getInputVoltage();
     const draws = vector([5, 10, 15]);
     m.BatterySim_calculateDefaultBatteryLoadedVoltage(draws);
