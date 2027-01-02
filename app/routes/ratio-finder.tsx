@@ -10,6 +10,7 @@ import CheckboxBooleanInput from '~/components/recalc/io/checkboxBoolean';
 import NumberInput from '~/components/recalc/io/number';
 import { RatioInput } from '~/components/recalc/io/ratio';
 import { Results, StaleResultsNotice } from '~/components/recalc/results';
+import { Button } from '~/components/ui/button';
 import { Checkbox } from '~/components/ui/checkbox';
 import { Label } from '~/components/ui/label';
 import { Spinner } from '~/components/ui/spinner';
@@ -674,30 +675,152 @@ function skuFamilyLabel(
   return family;
 }
 
+function formatPitch(
+  pitch: string,
+  family: 'Gear' | 'Pulley' | 'Sprocket' | 'Planetary',
+): string {
+  if (family === 'Gear') {
+    return `${pitch}DP`;
+  }
+  if (family === 'Pulley') {
+    if (pitch === '5') {
+      return 'HTD';
+    }
+    if (pitch === '3') {
+      return 'GT2';
+    }
+    return 'RT25';
+  }
+
+  return pitch;
+}
+
+/**
+ * One solution. Popular sizes match dozens of products, so only the first
+ * solution lists its parts up front; the full set is thousands of links.
+ */
+function GearboxRow({
+  gearbox,
+  index,
+}: {
+  gearbox: RatioFinderWorker.GearboxSolution;
+  index: number;
+}) {
+  const [open, setOpen] = useState(index === 0);
+  const partCount = gearbox.stages.reduce(
+    (count, { from, to }) => count + from.skus.length + to.skus.length,
+    0,
+  );
+
+  return (
+    <tr
+      aria-label={`Gearbox solution ${index + 1}: ${gearbox.ratio.toFixed(2)}:1`}
+      className="transition-colors hover:bg-muted/30"
+    >
+      <td className="px-3 py-3">
+        <div className="inline-flex items-center gap-1 rounded bg-primary/10 px-2 py-1 text-sm font-semibold text-primary">
+          {gearbox.ratio.toFixed(2)}:1
+        </div>
+      </td>
+      <td className="px-3 py-3">
+        <div className="space-y-1">
+          {gearbox.stages.map((stage, stageIndex) => (
+            <div key={stageIndex} className="text-center text-sm font-semibold">
+              {stage.from.teeth}:{stage.to.teeth}
+            </div>
+          ))}
+        </div>
+      </td>
+      <td className="px-3 py-3">
+        <div className="space-y-2">
+          <Button
+            variant="outline"
+            size="sm"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? 'Hide' : 'Show'} {partCount}{' '}
+            {partCount === 1 ? 'part' : 'parts'}
+            <span className="sr-only">for solution {index + 1}</span>
+          </Button>
+          {gearbox.stages.map((stage, stageIndex) => {
+            const stageFamilies = [
+              ...new Set(
+                [...stage.from.skus, ...stage.to.skus].map((sku) =>
+                  skuFamilyLabel(sku.family),
+                ),
+              ),
+            ];
+            return (
+              <div key={stageIndex} className="text-xs">
+                <div className="mb-1 font-medium text-muted-foreground">
+                  Stage {stageIndex + 1}
+                  {stageFamilies.length > 0 && (
+                    <span className="ml-1 font-normal">
+                      ({stageFamilies.join(', ')})
+                    </span>
+                  )}
+                </div>
+                {open && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                      <div className="text-[10px] tracking-wide text-muted-foreground uppercase">
+                        {stage.from.teeth}T
+                      </div>
+                      {stage.from.skus.map((sku, skuIndex) => (
+                        <Link
+                          key={skuIndex}
+                          to={sku.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block rounded border border-border bg-muted/50 p-1.5 text-[11px] transition-colors hover:bg-muted"
+                        >
+                          <span className="font-semibold">{sku.sku}</span>
+                          <span className="text-muted-foreground">
+                            {' '}
+                            - {formatPitch(sku.pitch, sku.family)} {sku.family}{' '}
+                            ({sku.bore})
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                    <div className="space-y-1">
+                      <div className="text-[10px] tracking-wide text-muted-foreground uppercase">
+                        {stage.to.teeth}T
+                      </div>
+                      {stage.to.skus.map((sku, skuIndex) => (
+                        <Link
+                          key={skuIndex}
+                          to={sku.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block rounded border border-border bg-muted/50 p-1.5 text-[11px] transition-colors hover:bg-muted"
+                        >
+                          <span className="font-semibold">{sku.sku}</span>
+                          <span className="text-muted-foreground">
+                            {' '}
+                            - {formatPitch(sku.pitch, sku.family)} {sku.family}{' '}
+                            ({sku.bore})
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </td>
+    </tr>
+  );
+}
+
 export function GearboxList({
   gearboxes,
 }: {
   gearboxes: RatioFinderWorker.GearboxSolution[];
 }) {
-  const formatPitch = (
-    pitch: string,
-    family: 'Gear' | 'Pulley' | 'Sprocket' | 'Planetary',
-  ) => {
-    if (family === 'Gear') {
-      return `${pitch}DP`;
-    }
-    if (family === 'Pulley') {
-      if (pitch === '5') {
-        return 'HTD';
-      }
-      if (pitch === '3') {
-        return 'GT2';
-      }
-      return 'RT25';
-    }
-
-    return pitch;
-  };
   return (
     <div className="w-full" data-testid="gearbox-list">
       <div className="overflow-hidden rounded-lg border bg-card">
@@ -718,108 +841,11 @@ export function GearboxList({
             </thead>
             <tbody className="divide-y">
               {gearboxes.map((gearbox, index) => (
-                <tr
-                  key={index}
-                  aria-label={`Gearbox solution ${index + 1}: ${gearbox.ratio.toFixed(2)}:1`}
-                  className="transition-colors hover:bg-muted/30"
-                >
-                  <td className="px-3 py-3">
-                    <div className="inline-flex items-center gap-1 rounded bg-primary/10 px-2 py-1 text-sm font-semibold text-primary">
-                      {gearbox.ratio.toFixed(2)}:1
-                    </div>
-                  </td>
-                  <td className="px-3 py-3">
-                    <div className="space-y-1">
-                      {gearbox.stages.map((stage, stageIndex) => (
-                        <div
-                          key={stageIndex}
-                          className="text-center text-sm font-semibold"
-                        >
-                          {stage.from.teeth}:{stage.to.teeth}
-                        </div>
-                      ))}
-                    </div>
-                  </td>
-                  <td className="px-3 py-3">
-                    <div className="space-y-2">
-                      {gearbox.stages.map((stage, stageIndex) => {
-                        const stageFamilies = [
-                          ...new Set(
-                            [...stage.from.skus, ...stage.to.skus].map((sku) =>
-                              skuFamilyLabel(sku.family),
-                            ),
-                          ),
-                        ];
-                        return (
-                          <div key={stageIndex} className="text-xs">
-                            <div className="mb-1 font-medium text-muted-foreground">
-                              Stage {stageIndex + 1}
-                              {stageFamilies.length > 0 && (
-                                <span className="ml-1 font-normal">
-                                  ({stageFamilies.join(', ')})
-                                </span>
-                              )}
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                              <div className="space-y-1">
-                                <div className="text-[10px] tracking-wide text-muted-foreground uppercase">
-                                  {stage.from.teeth}T
-                                </div>
-                                {stage.from.skus.map((sku, skuIndex) => (
-                                  <Link
-                                    key={skuIndex}
-                                    to={sku.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="block rounded border border-border bg-muted/50 p-1.5 text-[11px] transition-colors hover:bg-muted"
-                                  >
-                                    <span className="font-semibold">
-                                      {sku.sku}
-                                    </span>
-                                    <span className="text-muted-foreground">
-                                      {' '}
-                                      - {formatPitch(
-                                        sku.pitch,
-                                        sku.family,
-                                      )}{' '}
-                                      {sku.family} ({sku.bore})
-                                    </span>
-                                  </Link>
-                                ))}
-                              </div>
-                              <div className="space-y-1">
-                                <div className="text-[10px] tracking-wide text-muted-foreground uppercase">
-                                  {stage.to.teeth}T
-                                </div>
-                                {stage.to.skus.map((sku, skuIndex) => (
-                                  <Link
-                                    key={skuIndex}
-                                    to={sku.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="block rounded border border-border bg-muted/50 p-1.5 text-[11px] transition-colors hover:bg-muted"
-                                  >
-                                    <span className="font-semibold">
-                                      {sku.sku}
-                                    </span>
-                                    <span className="text-muted-foreground">
-                                      {' '}
-                                      - {formatPitch(
-                                        sku.pitch,
-                                        sku.family,
-                                      )}{' '}
-                                      {sku.family} ({sku.bore})
-                                    </span>
-                                  </Link>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </td>
-                </tr>
+                <GearboxRow
+                  key={`${index} ${gearbox.ratio} ${gearbox.stages.map(({ from, to }) => `${from.teeth}:${to.teeth}`).join(' ')}`}
+                  gearbox={gearbox}
+                  index={index}
+                />
               ))}
             </tbody>
           </table>

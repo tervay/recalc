@@ -127,3 +127,19 @@ test.describe('Ratio Finder - starting bores', () => {
     await expect(startingBores(page)).toHaveText('Falcon');
   });
 });
+
+test('Ratio Finder - lists the parts of a solution on request', async ({
+  page,
+}) => {
+  await page.goto('/ratio-finder');
+  await waitForResults(page);
+  const [, first, second] = await page.getByRole('row').all();
+
+  expect(await first.getByRole('link').count()).toBeGreaterThan(0);
+  await expect(second.getByRole('link')).toHaveCount(0);
+
+  const show = second.getByRole('button', { name: /^Show \d+ parts?/ });
+  const count = Number((await show.textContent())?.match(/\d+/)?.[0]);
+  await show.click();
+  await expect(second.getByRole('link')).toHaveCount(count);
+});
