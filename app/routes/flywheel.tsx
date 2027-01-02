@@ -25,6 +25,7 @@ import NumberInput from '~/components/recalc/io/number';
 import { RatioInput } from '~/components/recalc/io/ratio';
 import { StringSelectInput } from '~/components/recalc/io/stringSelect';
 import { OptimalConfigGrid } from '~/components/recalc/optimalConfigGrid';
+import { Results } from '~/components/recalc/results';
 import { SelectedConfig } from '~/components/recalc/selectedConfig';
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert';
 import { ChartContainer } from '~/components/ui/chart';
@@ -429,6 +430,8 @@ export default function Flywheel() {
       : new Measurement(0, 's');
   }, [workerWpilibSimStates]);
 
+  const pending = workerWpilibSimStates.length === 0 ? '—' : undefined;
+
   const spinupTimedOut = useMemo(() => {
     if (workerWpilibSimStates.length === 0) return false;
     const last = workerWpilibSimStates[workerWpilibSimStates.length - 1];
@@ -542,7 +545,7 @@ export default function Flywheel() {
   const configOptKey = optimizationEnabled
     ? JSON.stringify(configOptArgs)
     : 'disabled';
-  const { data: configOptResult } = useWorkerSimulation(
+  const { data: configOptResult, isStale: isGridStale } = useWorkerSimulation(
     configOptKey,
     async () =>
       optimizationEnabled
@@ -1032,17 +1035,25 @@ export default function Flywheel() {
 
           {/* Right column: outputs + chart */}
           <div className="flex min-w-75 flex-1 flex-col gap-4">
-            <section className="flex flex-col rounded-lg border starry:bg-card/75 starry:backdrop-blur-md">
+            <Results
+              updating={
+                pending === undefined &&
+                (isCalculating || isRecoveryCalculating)
+              }
+              className="flex flex-col rounded-lg border starry:bg-card/75 starry:backdrop-blur-md"
+            >
               {/* Top KPIs */}
               <div className="grid grid-cols-2 gap-2 p-4">
                 <MeasurementDisplayOutput
                   state={spinupTime}
                   {...outputProps(flywheelCalculator, 'spinupTime')}
+                  unavailable={pending}
                   testId="spinupTime"
                 />
                 <MeasurementDisplayOutput
                   state={recoveryTime}
                   {...outputProps(flywheelCalculator, 'recoveryTime')}
+                  unavailable={recoverySimStates.length === 0 ? '—' : undefined}
                   testId="recoveryTime"
                 />
               </div>
@@ -1160,11 +1171,13 @@ export default function Flywheel() {
                 <MeasurementDisplayOutput
                   state={feedforwardGains.kV}
                   {...outputProps(flywheelCalculator, 'kV')}
+                  unavailable={pending}
                   testId="kV"
                 />
                 <MeasurementDisplayOutput
                   state={feedforwardGains.kA}
                   {...outputProps(flywheelCalculator, 'kA')}
+                  unavailable={pending}
                   testId="kA"
                 />
                 <MeasurementDisplayOutput
@@ -1180,6 +1193,7 @@ export default function Flywheel() {
                 <MeasurementDisplayOutput
                   state={feedbackGains.kP}
                   {...outputProps(flywheelCalculator, 'feedbackKP')}
+                  unavailable={pending}
                   roundTo={4}
                   testId="feedbackKP"
                 />
@@ -1197,6 +1211,7 @@ export default function Flywheel() {
                       shotAnalysis?.exitVelocity ?? new Measurement(0, 'ft/s')
                     }
                     {...outputProps(flywheelCalculator, 'ballExitVelocity')}
+                    unavailable={pending}
                     testId="ballExitVelocity"
                   />
                   <MeasurementDisplayOutput
@@ -1204,6 +1219,7 @@ export default function Flywheel() {
                       shotAnalysis?.exitSpinRate ?? new Measurement(0, 'rpm')
                     }
                     {...outputProps(flywheelCalculator, 'ballSpinRate')}
+                    unavailable={pending}
                     roundTo={0}
                     testId="ballSpinRate"
                   />
@@ -1212,6 +1228,7 @@ export default function Flywheel() {
                       shotAnalysis?.ballKineticEnergy ?? new Measurement(0, 'J')
                     }
                     {...outputProps(flywheelCalculator, 'energyToBall')}
+                    unavailable={pending}
                     testId="energyToBall"
                   />
                   <MeasurementDisplayOutput
@@ -1223,6 +1240,7 @@ export default function Flywheel() {
                         : new Measurement(0, 'rpm')
                     }
                     {...outputProps(flywheelCalculator, 'speedDrop')}
+                    unavailable={pending}
                     roundTo={0}
                     testId="speedDrop"
                   />
@@ -1232,12 +1250,13 @@ export default function Flywheel() {
                       new Measurement(0, 'rpm')
                     }
                     {...outputProps(flywheelCalculator, 'postShotSpeed')}
+                    unavailable={pending}
                     roundTo={0}
                     testId="postShotSpeed"
                   />
                 </div>
               </div>
-            </section>
+            </Results>
           </div>
         </div>
       </div>
@@ -1255,7 +1274,12 @@ export default function Flywheel() {
 
       {optimizationEnabled && (
         <div className="flex flex-col gap-4 px-1">
-          <div className="flex flex-wrap gap-4">
+          <Results
+            updating={isGridStale}
+            // A stale grid must not set limits for the new inputs.
+            inert={isGridStale}
+            className="flex flex-wrap gap-4"
+          >
             <div className="min-w-[66%] grow-999 basis-0">
               <OptimalConfigGrid
                 configOptResult={configOptResult}
@@ -1273,7 +1297,7 @@ export default function Flywheel() {
                 />
               )}
             </div>
-          </div>
+          </Results>
         </div>
       )}
     </div>
