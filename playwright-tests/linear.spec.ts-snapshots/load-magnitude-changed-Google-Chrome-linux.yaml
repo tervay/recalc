@@ -73,7 +73,7 @@
   - listitem:
     - img "Velocity (in/s) legend icon"
     - text: Velocity (in/s)
-- application: Time (s) Velocity (in/s) / Current (A) Position (in) 0.2 0.41 0.6 0.81 1.02 1.21 1.42 1.62 1.81 2.01 2.21 2.41 2.63 2.85 3 0 20 40 60 80 0 15 30 45 60
+- application: Time (s) Velocity (in/s) / Current (A) Position (in) 0 0.8 1.6 2.4 3 0 20 40 60 80 0 15 30 45 60
 - text: kA 0.185
 - combobox "kA unit": V*s^2/m
 - text: kV 3.097

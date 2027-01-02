@@ -908,6 +908,8 @@ export default function Linear() {
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis
                       dataKey="timeSeconds"
+                      type="number"
+                      domain={[0, 'dataMax']}
                       tickFormatter={(v: number) =>
                         parseFloat(v.toPrecision(3)).toString()
                       }

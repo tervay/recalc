@@ -63,7 +63,7 @@
   - listitem:
     - img "Supply Current (A) legend icon"
     - text: Supply Current (A)
-- application: Time (s) Current (A) / Voltage (V) Motor Speed (RPM) 0.011 0.271 0.531 0.791 1.01 1.22 1.43 1.64 1.85 2 2.21 2.4 2.61 2.84 3 0 20 40 60 80 0 1 2 3 4
+- application: Time (s) Current (A) / Voltage (V) Motor Speed (RPM) 0 0.8 1.6 2.4 3 0 20 40 60 80 0 1 2 3 4
 - heading "Simulation (Going Down)" [level=2]
 - list:
   - listitem:
@@ -78,7 +78,7 @@
   - listitem:
     - img "Supply Current (A) legend icon"
     - text: Supply Current (A)
-- application: Time (s) Current (A) / Voltage (V) Motor Speed (RPM) 0.041 0.211 0.381 0.551 0.721 0.891 1 1.1 1.2 1.3 1.4 1.5 1.6 1.71 1.85 1.98 0 20 40 60 80 0 0.15 0.3 0.45 0.6
+- application: Time (s) Current (A) / Voltage (V) Motor Speed (RPM) 0 0.5 1 1.5 1.98 0 20 40 60 80 0 0.15 0.3 0.45 0.6
 - text: kV 0.000
 - combobox "kV unit": V*s/rad
 - text: kA 108.028
