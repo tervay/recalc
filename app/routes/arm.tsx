@@ -22,6 +22,7 @@ import { MotorInput } from '~/components/recalc/io/motor';
 import NumberInput from '~/components/recalc/io/number';
 import { RatioInput } from '~/components/recalc/io/ratio';
 import { OptimalConfigGrid } from '~/components/recalc/optimalConfigGrid';
+import { Results } from '~/components/recalc/results';
 import { SelectedConfig } from '~/components/recalc/selectedConfig';
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert';
 import { ChartContainer } from '~/components/ui/chart';
@@ -156,21 +157,22 @@ export default function Arm() {
   ];
   const upArgs = armSimArgs('up');
   const downArgs = armSimArgs('down');
-  const { data: armSim, isLoading: isCalculating } = useWorkerSimulation(
-    JSON.stringify([upArgs, downArgs]),
-    async () => {
-      const [up, down] = await Promise.allSettled([
-        getWorker().simulateArmWpilib(...upArgs),
-        getWorker().simulateArmWpilib(...downArgs),
-      ]);
-      if (up.status === 'rejected') console.error(up.reason);
-      if (down.status === 'rejected') console.error(down.reason);
-      return {
-        up: up.status === 'fulfilled' ? up.value : EMPTY_ARM_STATES,
-        down: down.status === 'fulfilled' ? down.value : EMPTY_ARM_STATES,
-      };
-    },
-  );
+  const {
+    data: armSim,
+    isLoading: isCalculating,
+    isStale,
+  } = useWorkerSimulation(JSON.stringify([upArgs, downArgs]), async () => {
+    const [up, down] = await Promise.allSettled([
+      getWorker().simulateArmWpilib(...upArgs),
+      getWorker().simulateArmWpilib(...downArgs),
+    ]);
+    if (up.status === 'rejected') console.error(up.reason);
+    if (down.status === 'rejected') console.error(down.reason);
+    return {
+      up: up.status === 'fulfilled' ? up.value : EMPTY_ARM_STATES,
+      down: down.status === 'fulfilled' ? down.value : EMPTY_ARM_STATES,
+    };
+  });
 
   const goingUpStates = armSim?.up ?? EMPTY_ARM_STATES;
   const goingDownStates = armSim?.down ?? EMPTY_ARM_STATES;
@@ -183,6 +185,8 @@ export default function Arm() {
     goingDownStates.at(-1)?.timeSeconds ?? 0,
     OUT.goingDownTimeToGoal.unit,
   );
+
+  const pending = armSim === null ? '—' : undefined;
 
   const goalNotReached = useMemo(
     () =>
@@ -302,7 +306,7 @@ export default function Arm() {
   const configOptKey = optimizationEnabled
     ? JSON.stringify(configOptArgs)
     : 'disabled';
-  const { data: configOptResult } = useWorkerSimulation(
+  const { data: configOptResult, isStale: isGridStale } = useWorkerSimulation(
     configOptKey,
     async () =>
       optimizationEnabled
@@ -507,16 +511,21 @@ export default function Arm() {
             </section>
           </div>
           <div className="flex min-w-75 flex-1 flex-col gap-4">
-            <section className="flex flex-col rounded-lg border starry:bg-card/75 starry:backdrop-blur-md">
+            <Results
+              updating={isStale}
+              className="flex flex-col rounded-lg border starry:bg-card/75 starry:backdrop-blur-md"
+            >
               {/* Results */}
               <div className="grid grid-cols-2 gap-2 p-4">
                 <MeasurementDisplayOutput
                   state={goingUpTimeToGoal}
                   {...outputProps(armCalculator, 'goingUpTimeToGoal')}
+                  unavailable={goingUpStates.length === 0 ? '—' : undefined}
                 />
                 <MeasurementDisplayOutput
                   state={goingDownTimeToGoal}
                   {...outputProps(armCalculator, 'goingDownTimeToGoal')}
+                  unavailable={goingDownStates.length === 0 ? '—' : undefined}
                 />
               </div>
               {goalNotReached && (
@@ -729,16 +738,19 @@ export default function Arm() {
                 <MeasurementDisplayOutput
                   state={feedforwardGains.kV}
                   {...outputProps(armCalculator, 'kV')}
+                  unavailable={pending}
                   roundTo={3}
                 />
                 <MeasurementDisplayOutput
                   state={feedforwardGains.kA}
                   {...outputProps(armCalculator, 'kA')}
+                  unavailable={pending}
                   roundTo={3}
                 />
                 <MeasurementDisplayOutput
                   state={feedforwardGains.kG}
                   {...outputProps(armCalculator, 'kG')}
+                  unavailable={pending}
                   roundTo={3}
                 />
               </div>
@@ -749,15 +761,17 @@ export default function Arm() {
                 <MeasurementDisplayOutput
                   state={feedbackGains.kP}
                   {...outputProps(armCalculator, 'feedbackKP')}
+                  unavailable={pending}
                   roundTo={3}
                 />
                 <MeasurementDisplayOutput
                   state={feedbackGains.kD}
                   {...outputProps(armCalculator, 'feedbackKD')}
+                  unavailable={pending}
                   roundTo={3}
                 />
               </div>
-            </section>
+            </Results>
           </div>
         </div>
       </div>
@@ -775,7 +789,12 @@ export default function Arm() {
 
       {optimizationEnabled && (
         <div className="flex flex-col gap-4 px-1">
-          <div className="flex flex-wrap gap-4">
+          <Results
+            updating={isGridStale}
+            // A stale grid must not set limits for the new inputs.
+            inert={isGridStale}
+            className="flex flex-wrap gap-4"
+          >
             {/* Optimal configuration grid */}
             <div className="min-w-[66%] grow-999 basis-0">
               <OptimalConfigGrid
@@ -796,7 +815,7 @@ export default function Arm() {
                 />
               )}
             </div>
-          </div>
+          </Results>
         </div>
       )}
     </div>

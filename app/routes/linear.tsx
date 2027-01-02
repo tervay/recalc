@@ -23,6 +23,7 @@ import NumberInput from '~/components/recalc/io/number';
 import { RatioInput } from '~/components/recalc/io/ratio';
 import { StringSelectInput } from '~/components/recalc/io/stringSelect';
 import { OptimalConfigGrid } from '~/components/recalc/optimalConfigGrid';
+import { Results } from '~/components/recalc/results';
 import { SelectedConfig } from '~/components/recalc/selectedConfig';
 import { ChartContainer } from '~/components/ui/chart';
 import {
@@ -30,7 +31,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '~/components/ui/collapsible';
-import { Skeleton } from '~/components/ui/skeleton';
 import { useIsMobile } from '~/hooks/use-mobile';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
 import { fieldProps, outputProps } from '~/lib/calculators';
@@ -351,12 +351,18 @@ export default function Linear() {
     kalmanFilterVelocityStdDev,
     kalmanFilterEncoderPositionStdDev,
   });
-  const { data: linearSim, isLoading: isSimulating } = useWorkerSimulation(
-    JSON.stringify(linearSimParams),
-    async () => getWorker().simulateElevatorWpilib(linearSimParams),
+  const {
+    data: linearSim,
+    isLoading: isSimulating,
+    isStale,
+  } = useWorkerSimulation(JSON.stringify(linearSimParams), async () =>
+    getWorker().simulateElevatorWpilib(linearSimParams),
   );
 
   const workerWpilibSimStates = linearSim ?? EMPTY_ELEVATOR_STATES;
+
+  const noResult = linearSim === null ? '—' : undefined;
+  const pending = isSimulating ? noResult : undefined;
 
   const chartData = useMemo(() => {
     const travelUnit = travelDistance.units();
@@ -500,7 +506,7 @@ export default function Linear() {
     ? JSON.stringify(configOptParams)
     : 'disabled';
 
-  const { data: configOptResult } = useWorkerSimulation(
+  const { data: configOptResult, isStale: isGridStale } = useWorkerSimulation(
     configOptKey,
     async () => {
       if (!optimizationEnabled) return null;
@@ -854,158 +860,140 @@ export default function Linear() {
           {/* Right column: outputs + chart */}
           <div className="flex min-w-72 flex-1 flex-col gap-4">
             {/* Results + Chart + Feedforward as one card */}
-            <section className="flex flex-col rounded-lg border starry:bg-card/75 starry:backdrop-blur-md">
+            <Results
+              updating={isStale}
+              className="flex flex-col rounded-lg border starry:bg-card/75 starry:backdrop-blur-md"
+            >
               <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2 p-4">
-                {isSimulating ? (
-                  <>
-                    <div className="flex flex-col gap-1.5">
-                      <Skeleton className="h-3 w-20" />
-                      <Skeleton className="h-6 w-24" />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <Skeleton className="h-3 w-16" />
-                      <Skeleton className="h-6 w-20" />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <Skeleton className="h-3 w-16" />
-                      <Skeleton className="h-6 w-20" />
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <MeasurementDisplayOutput
-                      state={timeToGoal}
-                      {...outputProps(linearCalculator, 'timeToGoal')}
-                      testId="timeToGoal"
-                    />
-                    {stallLoad && (
-                      <MeasurementDisplayOutput
-                        state={stallLoad}
-                        {...outputProps(linearCalculator, 'stallLoad')}
-                        testId="stallLoad"
-                      />
-                    )}
-                    <MeasurementDisplayOutput
-                      state={endError}
-                      {...outputProps(linearCalculator, 'endError')}
-                      testId="endError"
-                    />
-                  </>
+                <MeasurementDisplayOutput
+                  state={timeToGoal}
+                  {...outputProps(linearCalculator, 'timeToGoal')}
+                  unavailable={noResult}
+                  testId="timeToGoal"
+                />
+                {stallLoad && (
+                  <MeasurementDisplayOutput
+                    state={stallLoad}
+                    {...outputProps(linearCalculator, 'stallLoad')}
+                    testId="stallLoad"
+                  />
                 )}
+                <MeasurementDisplayOutput
+                  state={endError}
+                  {...outputProps(linearCalculator, 'endError')}
+                  unavailable={noResult}
+                  testId="endError"
+                />
               </div>
               <div className="border-t" />
               <div className="p-4 pb-2">
                 <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   Simulation
                 </h2>
-                {isSimulating ? (
-                  <Skeleton className="min-h-50 w-full rounded-md" />
-                ) : (
-                  <ChartContainer config={{}} className="min-h-50 w-full">
-                    <LineChart
-                      data={chartData}
-                      margin={{
-                        top: 5,
-                        right: isMobile ? 5 : 20,
-                        bottom: 30,
-                        left: isMobile ? 0 : 20,
+                <ChartContainer config={{}} className="min-h-50 w-full">
+                  <LineChart
+                    data={chartData}
+                    margin={{
+                      top: 5,
+                      right: isMobile ? 5 : 20,
+                      bottom: 30,
+                      left: isMobile ? 0 : 20,
+                    }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis
+                      dataKey="timeSeconds"
+                      tickFormatter={(v: number) =>
+                        parseFloat(v.toPrecision(3)).toString()
+                      }
+                      label={{
+                        value: 'Time (s)',
+                        position: 'insideBottom',
+                        offset: -15,
                       }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis
-                        dataKey="timeSeconds"
-                        tickFormatter={(v: number) =>
-                          parseFloat(v.toPrecision(3)).toString()
-                        }
-                        label={{
-                          value: 'Time (s)',
-                          position: 'insideBottom',
-                          offset: -15,
-                        }}
-                      />
-                      <YAxis
-                        yAxisId="left"
-                        label={
-                          isMobile
-                            ? undefined
-                            : {
-                                value: `Velocity (${travelDistance.units()}/s) / Current (A)`,
-                                angle: -90,
-                                position: 'insideLeft',
-                                offset: 15,
-                                style: { textAnchor: 'middle' },
-                              }
-                        }
-                      />
-                      <YAxis
-                        yAxisId="right"
-                        orientation="right"
-                        label={
-                          isMobile
-                            ? undefined
-                            : {
-                                value: `Position (${travelDistance.units()})`,
-                                angle: 90,
-                                position: 'insideRight',
-                                offset: 15,
-                                style: { textAnchor: 'middle' },
-                              }
-                        }
-                      />
-                      <Tooltip
-                        formatter={(value) =>
-                          typeof value === 'number' && Number.isFinite(value)
-                            ? value.toFixed(3)
-                            : String(value)
-                        }
-                        labelFormatter={(label) =>
-                          typeof label === 'number' && Number.isFinite(label)
-                            ? label.toFixed(3)
-                            : label
-                        }
-                      />
-                      <Legend
-                        verticalAlign="top"
-                        wrapperStyle={{ paddingBottom: 20 }}
-                      />
-                      <Line
-                        name={`Position (${travelDistance.units()})`}
-                        dataKey="positionConverted"
-                        yAxisId="right"
-                        stroke="var(--chart-2)"
-                        dot={false}
-                      />
-                      <Line
-                        name={`Velocity (${travelDistance.units()}/s)`}
-                        dataKey="velocityConverted"
-                        yAxisId="left"
-                        stroke="var(--chart-3)"
-                        dot={false}
-                      />
-                      <Line
-                        name="Stator Current (A)"
-                        dataKey="statorCurrentDrawAmps"
-                        yAxisId="left"
-                        stroke="var(--chart-4)"
-                        dot={false}
-                      />
-                      <Line
-                        name="Supply Current (A)"
-                        dataKey="supplyCurrentDrawAmps"
-                        yAxisId="left"
-                        stroke="var(--chart-5)"
-                        dot={false}
-                      />
-                      <Line
-                        name="Motor Applied Voltage (V)"
-                        dataKey="motorAppliedVoltageVolts"
-                        yAxisId="left"
-                        stroke="var(--chart-1)"
-                        dot={false}
-                      />
-                    </LineChart>
-                  </ChartContainer>
-                )}
+                    />
+                    <YAxis
+                      yAxisId="left"
+                      label={
+                        isMobile
+                          ? undefined
+                          : {
+                              value: `Velocity (${travelDistance.units()}/s) / Current (A)`,
+                              angle: -90,
+                              position: 'insideLeft',
+                              offset: 15,
+                              style: { textAnchor: 'middle' },
+                            }
+                      }
+                    />
+                    <YAxis
+                      yAxisId="right"
+                      orientation="right"
+                      label={
+                        isMobile
+                          ? undefined
+                          : {
+                              value: `Position (${travelDistance.units()})`,
+                              angle: 90,
+                              position: 'insideRight',
+                              offset: 15,
+                              style: { textAnchor: 'middle' },
+                            }
+                      }
+                    />
+                    <Tooltip
+                      formatter={(value) =>
+                        typeof value === 'number' && Number.isFinite(value)
+                          ? value.toFixed(3)
+                          : String(value)
+                      }
+                      labelFormatter={(label) =>
+                        typeof label === 'number' && Number.isFinite(label)
+                          ? label.toFixed(3)
+                          : label
+                      }
+                    />
+                    <Legend
+                      verticalAlign="top"
+                      wrapperStyle={{ paddingBottom: 20 }}
+                    />
+                    <Line
+                      name={`Position (${travelDistance.units()})`}
+                      dataKey="positionConverted"
+                      yAxisId="right"
+                      stroke="var(--chart-2)"
+                      dot={false}
+                    />
+                    <Line
+                      name={`Velocity (${travelDistance.units()}/s)`}
+                      dataKey="velocityConverted"
+                      yAxisId="left"
+                      stroke="var(--chart-3)"
+                      dot={false}
+                    />
+                    <Line
+                      name="Stator Current (A)"
+                      dataKey="statorCurrentDrawAmps"
+                      yAxisId="left"
+                      stroke="var(--chart-4)"
+                      dot={false}
+                    />
+                    <Line
+                      name="Supply Current (A)"
+                      dataKey="supplyCurrentDrawAmps"
+                      yAxisId="left"
+                      stroke="var(--chart-5)"
+                      dot={false}
+                    />
+                    <Line
+                      name="Motor Applied Voltage (V)"
+                      dataKey="motorAppliedVoltageVolts"
+                      yAxisId="left"
+                      stroke="var(--chart-1)"
+                      dot={false}
+                    />
+                  </LineChart>
+                </ChartContainer>
               </div>
 
               <div className="border-t" />
@@ -1013,6 +1001,7 @@ export default function Linear() {
                 <MeasurementDisplayOutput
                   state={kA}
                   {...outputProps(linearCalculator, 'kA')}
+                  unavailable={pending}
                   roundTo={3}
                   testId="kA"
                   units={KA_UNITS}
@@ -1022,6 +1011,7 @@ export default function Linear() {
                 <MeasurementDisplayOutput
                   state={kV}
                   {...outputProps(linearCalculator, 'kV')}
+                  unavailable={pending}
                   roundTo={3}
                   testId="kV"
                   units={KV_UNITS}
@@ -1031,6 +1021,7 @@ export default function Linear() {
                 <MeasurementDisplayOutput
                   state={kG}
                   {...outputProps(linearCalculator, 'kG')}
+                  unavailable={pending}
                   roundTo={3}
                   testId="kG"
                 />
@@ -1040,6 +1031,7 @@ export default function Linear() {
                 <MeasurementDisplayOutput
                   state={feedbackGains.kP}
                   {...outputProps(linearCalculator, 'feedbackKP')}
+                  unavailable={pending}
                   roundTo={3}
                   testId="feedbackKP"
                   units={KP_UNITS}
@@ -1049,6 +1041,7 @@ export default function Linear() {
                 <MeasurementDisplayOutput
                   state={feedbackGains.kD}
                   {...outputProps(linearCalculator, 'feedbackKD')}
+                  unavailable={pending}
                   roundTo={3}
                   testId="feedbackKD"
                   units={KV_UNITS}
@@ -1056,7 +1049,7 @@ export default function Linear() {
                   tooltip={MOTOR_ROTATION_TOOLTIP}
                 />
               </div>
-            </section>
+            </Results>
           </div>
         </div>
       </div>
@@ -1074,7 +1067,12 @@ export default function Linear() {
 
       {optimizationEnabled && (
         <div className="flex flex-col gap-4 px-1">
-          <div className="flex flex-wrap gap-4">
+          <Results
+            updating={isGridStale}
+            // A stale grid must not set limits for the new inputs.
+            inert={isGridStale}
+            className="flex flex-wrap gap-4"
+          >
             {/* Optimal configuration grid */}
             <div className="min-w-[66%] grow-999 basis-0">
               <OptimalConfigGrid
@@ -1095,7 +1093,7 @@ export default function Linear() {
                 />
               )}
             </div>
-          </div>
+          </Results>
         </div>
       )}
     </div>

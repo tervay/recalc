@@ -17,6 +17,7 @@ import CalcHeading from '~/components/recalc/calcHeading';
 import { MeasurementInput } from '~/components/recalc/io/measurement';
 import { MotorNameSelect } from '~/components/recalc/io/motor';
 import MotorTable from '~/components/recalc/motorTable';
+import { Results } from '~/components/recalc/results';
 import { Button } from '~/components/ui/button';
 import { ButtonGroup } from '~/components/ui/button-group';
 import { type ChartConfig, ChartContainer } from '~/components/ui/chart';
@@ -143,11 +144,11 @@ export default function Motors() {
   });
   const motorAParams = motorCurveParams(selectedMotor);
   const motorBParams = hasMotorB ? motorCurveParams(selectedMotorB) : null;
-  const { data: motorAResult } = useWorkerSimulation(
+  const { data: motorAResult, isStale: isStaleA } = useWorkerSimulation(
     JSON.stringify(motorAParams),
     async () => getWorker().generateMotorCurve(motorAParams),
   );
-  const { data: motorBResult } = useWorkerSimulation(
+  const { data: motorBResult, isStale: isStaleB } = useWorkerSimulation(
     JSON.stringify(motorBParams),
     async () =>
       motorBParams
@@ -343,147 +344,149 @@ export default function Motors() {
               </Button>
             </ButtonGroup>
           </div>
-          <ChartContainer
-            config={CHART_CONFIG}
-            className="aspect-auto h-105 w-full"
-          >
-            <LineChart
-              data={comparisonData}
-              margin={{ top: 5, right: 20, bottom: 30, left: 20 }}
+          <Results updating={isStaleA || isStaleB}>
+            <ChartContainer
+              config={CHART_CONFIG}
+              className="aspect-auto h-105 w-full"
             >
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis
-                dataKey="x"
-                type="number"
-                domain={xAxisMode === 'relative' ? [0, 100] : [0, 'dataMax']}
-                tickFormatter={(v: number) =>
-                  xAxisMode === 'relative' ? `${v.toFixed(0)}%` : v.toFixed(0)
-                }
-                label={{
-                  value:
-                    xAxisMode === 'relative'
-                      ? 'Percent of Free Speed (%)'
-                      : 'Angular Velocity (RPM)',
-                  position: 'insideBottom',
-                  offset: -15,
-                }}
-              />
-              <YAxis
-                yAxisId="current"
-                label={{
-                  value: 'Current (A)',
-                  angle: -90,
-                  position: 'insideLeft',
-                  offset: 15,
-                  style: { textAnchor: 'middle' },
-                }}
-              />
-              <YAxis
-                yAxisId="torque"
-                orientation="right"
-                label={{
-                  value: 'Torque (N·m)',
-                  angle: 90,
-                  position: 'insideRight',
-                  offset: 15,
-                  style: { textAnchor: 'middle' },
-                }}
-              />
-              <YAxis
-                yAxisId="efficiency"
-                orientation="right"
-                domain={[0, 100]}
-                width={40}
-                tickFormatter={(v: number) => `${v}%`}
-                label={{
-                  value: 'Efficiency (%)',
-                  angle: 90,
-                  position: 'insideRight',
-                  offset: 15,
-                  style: { textAnchor: 'middle' },
-                }}
-              />
-              <Tooltip
-                labelFormatter={(label) =>
-                  typeof label === 'number' && Number.isFinite(label)
-                    ? xAxisMode === 'relative'
-                      ? `${label.toFixed(0)}%`
-                      : `${label.toFixed(0)} RPM`
-                    : ''
-                }
-                formatter={(value) =>
-                  typeof value === 'number' && Number.isFinite(value)
-                    ? value.toFixed(2)
-                    : '—'
-                }
-              />
-              <Legend
-                verticalAlign="top"
-                wrapperStyle={{ paddingBottom: 20 }}
-              />
-              <Line
-                name={lineName('Current (A)', selectedMotor, hasMotorB)}
-                dataKey="aCurrentDrawAmps"
-                yAxisId="current"
-                dot={false}
-                stroke="var(--color-currentDrawAmps)"
-                legendType="plainline"
-                connectNulls={false}
-              />
-              <Line
-                name={lineName('Torque (N·m)', selectedMotor, hasMotorB)}
-                dataKey="aTorqueNewtonMeters"
-                yAxisId="torque"
-                dot={false}
-                stroke="var(--color-torqueNewtonMeters)"
-                legendType="plainline"
-                connectNulls={false}
-              />
-              <Line
-                name={lineName('Efficiency (%)', selectedMotor, hasMotorB)}
-                dataKey="aEfficiencyPercent"
-                yAxisId="efficiency"
-                dot={false}
-                stroke="var(--color-efficiencyPercent)"
-                legendType="plainline"
-                connectNulls={false}
-              />
-              {hasMotorB && motorBSpec && (
-                <>
-                  <Line
-                    name={lineName('Current (A)', selectedMotorB, true)}
-                    dataKey="bCurrentDrawAmps"
-                    yAxisId="current"
-                    dot={false}
-                    stroke="var(--color-currentDrawAmps)"
-                    strokeDasharray="6 4"
-                    legendType="plainline"
-                    connectNulls={false}
-                  />
-                  <Line
-                    name={lineName('Torque (N·m)', selectedMotorB, true)}
-                    dataKey="bTorqueNewtonMeters"
-                    yAxisId="torque"
-                    dot={false}
-                    stroke="var(--color-torqueNewtonMeters)"
-                    strokeDasharray="6 4"
-                    legendType="plainline"
-                    connectNulls={false}
-                  />
-                  <Line
-                    name={lineName('Efficiency (%)', selectedMotorB, true)}
-                    dataKey="bEfficiencyPercent"
-                    yAxisId="efficiency"
-                    dot={false}
-                    stroke="var(--color-efficiencyPercent)"
-                    strokeDasharray="6 4"
-                    legendType="plainline"
-                    connectNulls={false}
-                  />
-                </>
-              )}
-            </LineChart>
-          </ChartContainer>
+              <LineChart
+                data={comparisonData}
+                margin={{ top: 5, right: 20, bottom: 30, left: 20 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="x"
+                  type="number"
+                  domain={xAxisMode === 'relative' ? [0, 100] : [0, 'dataMax']}
+                  tickFormatter={(v: number) =>
+                    xAxisMode === 'relative' ? `${v.toFixed(0)}%` : v.toFixed(0)
+                  }
+                  label={{
+                    value:
+                      xAxisMode === 'relative'
+                        ? 'Percent of Free Speed (%)'
+                        : 'Angular Velocity (RPM)',
+                    position: 'insideBottom',
+                    offset: -15,
+                  }}
+                />
+                <YAxis
+                  yAxisId="current"
+                  label={{
+                    value: 'Current (A)',
+                    angle: -90,
+                    position: 'insideLeft',
+                    offset: 15,
+                    style: { textAnchor: 'middle' },
+                  }}
+                />
+                <YAxis
+                  yAxisId="torque"
+                  orientation="right"
+                  label={{
+                    value: 'Torque (N·m)',
+                    angle: 90,
+                    position: 'insideRight',
+                    offset: 15,
+                    style: { textAnchor: 'middle' },
+                  }}
+                />
+                <YAxis
+                  yAxisId="efficiency"
+                  orientation="right"
+                  domain={[0, 100]}
+                  width={40}
+                  tickFormatter={(v: number) => `${v}%`}
+                  label={{
+                    value: 'Efficiency (%)',
+                    angle: 90,
+                    position: 'insideRight',
+                    offset: 15,
+                    style: { textAnchor: 'middle' },
+                  }}
+                />
+                <Tooltip
+                  labelFormatter={(label) =>
+                    typeof label === 'number' && Number.isFinite(label)
+                      ? xAxisMode === 'relative'
+                        ? `${label.toFixed(0)}%`
+                        : `${label.toFixed(0)} RPM`
+                      : ''
+                  }
+                  formatter={(value) =>
+                    typeof value === 'number' && Number.isFinite(value)
+                      ? value.toFixed(2)
+                      : '—'
+                  }
+                />
+                <Legend
+                  verticalAlign="top"
+                  wrapperStyle={{ paddingBottom: 20 }}
+                />
+                <Line
+                  name={lineName('Current (A)', selectedMotor, hasMotorB)}
+                  dataKey="aCurrentDrawAmps"
+                  yAxisId="current"
+                  dot={false}
+                  stroke="var(--color-currentDrawAmps)"
+                  legendType="plainline"
+                  connectNulls={false}
+                />
+                <Line
+                  name={lineName('Torque (N·m)', selectedMotor, hasMotorB)}
+                  dataKey="aTorqueNewtonMeters"
+                  yAxisId="torque"
+                  dot={false}
+                  stroke="var(--color-torqueNewtonMeters)"
+                  legendType="plainline"
+                  connectNulls={false}
+                />
+                <Line
+                  name={lineName('Efficiency (%)', selectedMotor, hasMotorB)}
+                  dataKey="aEfficiencyPercent"
+                  yAxisId="efficiency"
+                  dot={false}
+                  stroke="var(--color-efficiencyPercent)"
+                  legendType="plainline"
+                  connectNulls={false}
+                />
+                {hasMotorB && motorBSpec && (
+                  <>
+                    <Line
+                      name={lineName('Current (A)', selectedMotorB, true)}
+                      dataKey="bCurrentDrawAmps"
+                      yAxisId="current"
+                      dot={false}
+                      stroke="var(--color-currentDrawAmps)"
+                      strokeDasharray="6 4"
+                      legendType="plainline"
+                      connectNulls={false}
+                    />
+                    <Line
+                      name={lineName('Torque (N·m)', selectedMotorB, true)}
+                      dataKey="bTorqueNewtonMeters"
+                      yAxisId="torque"
+                      dot={false}
+                      stroke="var(--color-torqueNewtonMeters)"
+                      strokeDasharray="6 4"
+                      legendType="plainline"
+                      connectNulls={false}
+                    />
+                    <Line
+                      name={lineName('Efficiency (%)', selectedMotorB, true)}
+                      dataKey="bEfficiencyPercent"
+                      yAxisId="efficiency"
+                      dot={false}
+                      stroke="var(--color-efficiencyPercent)"
+                      strokeDasharray="6 4"
+                      legendType="plainline"
+                      connectNulls={false}
+                    />
+                  </>
+                )}
+              </LineChart>
+            </ChartContainer>
+          </Results>
         </div>
       </div>
 

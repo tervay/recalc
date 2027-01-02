@@ -333,6 +333,7 @@ export function MeasurementDisplayOutput({
   units,
   conversionFactor,
   compact = false,
+  unavailable,
 }: {
   state: Measurement;
   label: string;
@@ -343,6 +344,8 @@ export function MeasurementDisplayOutput({
   units?: string[];
   conversionFactor?: Measurement | null;
   compact?: boolean;
+  /** Shown in place of the number and unit when there is no result. */
+  unavailable?: string;
 }) {
   const kinds = useMemo(
     () => units ?? Measurement.choices(state),
@@ -378,31 +381,33 @@ export function MeasurementDisplayOutput({
           )}
           data-testid={testId}
         >
-          {stringified}
+          {unavailable ?? stringified}
         </span>
-        <Select
-          value={displayUnit}
-          onValueChange={(next) => {
-            if (next !== null) setUnit(next);
-          }}
-        >
-          <SelectTrigger
-            className={cn(
-              'h-auto w-auto border-none bg-transparent p-0 text-muted-foreground shadow-none focus-visible:ring-0 dark:bg-transparent dark:hover:bg-transparent',
-              compact ? 'text-xs' : 'text-sm',
-            )}
-            data-testid={testId ? `select${testId}` : undefined}
+        {unavailable === undefined && (
+          <Select
+            value={displayUnit}
+            onValueChange={(next) => {
+              if (next !== null) setUnit(next);
+            }}
           >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {kinds.map((kind) => (
-              <SelectItem key={kind} value={kind}>
-                {kind}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+            <SelectTrigger
+              className={cn(
+                'h-auto w-auto border-none bg-transparent p-0 text-muted-foreground shadow-none focus-visible:ring-0 dark:bg-transparent dark:hover:bg-transparent',
+                compact ? 'text-xs' : 'text-sm',
+              )}
+              data-testid={testId ? `select${testId}` : undefined}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {kinds.map((kind) => (
+                <SelectItem key={kind} value={kind}>
+                  {kind}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </div>
     </div>
   );

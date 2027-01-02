@@ -9,10 +9,14 @@ interface SettledSimulation<T> {
   data: T | null;
 }
 
+/**
+ * Runs a simulation whenever `key` changes. `data` is the last finished result,
+ * which belongs to earlier inputs while `isStale` is true.
+ */
 export function useWorkerSimulation<T>(
   key: string,
   run: (token: SimulationToken) => Promise<T>,
-): { data: T | null; isLoading: boolean } {
+): { data: T | null; isLoading: boolean; isStale: boolean } {
   const [settled, setSettled] = useState<SettledSimulation<T> | null>(null);
   const runRef = useRef(run);
 
@@ -40,9 +44,11 @@ export function useWorkerSimulation<T>(
     };
   }, [key]);
 
-  const isSettled = settled?.key === key;
+  const data = settled?.data ?? null;
+  const isLoading = settled?.key !== key;
   return {
-    data: isSettled ? settled.data : null,
-    isLoading: !isSettled,
+    data,
+    isLoading,
+    isStale: isLoading && data !== null,
   };
 }
