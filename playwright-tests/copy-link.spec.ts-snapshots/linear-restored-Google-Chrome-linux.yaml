@@ -8,14 +8,14 @@
 - text: Cascade Motor
 - spinbutton "Motor": "1"
 - combobox "Motor model": NEO
-- button "Efficiency %"
+- text: Efficiency %
 - spinbutton "Efficiency %": "90"
 - text: Ratio
 - spinbutton "Ratio": "5"
 - combobox "Ratio type": Reduction
 - text: Spool
 - combobox "Spool": Custom Diameter
-- button "Spool Diameter"
+- text: Spool Diameter
 - spinbutton "Spool Diameter": "2"
 - combobox "Spool Diameter unit": in
 - heading "Load & Travel" [level=2]
@@ -25,20 +25,20 @@
 - text: Angle
 - spinbutton "Angle": "45"
 - combobox "Angle unit": deg
-- button "Travel Distance"
+- text: Travel Distance
 - spinbutton "Travel Distance": "48"
 - combobox "Travel Distance unit": in
 - heading "Limits" [level=2]
-- button "Stator Limit"
+- text: Stator Limit
 - spinbutton "Stator Limit": "50"
 - combobox "Stator Limit unit": A
-- button "Supply Limit"
+- text: Supply Limit
 - spinbutton "Supply Limit": "70"
 - combobox "Supply Limit unit": A
-- button "Supply Voltage"
+- text: Supply Voltage
 - spinbutton "Supply Voltage": "12.6"
 - combobox "Supply Voltage unit": V
-- button "Battery Resistance"
+- text: Battery Resistance
 - spinbutton "Battery Resistance": "0.03"
 - combobox "Battery Resistance unit": Ohm
 - text: Max Velocity

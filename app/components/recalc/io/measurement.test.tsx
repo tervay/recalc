@@ -719,8 +719,8 @@ describe('MeasurementInput', () => {
       expect(await screen.findByText(TOOLTIP)).toBeTruthy();
     });
 
-    // The tooltip branch nests the label inside a TooltipTrigger button, which
-    // must not come between the label and the field it names.
+    // With help text the label doubles as the tooltip trigger, which must not
+    // cost it its tie to the input.
     it('still names the input when a tooltip is provided', () => {
       renderInput({
         value: new Measurement(12, 'in'),

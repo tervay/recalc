@@ -11,13 +11,13 @@
 - spinbutton "Ratio": "1.86"
 - combobox "Ratio type": Reduction
 - heading "Roller" [level=2]
-- button "Roller Diameter"
+- text: Roller Diameter
 - spinbutton "Roller Diameter": "2"
 - combobox "Roller Diameter unit": in
-- button "Travel Distance"
+- text: Travel Distance
 - spinbutton "Travel Distance": "15"
 - combobox "Travel Distance unit": in
-- button "Stator Current Limit"
+- text: Stator Current Limit
 - spinbutton "Stator Current Limit": "30"
 - combobox "Stator Current Limit unit": A
 - heading "Reverse Calculation" [level=2]
@@ -28,7 +28,7 @@
 - button "R1 15.1 ft/s"
 - button "R2 17.6 ft/s"
 - button "R3 20.1 ft/s"
-- button "Drivetrain Speed"
+- text: Drivetrain Speed
 - spinbutton "Drivetrain Speed": "17.6"
 - combobox "Drivetrain Speed unit": ft/s
 - heading "Recommended Ratios per Motor" [level=2]
@@ -75,10 +75,10 @@
 - button "Set"
 - text: Snowblower 0.02 0.20 N*m
 - button "Set"
-- button "Linear Speed"
+- text: Linear Speed
 - spinbutton "Linear Speed" [disabled]: "35.2"
 - combobox "Linear Speed unit": ft/s
-- button "Time to Goal"
+- text: Time to Goal
 - spinbutton "Time to Goal" [disabled]: "0.04"
 - combobox "Time to Goal unit": s
 - text: Bore
