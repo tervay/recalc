@@ -58,6 +58,7 @@ import { nominalVoltage } from '~/lib/models/Motor';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
 import { getPool } from '~/lib/pool';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
+import { NO_RESULT, unavailableTime } from '~/lib/unavailable';
 
 const F = flywheelCalculator.fields;
 const OUT = flywheelCalculator.outputs;
@@ -430,7 +431,7 @@ export default function Flywheel() {
       : new Measurement(0, 's');
   }, [workerWpilibSimStates]);
 
-  const pending = workerWpilibSimStates.length === 0 ? '—' : undefined;
+  const pending = workerWpilibSimStates.length === 0 ? NO_RESULT : undefined;
 
   const spinupTimedOut = useMemo(() => {
     if (workerWpilibSimStates.length === 0) return false;
@@ -1048,13 +1049,13 @@ export default function Flywheel() {
                 <MeasurementDisplayOutput
                   state={spinupTime}
                   {...outputProps(flywheelCalculator, 'spinupTime')}
-                  unavailable={pending}
+                  unavailable={unavailableTime(workerWpilibSimStates)}
                   testId="spinupTime"
                 />
                 <MeasurementDisplayOutput
                   state={recoveryTime}
                   {...outputProps(flywheelCalculator, 'recoveryTime')}
-                  unavailable={recoverySimStates.length === 0 ? '—' : undefined}
+                  unavailable={unavailableTime(recoverySimStates)}
                   testId="recoveryTime"
                 />
               </div>

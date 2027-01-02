@@ -45,6 +45,7 @@ import Measurement from '~/lib/models/Measurement';
 import Ratio, { RatioType } from '~/lib/models/Ratio';
 import { getPool } from '~/lib/pool';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
+import { NO_RESULT, unavailableTime } from '~/lib/unavailable';
 
 const ARM_PATH = armCalculator.path;
 const ARM_TITLE = calcTitle('Arm Calculator & Simulator');
@@ -186,7 +187,7 @@ export default function Arm() {
     OUT.goingDownTimeToGoal.unit,
   );
 
-  const pending = armSim === null ? '—' : undefined;
+  const pending = armSim === null ? NO_RESULT : undefined;
 
   const goalNotReached = useMemo(
     () =>
@@ -521,12 +522,12 @@ export default function Arm() {
                 <MeasurementDisplayOutput
                   state={goingUpTimeToGoal}
                   {...outputProps(armCalculator, 'goingUpTimeToGoal')}
-                  unavailable={goingUpStates.length === 0 ? '—' : undefined}
+                  unavailable={unavailableTime(goingUpStates)}
                 />
                 <MeasurementDisplayOutput
                   state={goingDownTimeToGoal}
                   {...outputProps(armCalculator, 'goingDownTimeToGoal')}
-                  unavailable={goingDownStates.length === 0 ? '—' : undefined}
+                  unavailable={unavailableTime(goingDownStates)}
                 />
               </div>
               {goalNotReached && (

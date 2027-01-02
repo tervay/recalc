@@ -44,9 +44,7 @@
 - button "LQR Tuning":
   - img
   - heading "LQR Tuning" [level=2]
-- text: Time to Goal (Up) 3.001
-- combobox: s
-- text: Time to Goal (Down) 1.984
+- text: Time to Goal (Up) Not reached Time to Goal (Down) 1.984
 - combobox: s
 - alert:
   - img
