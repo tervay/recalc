@@ -5,6 +5,7 @@ import CalcHeading from '~/components/recalc/calcHeading';
 import { GearTable } from '~/components/recalc/gearTable';
 import { MeasurementDisplayOutput } from '~/components/recalc/io/measurement';
 import NumberInput from '~/components/recalc/io/number';
+import { Results, StaleResultsNotice } from '~/components/recalc/results';
 import { fieldProps, outputProps } from '~/lib/calculators';
 import { gearsCalculator } from '~/lib/calculators/gears';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
@@ -110,10 +111,13 @@ export default function Gears() {
             </div>
           </div>
 
-          <MeasurementDisplayOutput
-            state={spacing}
-            {...outputProps(gearsCalculator, 'spacing')}
-          />
+          <StaleResultsNotice />
+          <Results>
+            <MeasurementDisplayOutput
+              state={spacing}
+              {...outputProps(gearsCalculator, 'spacing')}
+            />
+          </Results>
 
           {/* Warning */}
           <div className="flex gap-3 rounded-lg border border-yellow-500/30 bg-yellow-500/5 px-4 py-3 text-sm text-muted-foreground">
@@ -137,14 +141,14 @@ export default function Gears() {
         </div>
 
         {/* Right column: COTS table */}
-        <div className="flex min-w-0 grow basis-md flex-col gap-y-4">
+        <Results className="flex min-w-0 grow basis-md flex-col gap-y-4">
           <GearTable
             filterFn={(gear) =>
               (gear.teeth === gear1Teeth || gear.teeth === gear2Teeth) &&
               gear.dp === gearDP
             }
           />
-        </div>
+        </Results>
       </div>
     </div>
   );

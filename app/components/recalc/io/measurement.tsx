@@ -153,6 +153,7 @@ export function MeasurementInput({
             className="rounded-r-none disabled:bg-muted disabled:text-foreground"
             disabled={disabled?.()}
             aria-invalid={shownError === undefined ? undefined : true}
+            data-rejected={invalid === undefined ? undefined : true}
             data-testid={testId}
           />
           <Select

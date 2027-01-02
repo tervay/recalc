@@ -11,6 +11,7 @@ import {
 import NumberInput, {
   NumberDisplayOutput,
 } from '~/components/recalc/io/number';
+import { Results, StaleResultsNotice } from '~/components/recalc/results';
 import { SprocketTable } from '~/components/recalc/sprocketTable';
 import { Button } from '~/components/ui/button';
 import { ButtonGroup } from '~/components/ui/button-group';
@@ -216,28 +217,31 @@ export default function Chains() {
             />
           </div>
 
-          <ChainResultCard
-            title="Smaller Chain"
-            isSuggested={smallerChainSuggested}
-            result={results.smaller}
-            testPrefix="smaller"
-          />
-          <ChainResultCard
-            title="Larger Chain"
-            isSuggested={!smallerChainSuggested}
-            result={results.larger}
-            testPrefix="larger"
-          />
+          <StaleResultsNotice />
+          <Results className="flex flex-col gap-y-4">
+            <ChainResultCard
+              title="Smaller Chain"
+              isSuggested={smallerChainSuggested}
+              result={results.smaller}
+              testPrefix="smaller"
+            />
+            <ChainResultCard
+              title="Larger Chain"
+              isSuggested={!smallerChainSuggested}
+              result={results.larger}
+              testPrefix="larger"
+            />
+          </Results>
         </div>
 
-        <div className="flex min-w-0 grow basis-md flex-col gap-y-4">
+        <Results className="flex min-w-0 grow basis-md flex-col gap-y-4">
           <SprocketTable
             filterFn={(sprocket) =>
               sprocket.pitch.eq(pitch) &&
               (sprocket.teeth === p1Teeth || sprocket.teeth === p2Teeth)
             }
           />
-        </div>
+        </Results>
       </div>
     </div>
   );
@@ -270,11 +274,13 @@ function SprocketCard({
           min={1}
           labelAbove
         />
-        <MeasurementDisplayOutput
-          state={pitchDiameter}
-          {...outputProps(chainsCalculator, 'pitchDiameter')}
-          testId={`${testPrefix}PitchDiameter`}
-        />
+        <Results>
+          <MeasurementDisplayOutput
+            state={pitchDiameter}
+            {...outputProps(chainsCalculator, 'pitchDiameter')}
+            testId={`${testPrefix}PitchDiameter`}
+          />
+        </Results>
       </CardContent>
     </Card>
   );

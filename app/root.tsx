@@ -57,7 +57,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <SidebarInset className="starry:bg-transparent">
             <Nav />
             <div
-              className="mx-auto w-[min(100%-2rem,96rem)]"
+              className="group/page mx-auto w-[min(100%-2rem,96rem)]"
               data-testid="entrypoint"
             >
               {children}

@@ -360,6 +360,40 @@ test.describe('Belt Calculator — invalid input', () => {
 });
 
 // ---------------------------------------------------------------------------
+// Results while an input is rejected
+// ---------------------------------------------------------------------------
+
+test.describe('Results while an input is rejected', () => {
+  for (const [path, testId, valid] of [
+    ['/arm', 'load', '7'],
+    ['/belts', 'p1Teeth', '18'],
+    ['/chains', 'p1Teeth', '18'],
+    ['/flywheel', 'shooterWeight', '2'],
+    ['/gears', 'gearDP', '32'],
+    ['/intake', 'rollerDiameter', '3'],
+    ['/linear', 'load', '7'],
+    ['/motors', 'statorLimit', '50'],
+    ['/ratio', 'driving0', '12'],
+    ['/ratio-finder', 'minGearTeeth', '10'],
+  ]) {
+    test(`${path} says its results are out of date until ${testId} is fixed`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      const notice = page.getByText('These results use its last valid value');
+      await expect(notice).toBeHidden();
+
+      await page.getByTestId(testId).fill('-1');
+      await expect(notice).toBeVisible();
+
+      await page.getByTestId(testId).fill(valid);
+      await expect(notice).toBeHidden();
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------
 // Untrusted URL parameters
 // ---------------------------------------------------------------------------
 

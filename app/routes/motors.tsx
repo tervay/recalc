@@ -17,7 +17,7 @@ import CalcHeading from '~/components/recalc/calcHeading';
 import { MeasurementInput } from '~/components/recalc/io/measurement';
 import { MotorNameSelect } from '~/components/recalc/io/motor';
 import MotorTable from '~/components/recalc/motorTable';
-import { Results } from '~/components/recalc/results';
+import { Results, StaleResultsNotice } from '~/components/recalc/results';
 import { Button } from '~/components/ui/button';
 import { ButtonGroup } from '~/components/ui/button-group';
 import { type ChartConfig, ChartContainer } from '~/components/ui/chart';
@@ -344,6 +344,7 @@ export default function Motors() {
               </Button>
             </ButtonGroup>
           </div>
+          <StaleResultsNotice />
           <Results updating={isStaleA || isStaleB}>
             <ChartContainer
               config={CHART_CONFIG}

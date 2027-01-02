@@ -106,6 +106,7 @@ export default function NumberInput({
           id={inputId}
           value={proxyValue}
           aria-invalid={invalid === undefined ? undefined : true}
+          data-rejected={invalid === undefined ? undefined : true}
           onChange={(e) => commit(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {

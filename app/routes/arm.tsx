@@ -22,7 +22,7 @@ import { MotorInput } from '~/components/recalc/io/motor';
 import NumberInput from '~/components/recalc/io/number';
 import { RatioInput } from '~/components/recalc/io/ratio';
 import { OptimalConfigGrid } from '~/components/recalc/optimalConfigGrid';
-import { Results } from '~/components/recalc/results';
+import { Results, StaleResultsNotice } from '~/components/recalc/results';
 import { SelectedConfig } from '~/components/recalc/selectedConfig';
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert';
 import { ChartContainer } from '~/components/ui/chart';
@@ -511,6 +511,7 @@ export default function Arm() {
             </section>
           </div>
           <div className="flex min-w-75 flex-1 flex-col gap-4">
+            <StaleResultsNotice />
             <Results
               updating={isStale}
               className="flex flex-col rounded-lg border starry:bg-card/75 starry:backdrop-blur-md"
