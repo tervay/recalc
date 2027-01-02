@@ -52,9 +52,7 @@
 - button "LQR Tuning":
   - img
   - heading "LQR Tuning" [level=2]
-- text: Time to Goal 3.000
-- combobox: s
-- text: Stall Load 53.653
+- text: Time to Goal Not reached Stall Load 53.653
 - combobox: lbs
 - text: End Error 320.184
 - combobox: in

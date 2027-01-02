@@ -44,10 +44,7 @@
 - button "LQR Tuning":
   - img
   - heading "LQR Tuning" [level=2]
-- text: Time to Goal (Up) 3.001
-- combobox: s
-- text: Time to Goal (Down) 3.001
-- combobox: s
+- text: Time to Goal (Up) Not reached Time to Goal (Down) Not reached
 - alert:
   - img
   - text: Goal not reached The arm could not reach its goal angle within 3 seconds. Try increasing current limits, changing the ratio, or adding more motors.

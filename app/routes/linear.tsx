@@ -68,6 +68,7 @@ import Ratio, { RatioType } from '~/lib/models/Ratio';
 import { getPool } from '~/lib/pool';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
 import { spoolPitchDiameter } from '~/lib/spoolPitchDiameter';
+import { NO_RESULT, unavailableTime } from '~/lib/unavailable';
 
 const F = linearCalculator.fields;
 const OUT = linearCalculator.outputs;
@@ -361,7 +362,7 @@ export default function Linear() {
 
   const workerWpilibSimStates = linearSim ?? EMPTY_ELEVATOR_STATES;
 
-  const noResult = linearSim === null ? '—' : undefined;
+  const noResult = linearSim === null ? NO_RESULT : undefined;
   const pending = isSimulating ? noResult : undefined;
 
   const chartData = useMemo(() => {
@@ -869,7 +870,7 @@ export default function Linear() {
                 <MeasurementDisplayOutput
                   state={timeToGoal}
                   {...outputProps(linearCalculator, 'timeToGoal')}
-                  unavailable={noResult}
+                  unavailable={unavailableTime(workerWpilibSimStates)}
                   testId="timeToGoal"
                 />
                 {stallLoad && (
