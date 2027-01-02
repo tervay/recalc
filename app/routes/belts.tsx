@@ -351,9 +351,9 @@ export default function Belts() {
         <div className="flex min-w-0 grow basis-md flex-col gap-y-4">
           {/* Parameters */}
           <div className="rounded-xl border bg-muted/20 p-4 shadow-sm">
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
               <SectionLabel>Parameters</SectionLabel>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <Button
                   variant={showOnshapeImport ? 'default' : 'outline'}
                   size="sm"
@@ -372,7 +372,7 @@ export default function Belts() {
             </div>
             <div className="flex flex-col gap-y-3">
               <div className="flex flex-wrap gap-y-2">
-                <ButtonGroup>
+                <ButtonGroup className="max-sm:w-full max-sm:*:h-auto max-sm:*:min-h-9 max-sm:*:flex-1 max-sm:*:px-2 max-sm:*:whitespace-normal">
                   <Button
                     variant={activeBeltType === 'gt2' ? 'default' : 'outline'}
                     onClick={() => {
@@ -595,7 +595,7 @@ function BeltResultCard({
       )}
     >
       <CardHeader className="px-4">
-        <CardTitle className="flex min-h-7 items-center gap-2">
+        <CardTitle className="flex min-h-7 flex-wrap items-center gap-2">
           {title}
           {isSuggested && <SuggestedBadge />}
           {fits && onshapeExpression !== null && (
