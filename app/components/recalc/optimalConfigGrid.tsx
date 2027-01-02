@@ -21,6 +21,17 @@ interface OptimalConfigGridProps {
   onSelectCell: (cell: ConfigOptResult | null) => void;
 }
 
+/**
+ * Where a time sits between the fastest cell (0) and the slowest (1), for
+ * shading. The scale always spans at least a quarter of the fastest time, so
+ * cells within about 5% of it share the top shade instead of looking far apart.
+ */
+export function timeShade(time: number, times: number[]): number {
+  const fastest = Math.min(...times);
+  const span = Math.max(Math.max(...times) - fastest, fastest * 0.25);
+  return span > 0 ? (time - fastest) / span : 0;
+}
+
 function getTimeBgClass(normalized: number): string {
   if (normalized < 0.2) return 'bg-primary text-primary-foreground';
   // Mocha blue is light, so text over a 55% tint drops below AA; catppuccin
@@ -56,6 +67,7 @@ function GridCell({
   return (
     <button
       onClick={onSelect}
+      aria-pressed={isSelected}
       data-testid="optimal-config-cell"
       className={cn(
         'w-full rounded-md border text-center transition-[color,background-color,box-shadow] duration-200',
@@ -74,6 +86,9 @@ function GridCell({
         <div className="text-[11px] tabular-nums">
           {cell.optimalRatio.toFixed(2)}:1
         </div>
+        {isRecommended && (
+          <div className="text-[11px] font-semibold">Recommended</div>
+        )}
       </div>
       {expanded && (
         <div className="flex flex-col gap-0.5 px-2 pt-1 pb-2 text-[10px] tabular-nums">
@@ -119,7 +134,7 @@ export function OptimalConfigGrid({
           </Badge>
         </div>
 
-        <Card className="overflow-hidden">
+        <Card className="overflow-hidden py-0">
           <Loader variant="bar" className="h-1 w-full rounded-none" />
           <CardContent className="overflow-x-auto p-4">
             <div className="min-w-120">
@@ -193,9 +208,6 @@ export function OptimalConfigGrid({
   );
 
   const times = successResults.map((r) => r.timeToGoalSeconds);
-  const minTime = Math.min(...times);
-  const maxTime = Math.max(...times);
-  const timeRange = maxTime - minTime || 1;
 
   return (
     <div className="flex flex-col gap-4">
@@ -204,7 +216,8 @@ export function OptimalConfigGrid({
         <div>
           <h2 className="text-sm font-semibold">Optimal Configuration Grid</h2>
           <p className="text-xs text-muted-foreground">
-            Best gear ratio per current limit combination
+            Best gear ratio per current limit combination. When times are nearly
+            tied, the recommendation is the one that draws less current.
           </p>
         </div>
         <div className="flex items-center gap-4">
@@ -229,7 +242,7 @@ export function OptimalConfigGrid({
       </div>
 
       {/* Grid */}
-      <Card>
+      <Card className="py-0">
         <CardContent className="overflow-x-auto p-4">
           <div className="min-w-120">
             {/* Column headers – supply limits */}
@@ -304,8 +317,10 @@ export function OptimalConfigGrid({
                     selectedCell?.statorLimitAmps === stator &&
                     selectedCell.supplyLimitAmps === supply;
 
-                  const normalizedTime =
-                    (cell.timeToGoalSeconds - minTime) / timeRange;
+                  const normalizedTime = timeShade(
+                    cell.timeToGoalSeconds,
+                    times,
+                  );
 
                   return (
                     <GridCell
