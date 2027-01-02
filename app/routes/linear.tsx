@@ -610,7 +610,7 @@ export default function Linear() {
                     labelAbove
                   />
                 </div>
-                <IOLine>
+                <div className="flex flex-wrap gap-x-4 gap-y-3 *:grow *:basis-48">
                   <RatioInput
                     stateHook={[ratio, setRatio]}
                     testId="ratio"
@@ -627,7 +627,7 @@ export default function Linear() {
                     testId="spoolType"
                     labelAbove
                   />
-                </IOLine>
+                </div>
                 <IOLine>
                   {spoolType === 'custom' ? (
                     <MeasurementInput
