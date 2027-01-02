@@ -31,6 +31,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '~/components/ui/collapsible';
+import { useIsMobile } from '~/hooks/use-mobile';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
 import { fieldProps, outputProps } from '~/lib/calculators';
 import { armCalculator } from '~/lib/calculators/arm';
@@ -112,6 +113,7 @@ const EMPTY_ARM_STATES: WpilibArmSimState[] = [];
 
 export default function Arm() {
   const queryParams = useQueryParams(DEFAULT_PARAMS);
+  const isMobile = useIsMobile();
 
   const [motor, setMotor] = useState(queryParams.motor);
   const [ratio, setRatio] = useState(queryParams.ratio);
@@ -552,11 +554,16 @@ export default function Arm() {
                 </h2>
                 <ChartContainer
                   config={CHART_CONFIG}
-                  className="min-h-50 w-full"
+                  className="aspect-auto h-80 w-full sm:aspect-video sm:h-auto"
                 >
                   <LineChart
                     data={goingUpChartData}
-                    margin={{ top: 5, right: 20, bottom: 30, left: 20 }}
+                    margin={{
+                      top: 5,
+                      right: isMobile ? 5 : 20,
+                      bottom: 30,
+                      left: isMobile ? 0 : 20,
+                    }}
                   >
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis
@@ -572,24 +579,32 @@ export default function Arm() {
                     />
                     <YAxis
                       yAxisId="left"
-                      label={{
-                        value: 'Current (A) / Voltage (V)',
-                        angle: -90,
-                        position: 'insideLeft',
-                        offset: 15,
-                        style: { textAnchor: 'middle' },
-                      }}
+                      label={
+                        isMobile
+                          ? undefined
+                          : {
+                              value: 'Current (A) / Voltage (V)',
+                              angle: -90,
+                              position: 'insideLeft',
+                              offset: 15,
+                              style: { textAnchor: 'middle' },
+                            }
+                      }
                     />
                     <YAxis
                       yAxisId="right"
                       orientation="right"
-                      label={{
-                        value: 'Motor Speed (RPM)',
-                        angle: 90,
-                        position: 'insideRight',
-                        offset: 15,
-                        style: { textAnchor: 'middle' },
-                      }}
+                      label={
+                        isMobile
+                          ? undefined
+                          : {
+                              value: 'Motor Speed (RPM)',
+                              angle: 90,
+                              position: 'insideRight',
+                              offset: 15,
+                              style: { textAnchor: 'middle' },
+                            }
+                      }
                     />
                     <Tooltip
                       formatter={(value) =>
@@ -647,11 +662,16 @@ export default function Arm() {
                 </h2>
                 <ChartContainer
                   config={CHART_CONFIG}
-                  className="min-h-50 w-full"
+                  className="aspect-auto h-80 w-full sm:aspect-video sm:h-auto"
                 >
                   <LineChart
                     data={goingDownChartData}
-                    margin={{ top: 5, right: 20, bottom: 30, left: 20 }}
+                    margin={{
+                      top: 5,
+                      right: isMobile ? 5 : 20,
+                      bottom: 30,
+                      left: isMobile ? 0 : 20,
+                    }}
                   >
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis
@@ -667,24 +687,32 @@ export default function Arm() {
                     />
                     <YAxis
                       yAxisId="left"
-                      label={{
-                        value: 'Current (A) / Voltage (V)',
-                        angle: -90,
-                        position: 'insideLeft',
-                        offset: 15,
-                        style: { textAnchor: 'middle' },
-                      }}
+                      label={
+                        isMobile
+                          ? undefined
+                          : {
+                              value: 'Current (A) / Voltage (V)',
+                              angle: -90,
+                              position: 'insideLeft',
+                              offset: 15,
+                              style: { textAnchor: 'middle' },
+                            }
+                      }
                     />
                     <YAxis
                       yAxisId="right"
                       orientation="right"
-                      label={{
-                        value: 'Motor Speed (RPM)',
-                        angle: 90,
-                        position: 'insideRight',
-                        offset: 15,
-                        style: { textAnchor: 'middle' },
-                      }}
+                      label={
+                        isMobile
+                          ? undefined
+                          : {
+                              value: 'Motor Speed (RPM)',
+                              angle: 90,
+                              position: 'insideRight',
+                              offset: 15,
+                              style: { textAnchor: 'middle' },
+                            }
+                      }
                     />
                     <Tooltip
                       formatter={(value) =>

@@ -21,6 +21,7 @@ import { Results, StaleResultsNotice } from '~/components/recalc/results';
 import { Button } from '~/components/ui/button';
 import { ButtonGroup } from '~/components/ui/button-group';
 import { type ChartConfig, ChartContainer } from '~/components/ui/chart';
+import { useIsMobile } from '~/hooks/use-mobile';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
 import { fieldProps } from '~/lib/calculators';
 import { motorsCalculator } from '~/lib/calculators/motors';
@@ -112,6 +113,7 @@ const EMPTY_MOTOR_STATES: WpilibMotorSimState[] = [];
 
 export default function Motors() {
   const queryParams = useQueryParams(DEFAULT_PARAMS);
+  const isMobile = useIsMobile();
 
   const [selectedMotor, setSelectedMotor] = useState(queryParams.motor);
   const [selectedMotorB, setSelectedMotorB] = useState(queryParams.motorB);
@@ -352,7 +354,12 @@ export default function Motors() {
             >
               <LineChart
                 data={comparisonData}
-                margin={{ top: 5, right: 20, bottom: 30, left: 20 }}
+                margin={{
+                  top: 5,
+                  right: isMobile ? 5 : 20,
+                  bottom: 30,
+                  left: isMobile ? 0 : 20,
+                }}
               >
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis
@@ -373,24 +380,32 @@ export default function Motors() {
                 />
                 <YAxis
                   yAxisId="current"
-                  label={{
-                    value: 'Current (A)',
-                    angle: -90,
-                    position: 'insideLeft',
-                    offset: 15,
-                    style: { textAnchor: 'middle' },
-                  }}
+                  label={
+                    isMobile
+                      ? undefined
+                      : {
+                          value: 'Current (A)',
+                          angle: -90,
+                          position: 'insideLeft',
+                          offset: 15,
+                          style: { textAnchor: 'middle' },
+                        }
+                  }
                 />
                 <YAxis
                   yAxisId="torque"
                   orientation="right"
-                  label={{
-                    value: 'Torque (N·m)',
-                    angle: 90,
-                    position: 'insideRight',
-                    offset: 15,
-                    style: { textAnchor: 'middle' },
-                  }}
+                  label={
+                    isMobile
+                      ? undefined
+                      : {
+                          value: 'Torque (N·m)',
+                          angle: 90,
+                          position: 'insideRight',
+                          offset: 15,
+                          style: { textAnchor: 'middle' },
+                        }
+                  }
                 />
                 <YAxis
                   yAxisId="efficiency"
@@ -398,13 +413,17 @@ export default function Motors() {
                   domain={[0, 100]}
                   width={40}
                   tickFormatter={(v: number) => `${v}%`}
-                  label={{
-                    value: 'Efficiency (%)',
-                    angle: 90,
-                    position: 'insideRight',
-                    offset: 15,
-                    style: { textAnchor: 'middle' },
-                  }}
+                  label={
+                    isMobile
+                      ? undefined
+                      : {
+                          value: 'Efficiency (%)',
+                          angle: 90,
+                          position: 'insideRight',
+                          offset: 15,
+                          style: { textAnchor: 'middle' },
+                        }
+                  }
                 />
                 <Tooltip
                   labelFormatter={(label) =>
