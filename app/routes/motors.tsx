@@ -445,6 +445,7 @@ export default function Motors() {
                   wrapperStyle={{ paddingBottom: 20 }}
                 />
                 <Line
+                  isAnimationActive={false}
                   name={lineName('Current (A)', selectedMotor, hasMotorB)}
                   dataKey="aCurrentDrawAmps"
                   yAxisId="current"
@@ -454,6 +455,7 @@ export default function Motors() {
                   connectNulls={false}
                 />
                 <Line
+                  isAnimationActive={false}
                   name={lineName('Torque (N·m)', selectedMotor, hasMotorB)}
                   dataKey="aTorqueNewtonMeters"
                   yAxisId="torque"
@@ -463,6 +465,7 @@ export default function Motors() {
                   connectNulls={false}
                 />
                 <Line
+                  isAnimationActive={false}
                   name={lineName('Efficiency (%)', selectedMotor, hasMotorB)}
                   dataKey="aEfficiencyPercent"
                   yAxisId="efficiency"
@@ -474,6 +477,7 @@ export default function Motors() {
                 {hasMotorB && motorBSpec && (
                   <>
                     <Line
+                      isAnimationActive={false}
                       name={lineName('Current (A)', selectedMotorB, true)}
                       dataKey="bCurrentDrawAmps"
                       yAxisId="current"
@@ -484,6 +488,7 @@ export default function Motors() {
                       connectNulls={false}
                     />
                     <Line
+                      isAnimationActive={false}
                       name={lineName('Torque (N·m)', selectedMotorB, true)}
                       dataKey="bTorqueNewtonMeters"
                       yAxisId="torque"
@@ -494,6 +499,7 @@ export default function Motors() {
                       connectNulls={false}
                     />
                     <Line
+                      isAnimationActive={false}
                       name={lineName('Efficiency (%)', selectedMotorB, true)}
                       dataKey="bEfficiencyPercent"
                       yAxisId="efficiency"

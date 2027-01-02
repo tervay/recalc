@@ -1146,6 +1146,7 @@ export default function Flywheel() {
                     />
                     <Legend verticalAlign="top" />
                     <Line
+                      isAnimationActive={false}
                       name="Angular Velocity (RPM)"
                       dataKey="angularVelocityRpm"
                       yAxisId="right"
@@ -1153,6 +1154,7 @@ export default function Flywheel() {
                       stroke="var(--chart-1)"
                     />
                     <Line
+                      isAnimationActive={false}
                       name="Stator Current (A)"
                       dataKey="statorCurrentDrawAmps"
                       yAxisId="left"
@@ -1160,6 +1162,7 @@ export default function Flywheel() {
                       stroke="var(--chart-4)"
                     />
                     <Line
+                      isAnimationActive={false}
                       name="Supply Current (A)"
                       dataKey="supplyCurrentDrawAmps"
                       yAxisId="left"
@@ -1167,6 +1170,7 @@ export default function Flywheel() {
                       stroke="var(--chart-5)"
                     />
                     <Line
+                      isAnimationActive={false}
                       name="Battery Voltage (V)"
                       dataKey="batteryVoltageVolts"
                       yAxisId="left"
