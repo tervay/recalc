@@ -892,7 +892,10 @@ export default function Linear() {
                 <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   Simulation
                 </h2>
-                <ChartContainer config={{}} className="min-h-50 w-full">
+                <ChartContainer
+                  config={{}}
+                  className="aspect-auto h-80 w-full sm:aspect-video sm:h-auto"
+                >
                   <LineChart
                     data={chartData}
                     margin={{

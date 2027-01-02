@@ -34,6 +34,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '~/components/ui/collapsible';
+import { useIsMobile } from '~/hooks/use-mobile';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
 import { fieldProps, outputProps } from '~/lib/calculators';
 import { flywheelCalculator, SHOOTER_MODES } from '~/lib/calculators/flywheel';
@@ -138,6 +139,7 @@ const EMPTY_FLYWHEEL_STATES: WpilibFlywheelSimState[] = [];
 
 export default function Flywheel() {
   const queryParams = useQueryParams(DEFAULT_PARAMS);
+  const isMobile = useIsMobile();
 
   const [motor, setMotor] = useState(queryParams.motor);
   const [ratio, setRatio] = useState(queryParams.ratio);
@@ -1082,7 +1084,7 @@ export default function Flywheel() {
                 </h2>
                 <ChartContainer
                   config={CHART_CONFIG}
-                  className="min-h-50 w-full"
+                  className="aspect-auto h-80 w-full sm:aspect-video sm:h-auto"
                   data-testid="chart"
                 >
                   <LineChart
@@ -1102,25 +1104,33 @@ export default function Flywheel() {
                     <YAxis
                       yAxisId="left"
                       tickFormatter={(v: number) => formatChartAxisNumber(v)}
-                      label={{
-                        value: 'Current (A) / Voltage (V)',
-                        angle: -90,
-                        position: 'insideLeft',
-                        offset: 15,
-                        style: { textAnchor: 'middle' },
-                      }}
+                      label={
+                        isMobile
+                          ? undefined
+                          : {
+                              value: 'Current (A) / Voltage (V)',
+                              angle: -90,
+                              position: 'insideLeft',
+                              offset: 15,
+                              style: { textAnchor: 'middle' },
+                            }
+                      }
                     />
                     <YAxis
                       yAxisId="right"
                       orientation="right"
                       tickFormatter={(v: number) => formatChartAxisNumber(v)}
-                      label={{
-                        value: 'Angular Velocity (RPM)',
-                        angle: 90,
-                        position: 'insideRight',
-                        offset: 15,
-                        style: { textAnchor: 'middle' },
-                      }}
+                      label={
+                        isMobile
+                          ? undefined
+                          : {
+                              value: 'Angular Velocity (RPM)',
+                              angle: 90,
+                              position: 'insideRight',
+                              offset: 15,
+                              style: { textAnchor: 'middle' },
+                            }
+                      }
                     />
                     <Tooltip
                       formatter={(value) =>
