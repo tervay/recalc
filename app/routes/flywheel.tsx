@@ -1094,7 +1094,11 @@ export default function Flywheel() {
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis
                       dataKey="timeSeconds"
-                      tickFormatter={(v: number) => formatChartNumber(v)}
+                      type="number"
+                      domain={[0, 'dataMax']}
+                      tickFormatter={(v: number) =>
+                        parseFloat(v.toPrecision(3)).toString()
+                      }
                       label={{
                         value: 'Time (s)',
                         position: 'insideBottom',
