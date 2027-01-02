@@ -69,8 +69,8 @@ test.describe('Linear Mechanism Calculator', () => {
   }
 
   for (const [field, value, exact] of [
-    ['kV', 'V*s/in', false],
-    ['kA', 'V*s^2/in', false],
+    ['kV', 'V·s/in', false],
+    ['kA', 'V·s²/in', false],
     ['kG', 'V', false],
     ['stallLoad', 'kg', false],
     ['timeToGoal', 'min', false],
@@ -147,7 +147,7 @@ test.describe('Linear Mechanism Calculator', () => {
     page,
   }) => {
     await page.getByTestId('selectkV').click();
-    await page.getByRole('option', { name: 'V*s/rotation' }).click();
+    await page.getByRole('option', { name: 'V·s/rotation' }).click();
     await waitForCalc(page);
     expect(
       await page.getByTestId('linear-main').ariaSnapshot(),
@@ -211,7 +211,7 @@ test.describe('Linear Mechanism Calculator', () => {
     await expect(input).toHaveAttribute('aria-invalid', 'true');
     await expect(
       page.getByText(
-        /This custom maximum acceleration is higher than the system can achieve with the current motor, gearing, load, and limits\. Current achievable limit: \d+\.\d+ m\/s(?:\^?2)\./,
+        /This custom maximum acceleration is higher than the system can achieve with the current motor, gearing, load, and limits\. Current achievable limit: \d+\.\d+ m\/s²\./,
       ),
     ).toBeVisible();
   });
@@ -286,7 +286,7 @@ test.describe('Linear cascade rigging', () => {
     await page.waitForLoadState('networkidle');
     await waitForCalc(page);
     await page.getByTestId('selectkA').click();
-    await page.getByRole('option', { name: 'V*s^2/rotation' }).click();
+    await page.getByRole('option', { name: 'V·s²/rotation' }).click();
     return page.getByTestId('kA').textContent();
   }
 

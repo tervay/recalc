@@ -17,6 +17,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '~/components/ui/tooltip';
+import { formatUnit } from '~/lib/formatUnit';
 import { convertAcrossDomains } from '~/lib/math/motorRotations';
 import Measurement from '~/lib/models/Measurement';
 import type { HasStateHook } from '~/lib/types/common';
@@ -150,12 +151,12 @@ export function MeasurementInput({
               className="rounded-l-none"
               data-testid={testId ? `select${testId}` : undefined}
             >
-              <SelectValue placeholder="Theme" />
+              <SelectValue>{formatUnit}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {kinds.map((kind) => (
                 <SelectItem key={kind} value={kind}>
-                  {kind}
+                  {formatUnit(kind)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -274,12 +275,12 @@ export function MeasurementOutput({
             className="rounded-l-none"
             data-testid={testId ? `select${testId}` : undefined}
           >
-            <SelectValue placeholder="Theme" />
+            <SelectValue>{formatUnit}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {kinds.map((kind) => (
               <SelectItem key={kind} value={kind}>
-                {kind}
+                {formatUnit(kind)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -364,12 +365,12 @@ export function MeasurementDisplayOutput({
               )}
               data-testid={testId ? `select${testId}` : undefined}
             >
-              <SelectValue />
+              <SelectValue>{formatUnit}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {kinds.map((kind) => (
                 <SelectItem key={kind} value={kind}>
-                  {kind}
+                  {formatUnit(kind)}
                 </SelectItem>
               ))}
             </SelectContent>

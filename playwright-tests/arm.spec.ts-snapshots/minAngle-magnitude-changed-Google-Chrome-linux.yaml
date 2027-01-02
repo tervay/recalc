@@ -79,12 +79,12 @@
     - text: Supply Current (A)
 - application: Time (s) Current (A) / Voltage (V) Motor Speed (RPM) 0 0.04 0.08 0.12 0.147 -25 0 25 50 75 0 1500 3000 4500 6000
 - text: kV 1.967
-- combobox "kV unit": V*s/rad
+- combobox "kV unit": V·s/rad
 - text: kA 0.011
-- combobox "kA unit": V*s^2/rad
+- combobox "kA unit": V·s²/rad
 - text: kG 0.174
 - combobox "kG unit": V
 - text: Feedback kP 67.482
 - combobox "Feedback kP unit": V/rad
 - text: Feedback kD 1.695
-- combobox "Feedback kD unit": V*s/rad
+- combobox "Feedback kD unit": V·s/rad

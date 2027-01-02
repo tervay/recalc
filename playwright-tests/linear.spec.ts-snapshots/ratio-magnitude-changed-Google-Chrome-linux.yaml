@@ -48,7 +48,7 @@
 - text: Max Acceleration
 - switch "Custom"
 - text: Custom Guessed 7977.112
-- combobox "Guessed unit": in/s2
+- combobox "Guessed unit": in/s²
 - button "LQR Tuning":
   - img
   - heading "LQR Tuning" [level=2]
@@ -77,12 +77,12 @@
     - text: Velocity (in/s)
 - application: Time (s) Velocity (in/s) / Current (A) Position (in) 0 0.35 0.7 1.05 1.2 -80 -40 0 40 80 0 20 40 60 80
 - text: kA 0.007
-- combobox "kA unit": V*s^2/m
+- combobox "kA unit": V·s²/m
 - text: kV 7.743
-- combobox "kV unit": V*s/m
+- combobox "kV unit": V·s/m
 - text: kG 0.072
 - combobox "kG unit": V
 - text: Feedback kP 147.591
 - combobox "Feedback kP unit": V/m
 - text: Feedback kD 0.239
-- combobox "Feedback kD unit": V*s/m
+- combobox "Feedback kD unit": V·s/m
