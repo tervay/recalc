@@ -40,6 +40,7 @@ export default function NumberInput({
 }) {
   const [value, setValue] = stateHook;
   const inputId = useId();
+  const warningId = useId();
   const [proxyValue, setProxyValue] = useState(value.toString());
 
   // Adopt a value that changed elsewhere, but leave the text alone when it
@@ -99,13 +100,14 @@ export default function NumberInput({
           </Tooltip>
         </TooltipProvider>
       )}
-      <div className="flex w-full min-w-0 flex-row items-center gap-1">
+      <div className="flex w-full min-w-0 flex-col gap-1">
         <Input
           type="number"
           min={min}
           id={inputId}
           value={proxyValue}
           aria-invalid={invalid === undefined ? undefined : true}
+          aria-describedby={invalid === undefined ? undefined : warningId}
           data-rejected={invalid === undefined ? undefined : true}
           onChange={(e) => commit(e.target.value)}
           onKeyDown={(e) => {
@@ -122,6 +124,7 @@ export default function NumberInput({
         />
         {invalid !== undefined && (
           <InputWarning
+            id={warningId}
             message={invalid}
             testId={testId ? `${testId}Warning` : 'number-input-warning'}
           />

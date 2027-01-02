@@ -559,17 +559,16 @@ describe('MeasurementInput', () => {
       expect(numberField(LABEL).getAttribute('aria-invalid')).toBe('true');
     });
 
-    it('shows the warning icon with its error message', async () => {
-      const { user } = renderInput({
+    it('shows the error message without any interaction', () => {
+      renderInput({
         value: new Measurement(12, 'in'),
         label: LABEL,
         error: ERROR,
       });
-      const warning = screen.getByTestId('measurement-input-warning');
-
-      await user.hover(warning);
-
-      expect(await screen.findByText(ERROR)).toBeTruthy();
+      expect(screen.getByText(ERROR)).toBeTruthy();
+      expect(
+        screen.getByRole('spinbutton', { name: LABEL, description: ERROR }),
+      ).toBeTruthy();
     });
 
     it('does not mark the input invalid without an error', () => {
@@ -607,8 +606,7 @@ describe('MeasurementInput', () => {
       await user.clear(numberField(LABEL));
       await user.type(numberField(LABEL), '0');
       expect(numberField(LABEL).getAttribute('aria-invalid')).toBe('true');
-      await user.hover(screen.getByTestId('measurement-input-warning'));
-      expect(await screen.findByText(POSITIVE)).toBeTruthy();
+      expect(screen.getByText(POSITIVE)).toBeTruthy();
     });
 
     it('passes a valid value on after a rejected one', async () => {
