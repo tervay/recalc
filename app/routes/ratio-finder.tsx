@@ -324,7 +324,7 @@ export default function RatioFinder() {
               <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                 Target Settings
               </h2>
-              <IOLine>
+              <div className="flex flex-wrap gap-x-4 gap-y-3 *:grow *:basis-48">
                 <RatioInput
                   stateHook={[targetReduction, setTargetReduction]}
                   debounceDelay={300}
@@ -347,7 +347,7 @@ export default function RatioFinder() {
                   )}
                   labelAbove
                 />
-              </IOLine>
+              </div>
             </div>
             <div className="border-t" />
 
