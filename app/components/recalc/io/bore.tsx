@@ -56,6 +56,7 @@ export default function BoreInput({
         }}
       >
         <SelectTrigger
+          aria-label={label}
           className={labelAbove ? 'w-full' : 'w-45'}
           data-testid={testId}
         >

@@ -6,84 +6,84 @@
 - heading "Motors & Electrical" [level=2]
 - text: Motor
 - spinbutton "Motor": "2"
-- combobox: NEO
+- combobox "Motor model": NEO
 - text: Efficiency (%)
 - spinbutton "Efficiency (%)": "85"
 - text: Ratio
 - spinbutton "Ratio": "2"
-- combobox: Reduction
+- combobox "Ratio type": Reduction
 - text: Stator Limit
 - spinbutton "Stator Limit": "50"
-- combobox: A
+- combobox "Stator Limit unit": A
 - text: Supply Limit
 - spinbutton "Supply Limit": "70"
-- combobox: A
+- combobox "Supply Limit unit": A
 - text: Supply Voltage
 - spinbutton "Supply Voltage": "12.6"
-- combobox: V
+- combobox "Supply Voltage unit": V
 - text: Battery Resistance
 - spinbutton "Battery Resistance": "0.03"
-- combobox: Ohm
+- combobox "Battery Resistance unit": Ohm
 - button "LQR Tuning":
   - img
   - heading "LQR Tuning" [level=2]
 - heading "Shooter Wheel" [level=2]
 - text: Type
-- combobox: Single Shooter Wheel + Hood
+- combobox "Type": Single Shooter Wheel + Hood
 - text: Shooter Diameter
 - spinbutton "Shooter Diameter": "4"
-- combobox: in
+- combobox "Shooter Diameter unit": in
 - text: Shooter Target Speed
 - spinbutton "Shooter Target Speed": "2000"
-- combobox: rpm
+- combobox "Shooter Target Speed unit": rpm
 - text: Shooter Weight
 - spinbutton "Shooter Weight": "0.8"
-- combobox: lbs
+- combobox "Shooter Weight unit": lbs
 - text: Max Achievable RPM
 - spinbutton "Max Achievable RPM" [disabled]: "2953"
-- combobox: rpm
+- combobox "Max Achievable RPM unit": rpm
 - text: Custom Shooter MOI
 - spinbutton "Custom Shooter MOI": "3"
-- combobox: in2*lbs
+- combobox "Custom Shooter MOI unit": in2*lbs
 - switch "Use Custom Shooter MOI" [checked]
 - text: Use Custom Shooter MOI
 - heading "Flywheel" [level=2]
 - switch "Enabled" [checked]
 - text: Enabled Flywheel Diameter
 - spinbutton "Flywheel Diameter": "3"
-- combobox: in
+- combobox "Flywheel Diameter unit": in
 - text: Flywheel Weight
 - spinbutton "Flywheel Weight": "1"
-- combobox: lbs
+- combobox "Flywheel Weight unit": lbs
 - text: Flywheel to Shooter Ratio
 - spinbutton "Flywheel to Shooter Ratio": "2"
-- combobox: Reduction
+- combobox "Flywheel to Shooter Ratio type": Reduction
 - text: Custom Flywheel MOI
 - spinbutton "Custom Flywheel MOI": "2"
-- combobox: in2*lbs
+- combobox "Custom Flywheel MOI unit": in2*lbs
 - switch "Use Custom Flywheel MOI" [checked]
 - text: Use Custom Flywheel MOI
 - heading "Projectile" [level=2]
 - text: Projectile Diameter
 - spinbutton "Projectile Diameter": "5"
-- combobox: in
+- combobox "Projectile Diameter unit": in
 - text: Projectile Weight
 - spinbutton "Projectile Weight": "0.5"
-- combobox: lbs
+- combobox "Projectile Weight unit": lbs
 - text: Ball Initial Velocity
 - spinbutton "Ball Initial Velocity": "0"
-- combobox: ft/s
+- combobox "Ball Initial Velocity unit": ft/s
 - text: Ball Initial Spin
 - spinbutton "Ball Initial Spin": "0"
-- combobox: rpm
+- combobox "Ball Initial Spin unit": rpm
 - text: Ball MOI
 - spinbutton "Ball MOI" [disabled]: "1.250"
-- combobox: in2*lbs
+- combobox "Ball MOI unit": in2*lbs
 - switch "Use Custom Ball MOI"
 - text: Use Custom Ball MOI Spinup Time 0.066
-- combobox: s
+- combobox "Spinup Time unit": s
 - text: Recovery Time 0.011
-- combobox: s
+- combobox "Recovery Time unit": s
 - heading "Simulation" [level=2]
 - list:
   - listitem:
@@ -100,21 +100,21 @@
     - text: Supply Current (A)
 - application: Time (s) Current (A) / Voltage (V) Angular Velocity (RPM) 0.00 0.01 0.01 0.02 0.02 0.03 0.03 0.04 0.04 0.05 0.05 0.06 0.06 0.07 0.07 0 25 50 75 100 0 550 1100 1650 2200
 - text: kV 0.038
-- combobox: V*s/rad
+- combobox "kV unit": V*s/rad
 - text: kA 0.001
-- combobox: V*s^2/rad
+- combobox "kA unit": V*s^2/rad
 - text: Effective MOI 0.875
-- combobox: in2*lbs
+- combobox "Effective MOI unit": in2*lbs
 - text: Feedback kP 0.0827
-- combobox: V*s/rad
+- combobox "Feedback kP unit": V*s/rad
 - heading "Shot Analysis" [level=2]
 - text: Ball Exit Velocity 14.544
-- combobox: ft/s
+- combobox "Ball Exit Velocity unit": ft/s
 - text: Ball Spin Rate 667
-- combobox: rpm
+- combobox "Ball Spin Rate unit": rpm
 - text: Energy to Ball 3.120
-- combobox: J
+- combobox "Energy to Ball unit": J
 - text: Speed Drop 333
-- combobox: rpm
+- combobox "Speed Drop unit": rpm
 - text: Post-Shot Speed 1667
-- combobox: rpm
+- combobox "Post-Shot Speed unit": rpm

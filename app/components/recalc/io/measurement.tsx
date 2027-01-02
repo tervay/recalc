@@ -166,6 +166,7 @@ export function MeasurementInput({
             }}
           >
             <SelectTrigger
+              aria-label={`${label} unit`}
               className="rounded-l-none"
               data-testid={testId ? `select${testId}` : undefined}
             >
@@ -309,6 +310,7 @@ export function MeasurementOutput({
           }}
         >
           <SelectTrigger
+            aria-label={`${label} unit`}
             className="rounded-l-none"
             data-testid={testId ? `select${testId}` : undefined}
           >
@@ -395,6 +397,7 @@ export function MeasurementDisplayOutput({
             }}
           >
             <SelectTrigger
+              aria-label={`${label} unit`}
               className={cn(
                 'h-auto w-auto border-none bg-transparent p-0 text-muted-foreground shadow-none focus-visible:ring-0 dark:bg-transparent dark:hover:bg-transparent',
                 compact ? 'text-xs' : 'text-sm',

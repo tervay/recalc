@@ -6,31 +6,31 @@
 - heading "Motor & Gearing" [level=2]
 - text: Motor
 - spinbutton "Motor": "2"
-- combobox: Kraken X60 (FOC)
+- combobox "Motor model": Kraken X60 (FOC)
 - text: Ratio
 - spinbutton "Ratio": "1.5"
-- combobox: Reduction
+- combobox "Ratio type": Reduction
 - heading "Roller" [level=2]
 - button "Roller Diameter"
 - spinbutton "Roller Diameter": "2"
-- combobox: in
+- combobox "Roller Diameter unit": in
 - button "Travel Distance"
 - spinbutton "Travel Distance": "15"
-- combobox: in
+- combobox "Travel Distance unit": in
 - button "Stator Current Limit"
 - spinbutton "Stator Current Limit": "30"
-- combobox: A
+- combobox "Stator Current Limit unit": A
 - heading "Reverse Calculation" [level=2]
 - text: Quick set from a swerve module Drive Motor
-- combobox: Kraken X60
+- combobox "Drive Motor": Kraken X60
 - text: Module
-- combobox: MK5n
+- combobox "Module": MK5n
 - button "R1 15.1 ft/s"
 - button "R2 17.6 ft/s"
 - button "R3 20.1 ft/s"
 - button "Drivetrain Speed"
 - spinbutton "Drivetrain Speed": "17.6"
-- combobox: ft/s
+- combobox "Drivetrain Speed unit": ft/s
 - heading "Recommended Ratios per Motor" [level=2]
 - paragraph: The recommended ratio is the ratio at which the rollers will spin at twice the drivetrain speed.
 - text: Motor Ratio Stall Torque Thrifty Pulsar 1.86 1.69 N*m
@@ -77,10 +77,10 @@
 - button "Set"
 - button "Linear Speed"
 - spinbutton "Linear Speed" [disabled]: "33.6"
-- combobox: ft/s
+- combobox "Linear Speed unit": ft/s
 - button "Time to Goal"
 - spinbutton "Time to Goal" [disabled]: "0.04"
-- combobox: s
+- combobox "Time to Goal unit": s
 - text: Bore
 - group "Filter wheels by bore":
   - button "1.125\" Round"

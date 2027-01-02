@@ -13,33 +13,33 @@
   - button "RT25 (0.25in)"
 - text: Pitch
 - spinbutton "Pitch": "5"
-- combobox: mm
+- combobox "Pitch unit": mm
 - text: Tooth Increment
 - spinbutton "Tooth Increment": "5"
 - text: Target Center
 - spinbutton "Target Center": "5"
-- combobox: in
+- combobox "Target Center unit": in
 - text: Extra Center
 - spinbutton "Extra Center": "0"
-- combobox: mm
+- combobox "Extra Center unit": mm
 - text: Pulley 1 Teeth
 - spinbutton "Teeth": "20"
 - text: Pitch Diameter 1.253
-- combobox: in
+- combobox "Pitch Diameter unit": in
 - text: Pulley 2 Teeth
 - spinbutton "Teeth": "24"
 - text: Pitch Diameter 1.504
-- combobox: in
+- combobox "Pitch Diameter unit": in
 - text: Smaller Belt
 - button "Copy Onshape"
 - button "About Onshape export":
   - img
 - text: Belt Teeth 70 Center Distance 4.723
-- combobox: in
+- combobox "Center Distance unit": in
 - text: P1 Teeth in Mesh 9 P2 Teeth in Mesh 12 Pulley Clearance 3.344
-- combobox: in
+- combobox "Pulley Clearance unit": in
 - text: Error -0.277
-- combobox: in
+- combobox "Error unit": in
 - text: Larger Belt
 - img
 - text: Suggested
@@ -47,11 +47,11 @@
 - button "About Onshape export":
   - img
 - text: Belt Teeth 75 Center Distance 5.215
-- combobox: in
+- combobox "Center Distance unit": in
 - text: P1 Teeth in Mesh 9 P2 Teeth in Mesh 12 Pulley Clearance 3.837
-- combobox: in
+- combobox "Pulley Clearance unit": in
 - text: Error 0.215
-- combobox: in
+- combobox "Error unit": in
 - table:
   - rowgroup:
     - row "Matching COTS Pulleys24 In stock only":

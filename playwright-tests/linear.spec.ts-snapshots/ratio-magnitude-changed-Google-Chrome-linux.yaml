@@ -7,57 +7,57 @@
 - switch "Cascade"
 - text: Cascade Motor
 - spinbutton "Motor": "1"
-- combobox: Kraken X60 (FOC)
+- combobox "Motor model": Kraken X60 (FOC)
 - button "Efficiency %"
 - spinbutton "Efficiency %": "100"
 - text: Ratio
 - spinbutton "Ratio": "5"
-- combobox: Reduction
+- combobox "Ratio type": Reduction
 - text: Spool
-- combobox: Custom Diameter
+- combobox "Spool": Custom Diameter
 - button "Spool Diameter"
 - spinbutton "Spool Diameter": "1"
-- combobox: in
+- combobox "Spool Diameter unit": in
 - heading "Load & Travel" [level=2]
 - text: Load
 - spinbutton "Load": "5"
-- combobox: lbs
+- combobox "Load unit": lbs
 - text: Angle
 - spinbutton "Angle": "90"
-- combobox: deg
+- combobox "Angle unit": deg
 - button "Travel Distance"
 - spinbutton "Travel Distance": "60"
-- combobox: in
+- combobox "Travel Distance unit": in
 - heading "Limits" [level=2]
 - button "Stator Limit"
 - spinbutton "Stator Limit": "80"
-- combobox: A
+- combobox "Stator Limit unit": A
 - button "Supply Limit"
 - spinbutton "Supply Limit": "60"
-- combobox: A
+- combobox "Supply Limit unit": A
 - button "Supply Voltage"
 - spinbutton "Supply Voltage": "12"
-- combobox: V
+- combobox "Supply Voltage unit": V
 - button "Battery Resistance"
 - spinbutton "Battery Resistance": "0.015"
-- combobox: Ohm
+- combobox "Battery Resistance unit": Ohm
 - text: Max Velocity
 - switch "Custom"
 - text: Custom Guessed 54.184
-- combobox: in/s
+- combobox "Guessed unit": in/s
 - text: Max Acceleration
 - switch "Custom"
 - text: Custom Guessed 7977.112
-- combobox: in/s2
+- combobox "Guessed unit": in/s2
 - button "LQR Tuning":
   - img
   - heading "LQR Tuning" [level=2]
 - text: Time to Goal 1.101
-- combobox: s
+- combobox "Time to Goal unit": s
 - text: Stall Load 134.133
-- combobox: lbs
+- combobox "Stall Load unit": lbs
 - text: End Error -0.009
-- combobox: in
+- combobox "End Error unit": in
 - heading "Simulation" [level=2]
 - list:
   - listitem:
@@ -77,12 +77,12 @@
     - text: Velocity (in/s)
 - application: Time (s) Velocity (in/s) / Current (A) Position (in) 0.0511 0.15 0.24 0.33 0.42 0.5 0.58 0.67 0.76 0.85 0.94 1 1.06 1.13 1.2 -80 -40 0 40 80 0 20 40 60 80
 - text: kA 0.007
-- combobox: V*s^2/m
+- combobox "kA unit": V*s^2/m
 - text: kV 7.743
-- combobox: V*s/m
+- combobox "kV unit": V*s/m
 - text: kG 0.072
-- combobox: V
+- combobox "kG unit": V
 - text: Feedback kP 147.591
-- combobox: V/m
+- combobox "Feedback kP unit": V/m
 - text: Feedback kD 0.239
-- combobox: V*s/m
+- combobox "Feedback kD unit": V*s/m

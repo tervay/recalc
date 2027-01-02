@@ -94,6 +94,7 @@ export function MotorNameSelect({
         }}
       >
         <SelectTrigger
+          aria-label={label ?? 'Motor'}
           className={resolvedTriggerClassName}
           data-testid={testId}
         >
@@ -172,6 +173,7 @@ export function MotorInput({
           }}
         >
           <SelectTrigger
+            aria-label="Motor model"
             className="rounded-l-none"
             data-testid={testId ? `select${testId}` : undefined}
           >

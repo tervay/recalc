@@ -12,31 +12,31 @@
   - button "8mm"
 - text: Pitch
 - spinbutton "Pitch": "0.25"
-- combobox: in
+- combobox "Pitch unit": in
 - text: Desired Center
 - spinbutton "Desired Center": "5"
-- combobox: in
+- combobox "Desired Center unit": in
 - text: Extra Center
 - spinbutton "Extra Center": "0"
-- combobox: in
+- combobox "Extra Center unit": in
 - text: Sprocket 1 Teeth
 - spinbutton "Teeth": "16"
 - text: Pitch Diameter 1.281
-- combobox: in
+- combobox "Pitch Diameter unit": in
 - text: Sprocket 2 Teeth
 - spinbutton "Teeth": "60"
 - text: Pitch Diameter 4.777
-- combobox: in
+- combobox "Pitch Diameter unit": in
 - text: Smaller Chain
 - img
 - text: Suggested Chain Links 80 Center Distance 4.940
-- combobox: in
+- combobox "Center Distance unit": in
 - text: Error -0.060
-- combobox: in
+- combobox "Error unit": in
 - text: Larger Chain Chain Links 82 Center Distance 5.206
-- combobox: in
+- combobox "Center Distance unit": in
 - text: Error 0.206
-- combobox: in
+- combobox "Error unit": in
 - table:
   - rowgroup:
     - row "Matching COTS Sprockets In stock only":

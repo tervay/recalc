@@ -96,6 +96,7 @@ export function RatioInput({
           }}
         >
           <SelectTrigger
+            aria-label={`${label} type`}
             className="rounded-l-none"
             data-testid={testId ? `select${testId}` : undefined}
           >

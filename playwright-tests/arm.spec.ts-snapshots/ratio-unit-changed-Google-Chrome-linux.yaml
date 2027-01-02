@@ -6,46 +6,46 @@
 - heading "Motor & Gearing" [level=2]
 - text: Motor
 - spinbutton "Motor": "1"
-- combobox: Kraken X60 (FOC)
+- combobox "Motor model": Kraken X60 (FOC)
 - text: Ratio
 - spinbutton "Ratio": "100"
-- combobox: Step-up
+- combobox "Ratio type": Step-up
 - heading "Arm Geometry" [level=2]
 - button "Arm Length"
 - spinbutton "Arm Length": "24"
-- combobox: in
+- combobox "Arm Length unit": in
 - button "Load"
 - spinbutton "Load": "5"
-- combobox: lbs
+- combobox "Load unit": lbs
 - button "Min Angle"
 - spinbutton "Min Angle": "0"
-- combobox: deg
+- combobox "Min Angle unit": deg
 - button "Max Angle"
 - spinbutton "Max Angle": "90"
-- combobox: deg
+- combobox "Max Angle unit": deg
 - heading "Limits" [level=2]
 - button "Stator Limit"
 - spinbutton "Stator Limit": "80"
-- combobox: A
+- combobox "Stator Limit unit": A
 - button "Supply Limit"
 - spinbutton "Supply Limit": "60"
-- combobox: A
+- combobox "Supply Limit unit": A
 - button "Stator Voltage"
 - spinbutton "Stator Voltage": "12"
-- combobox: V
+- combobox "Stator Voltage unit": V
 - button "Supply Voltage"
 - spinbutton "Supply Voltage": "12"
-- combobox: V
+- combobox "Supply Voltage unit": V
 - button "Efficiency"
 - spinbutton "Efficiency": "100"
 - button "Battery Resistance"
 - spinbutton "Battery Resistance": "0.015"
-- combobox: Ohm
+- combobox "Battery Resistance unit": Ohm
 - button "LQR Tuning":
   - img
   - heading "LQR Tuning" [level=2]
 - text: Time to Goal (Up) Not reached Time to Goal (Down) 1.984
-- combobox: s
+- combobox "Time to Goal (Down) unit": s
 - alert:
   - img
   - text: Goal not reached The arm could not reach its goal angle within 3 seconds. Try increasing current limits, changing the ratio, or adding more motors.
@@ -80,12 +80,12 @@
     - text: Supply Current (A)
 - application: Time (s) Current (A) / Voltage (V) Motor Speed (RPM) 0.041 0.211 0.381 0.551 0.721 0.891 1 1.1 1.2 1.3 1.4 1.5 1.6 1.71 1.85 1.98 0 20 40 60 80 0 0.15 0.3 0.45 0.6
 - text: kV 0.000
-- combobox: V*s/rad
+- combobox "kV unit": V*s/rad
 - text: kA 108.028
-- combobox: V*s^2/rad
+- combobox "kA unit": V*s^2/rad
 - text: kG 1737.857
-- combobox: V
+- combobox "kG unit": V
 - text: Feedback kP 342.473
-- combobox: V/rad
+- combobox "Feedback kP unit": V/rad
 - text: Feedback kD 272.556
-- combobox: V*s/rad
+- combobox "Feedback kD unit": V*s/rad
