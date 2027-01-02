@@ -190,8 +190,10 @@ describe('NumberInput', () => {
       await user.clear(numberField(LABEL));
       await user.type(numberField(LABEL), '0');
       expect(numberField(LABEL).getAttribute('aria-invalid')).toBe('true');
-      await user.hover(screen.getByTestId('number-input-warning'));
-      expect(await screen.findByText(POSITIVE)).toBeTruthy();
+      expect(
+        screen.getByRole('spinbutton', { name: LABEL, description: POSITIVE }),
+      ).toBeTruthy();
+      expect(screen.getByText(POSITIVE)).toBeTruthy();
     });
 
     it('passes a valid value on after a rejected one', async () => {

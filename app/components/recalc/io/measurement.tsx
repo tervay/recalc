@@ -61,6 +61,7 @@ export function MeasurementInput({
 }) {
   const [meas, setMeas] = stateHook;
   const inputId = useId();
+  const warningId = useId();
 
   const kinds = useMemo(
     () => units ?? Measurement.choices(meas),
@@ -128,6 +129,7 @@ export function MeasurementInput({
   const errorEl =
     shownError === undefined ? null : (
       <InputWarning
+        id={warningId}
         message={shownError}
         testId={testId ? `${testId}Warning` : 'measurement-input-warning'}
       />
@@ -136,8 +138,8 @@ export function MeasurementInput({
   return (
     <div className={labelAbove ? 'flex flex-col' : 'flex flex-row'}>
       {labelEl}
-      <div className="flex w-full min-w-0 flex-row items-center gap-1">
-        <div className="flex min-w-0 flex-1 flex-row">
+      <div className="flex w-full min-w-0 flex-col gap-1">
+        <div className="flex flex-row">
           <Input
             type="number"
             id={inputId}
@@ -153,6 +155,7 @@ export function MeasurementInput({
             className="rounded-r-none disabled:bg-muted disabled:text-foreground"
             disabled={disabled?.()}
             aria-invalid={shownError === undefined ? undefined : true}
+            aria-describedby={shownError === undefined ? undefined : warningId}
             data-rejected={invalid === undefined ? undefined : true}
             data-testid={testId}
           />

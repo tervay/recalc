@@ -1,37 +1,20 @@
-import TriangleAlertIcon from '~icons/lucide/triangle-alert';
-
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '~/components/ui/tooltip';
-
-/** The warning icon beside an input, with the reason in its tooltip. */
+/**
+ * Why an input's value is not allowed, shown under the field. Plain text rather
+ * than a tooltip, because tooltips never open on touch screens.
+ */
 export function InputWarning({
+  id,
   message,
   testId,
 }: {
+  /** Point the input's `aria-describedby` here. */
+  id: string;
   message: string;
   testId: string;
 }) {
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <button
-              type="button"
-              aria-label={message}
-              className="shrink-0 text-destructive"
-              data-testid={testId}
-            >
-              <TriangleAlertIcon className="size-4" />
-            </button>
-          }
-        />
-        <TooltipContent>{message}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <p id={id} className="text-xs text-destructive" data-testid={testId}>
+      {message}
+    </p>
   );
 }

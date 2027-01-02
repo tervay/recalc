@@ -194,7 +194,6 @@ test.describe('Linear Mechanism Calculator', () => {
     await input.fill('1000000');
 
     await expect(input).toHaveAttribute('aria-invalid', 'true');
-    await page.getByTestId('maxVelocityWarning').hover();
     await expect(
       page.getByText(
         /This custom maximum velocity is higher than the system can achieve with the current motor, gearing, load, and limits\. Current achievable limit: \d+\.\d+ rotation\/s\./,
@@ -210,7 +209,6 @@ test.describe('Linear Mechanism Calculator', () => {
     await input.fill('1000000');
 
     await expect(input).toHaveAttribute('aria-invalid', 'true');
-    await page.getByTestId('maxAccelerationWarning').hover();
     await expect(
       page.getByText(
         /This custom maximum acceleration is higher than the system can achieve with the current motor, gearing, load, and limits\. Current achievable limit: \d+\.\d+ m\/s(?:\^?2)\./,
