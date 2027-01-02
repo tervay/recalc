@@ -222,11 +222,11 @@ export function ProductTable<P extends Product>({
                         ) : (
                           <Link
                             to={url}
-                            className={
-                              compact
-                                ? undefined
-                                : 'text-primary underline-offset-4 hover:underline'
-                            }
+                            className={cn(
+                              'min-w-0 wrap-anywhere whitespace-normal',
+                              !compact &&
+                                'text-primary underline-offset-4 hover:underline',
+                            )}
                           >
                             {productName(product)}
                           </Link>
