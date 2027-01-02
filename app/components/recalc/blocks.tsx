@@ -11,7 +11,7 @@ export default function IOLine({
   return (
     <div
       className={cn(
-        'flex flex-row flex-wrap gap-x-4 *:flex-1 md:flex-nowrap',
+        'flex flex-row flex-wrap gap-x-4 gap-y-3 *:flex-1 md:flex-nowrap',
         className,
       )}
     >
