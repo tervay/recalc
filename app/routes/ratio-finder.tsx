@@ -9,6 +9,7 @@ import BoreMultiInput from '~/components/recalc/io/boreMulti';
 import CheckboxBooleanInput from '~/components/recalc/io/checkboxBoolean';
 import NumberInput from '~/components/recalc/io/number';
 import { RatioInput } from '~/components/recalc/io/ratio';
+import { Results } from '~/components/recalc/results';
 import { Checkbox } from '~/components/ui/checkbox';
 import { Label } from '~/components/ui/label';
 import { Spinner } from '~/components/ui/spinner';
@@ -257,9 +258,12 @@ export default function RatioFinder() {
     startingBores,
     filters,
   ];
-  const { data: findResult, isLoading: loading } = useWorkerSimulation(
-    JSON.stringify(findGearboxesArgs),
-    async () => getWorker().findGearboxes(...findGearboxesArgs),
+  const {
+    data: findResult,
+    isLoading: loading,
+    isStale,
+  } = useWorkerSimulation(JSON.stringify(findGearboxesArgs), async () =>
+    getWorker().findGearboxes(...findGearboxesArgs),
   );
 
   const solutions = findResult?.solutions ?? EMPTY_SOLUTIONS;
@@ -584,22 +588,32 @@ export default function RatioFinder() {
 
         <div className="flex min-w-75 flex-1 flex-col gap-x-4 gap-y-2">
           <Divider>
-            {loading ? <Spinner /> : <>{count} Solutions Found</>}
+            {loading ? (
+              <Spinner />
+            ) : (
+              <>
+                {count} {count === 1 ? 'Solution' : 'Solutions'} Found
+              </>
+            )}
           </Divider>
-          {autoExpandedToThreeStage && (
-            <div
-              className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
-              data-testid="three-stage-notice"
-            >
-              No one or two-stage gearbox reaches this ratio with the current
-              filters — showing three-stage options.
-            </div>
-          )}
-          {solutions.length === 0 ? (
-            <div className="text-muted-foreground">No solutions found</div>
-          ) : (
-            <GearboxList gearboxes={solutions} />
-          )}
+          <Results updating={isStale} className="flex flex-col gap-y-2">
+            {autoExpandedToThreeStage && (
+              <div
+                className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
+                data-testid="three-stage-notice"
+              >
+                No one or two-stage gearbox reaches this ratio with the current
+                filters — showing three-stage options.
+              </div>
+            )}
+            {solutions.length === 0 ? (
+              <div className="text-muted-foreground">
+                {loading ? 'Searching for solutions…' : 'No solutions found'}
+              </div>
+            ) : (
+              <GearboxList gearboxes={solutions} />
+            )}
+          </Results>
         </div>
       </div>
     </div>
