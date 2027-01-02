@@ -27,6 +27,7 @@ export default function NumberInput({
   tooltip,
   testId,
   labelAbove,
+  hideLabel,
   min,
   validate,
 }: HasStateHook<number> & {
@@ -34,6 +35,8 @@ export default function NumberInput({
   tooltip?: string;
   testId?: string;
   labelAbove?: boolean;
+  /** Keeps the label for screen readers only, when a heading already shows it. */
+  hideLabel?: boolean;
   min?: number;
   /** Returns why a value is not allowed; such a value never reaches the setter. */
   validate?: (value: number) => string | undefined;
@@ -73,11 +76,12 @@ export default function NumberInput({
       {tooltip === undefined ? (
         <Label
           htmlFor={inputId}
-          className={
+          className={cn(
             labelAbove
               ? 'mb-1 text-xs text-muted-foreground'
-              : 'mr-2 text-nowrap'
-          }
+              : 'mr-2 text-nowrap',
+            hideLabel && 'sr-only',
+          )}
         >
           {label}
         </Label>

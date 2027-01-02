@@ -4,17 +4,19 @@
   - img
   - text: Copy Link
 - paragraph: Stages
-- text: Stage Driving Driven Ratio 1
-- spinbutton: "18"
-- spinbutton: "40"
+- text: Stage Driving Driven Ratio 1 Stage 1 driving teeth
+- spinbutton "Stage 1 driving teeth": "18"
+- text: Stage 1 driven teeth
+- spinbutton "Stage 1 driven teeth": "40"
 - text: 2.22:1
-- button:
+- button "Remove stage 1":
   - img
-- text: "2"
-- spinbutton: "24"
-- spinbutton: "48"
+- text: 2 Stage 2 driving teeth
+- spinbutton "Stage 2 driving teeth": "24"
+- text: Stage 2 driven teeth
+- spinbutton "Stage 2 driven teeth": "48"
 - text: 2.00:1
-- button:
+- button "Remove stage 2":
   - img
 - button "Add Stage":
   - img
