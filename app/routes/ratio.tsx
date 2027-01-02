@@ -154,33 +154,35 @@ export default function Ratio() {
             <SectionLabel>Stages</SectionLabel>
           </div>
 
-          {/* Column headers */}
-          <div className="mb-1 grid grid-cols-[auto_1fr_1fr_5rem_2.25rem] items-center gap-2 px-1">
-            <span className="text-xs text-muted-foreground">Stage</span>
-            <span className="text-xs text-muted-foreground">Driving</span>
-            <span className="text-xs text-muted-foreground">Driven</span>
-            <span className="text-right text-xs text-muted-foreground">
-              Ratio
-            </span>
-            <div />
-          </div>
+          {/* Rows share this grid, so the headers line up with their columns. */}
+          <div className="grid grid-cols-[auto_1fr_1fr_5rem_2.25rem] gap-x-2">
+            <div className="col-span-full mb-1 grid grid-cols-subgrid items-center">
+              <span className="text-xs text-muted-foreground">Stage</span>
+              <span className="text-xs text-muted-foreground">Driving</span>
+              <span className="text-xs text-muted-foreground">Driven</span>
+              <span className="text-right text-xs text-muted-foreground">
+                Ratio
+              </span>
+              <div />
+            </div>
 
-          <div className="flex flex-col divide-y">
-            {ratioPairsWithIds.map((item, index) => (
-              <RatioPairRow
-                key={item.id}
-                id={item.id}
-                index={index}
-                driving={item.pair[0]}
-                driven={item.pair[1]}
-                onUpdate={updatePair}
-                onRemove={removeStage}
-                canRemove={ratioPairsWithIds.length > 1}
-                drivingTestId={`driving${index}`}
-                drivenTestId={`driven${index}`}
-                removeTestId={`removeStage${index}`}
-              />
-            ))}
+            <div className="col-span-full grid grid-cols-subgrid divide-y">
+              {ratioPairsWithIds.map((item, index) => (
+                <RatioPairRow
+                  key={item.id}
+                  id={item.id}
+                  index={index}
+                  driving={item.pair[0]}
+                  driven={item.pair[1]}
+                  onUpdate={updatePair}
+                  onRemove={removeStage}
+                  canRemove={ratioPairsWithIds.length > 1}
+                  drivingTestId={`driving${index}`}
+                  drivenTestId={`driven${index}`}
+                  removeTestId={`removeStage${index}`}
+                />
+              ))}
+            </div>
           </div>
 
           <div className="mt-3 border-t pt-3">
@@ -295,7 +297,7 @@ function RatioPairRow({
   const stageRatioLabel = formatStageRatioLabel(driving, driven);
 
   return (
-    <div className="grid grid-cols-[auto_1fr_1fr_5rem_2.25rem] items-center gap-2 py-2">
+    <div className="col-span-full grid grid-cols-subgrid items-center py-2">
       <span className="text-sm text-muted-foreground">{index + 1}</span>
       <div>
         <NumberInput
