@@ -386,3 +386,16 @@ test.describe('Belt Calculator overlapping smaller belt', () => {
     ).toContainText('Suggested');
   });
 });
+
+test('copying to Onshape does not resize the button', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-write']);
+  await page.goto('/belts');
+  const button = page.getByTestId('smallerCopyOnshape');
+  await expect(button).toBeVisible();
+  const before = await button.boundingBox();
+
+  await button.click();
+  await expect(button).toContainText('Copied!');
+
+  expect(await button.boundingBox()).toEqual(before);
+});

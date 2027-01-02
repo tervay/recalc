@@ -176,7 +176,13 @@ function CopyOnshapeButton({
         title={expression}
         data-testid={`${testPrefix}CopyOnshape`}
       >
-        {copied ? 'Copied!' : 'Copy Onshape'}
+        {/* The hidden copy holds the width, so the button never shrinks. */}
+        <span className="inline-grid *:col-start-1 *:row-start-1">
+          <span className="invisible" aria-hidden>
+            Copy Onshape
+          </span>
+          <span>{copied ? 'Copied!' : 'Copy Onshape'}</span>
+        </span>
       </Button>
       <Popover>
         <PopoverTrigger
