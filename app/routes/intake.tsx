@@ -226,7 +226,7 @@ export default function Intake() {
                             : 'border-transparent',
                         )}
                       >
-                        <span className="flex-1 truncate font-medium">
+                        <span className="min-w-0 flex-1 font-medium">
                           {rts.motor.identifier}
                         </span>
                         <span
@@ -267,7 +267,7 @@ export default function Intake() {
           </section>
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-y-2">
+        <div className="flex min-w-75 flex-1 flex-col gap-y-2">
           <StaleResultsNotice />
           <Results className="flex flex-col gap-y-2">
             <IOLine>
