@@ -257,6 +257,7 @@ export default function Motors() {
                     size="icon"
                     onClick={() => setSelectedMotorB('')}
                     data-testid="removeMotorB"
+                    aria-label="Remove comparison motor"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>

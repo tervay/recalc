@@ -10,6 +10,8 @@ const ROUTES = [
   '/intake',
   '/linear',
   '/motors',
+  '/motors?motorB=NEO',
+  '/ratio',
   '/ratio-finder',
 ];
 

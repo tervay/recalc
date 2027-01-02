@@ -300,7 +300,8 @@ function RatioPairRow({
       <div>
         <NumberInput
           stateHook={[driving, setDrivingValue]}
-          label=""
+          label={`Stage ${index + 1} driving teeth`}
+          hideLabel
           testId={drivingTestId}
           validate={validateTeeth}
         />
@@ -308,7 +309,8 @@ function RatioPairRow({
       <div>
         <NumberInput
           stateHook={[driven, setDrivenValue]}
-          label=""
+          label={`Stage ${index + 1} driven teeth`}
+          hideLabel
           testId={drivenTestId}
           validate={validateTeeth}
         />
@@ -323,6 +325,7 @@ function RatioPairRow({
         disabled={!canRemove}
         className="h-9 w-9"
         data-testid={removeTestId}
+        aria-label={`Remove stage ${index + 1}`}
       >
         <Trash2 className="h-4 w-4" />
       </Button>
