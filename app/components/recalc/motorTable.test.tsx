@@ -130,6 +130,12 @@ function setCurrentDraw(amps: string) {
   });
 }
 
+it('rounds free speeds to whole rpm', () => {
+  renderMotorTable();
+  const speed = within(rowFor('V5 Smart Motor (Red)')).getAllByRole('cell')[1];
+  expect(speed.textContent).toBe('121 rpm');
+});
+
 function clickHeader(name: string) {
   fireEvent.click(screen.getByRole('button', { name }));
 }

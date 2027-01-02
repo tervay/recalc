@@ -245,13 +245,15 @@ export default function Motors() {
 
               {hasMotorB ? (
                 <div className="flex flex-row items-end gap-2">
-                  <MotorNameSelect
-                    stateHook={[selectedMotorB, setSelectedMotorB]}
-                    label={motorsCalculator.fields.motorB.label}
-                    testId="motorB"
-                    labelAbove
-                    triggerClassName="w-full"
-                  />
+                  <div className="flex-1">
+                    <MotorNameSelect
+                      stateHook={[selectedMotorB, setSelectedMotorB]}
+                      label={motorsCalculator.fields.motorB.label}
+                      testId="motorB"
+                      labelAbove
+                      triggerClassName="w-full"
+                    />
+                  </div>
                   <Button
                     variant="ghost"
                     size="icon"
@@ -412,7 +414,8 @@ export default function Motors() {
                   yAxisId="efficiency"
                   orientation="right"
                   domain={[0, 100]}
-                  width={40}
+                  // Wide enough to keep the title clear of the tick labels.
+                  width={isMobile ? 40 : 60}
                   tickFormatter={(v: number) => `${v}%`}
                   label={
                     isMobile

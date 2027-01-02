@@ -133,7 +133,9 @@ export default function MotorTable() {
           const speed = row.original.motorSpecs.freeSpeed;
           return (
             <div className="text-right text-sm tabular-nums">
-              {speed.to('rpm').scalar.toLocaleString()}{' '}
+              {speed.to('rpm').scalar.toLocaleString(undefined, {
+                maximumFractionDigits: 0,
+              })}{' '}
               <span className="text-muted-foreground">
                 {speed.to('rpm').units()}
               </span>
