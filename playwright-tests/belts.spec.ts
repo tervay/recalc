@@ -377,7 +377,7 @@ test.describe('Belt Calculator overlapping smaller belt', () => {
   });
 
   test('offers no smaller belt', async ({ page }) => {
-    await expect(page.getByTestId('smallerBeltTeeth')).toHaveText('0');
+    await expect(page.getByTestId('smallerNoFit')).toContainText('too short');
   });
 
   test('suggests the larger belt', async ({ page }) => {

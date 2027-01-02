@@ -30,20 +30,10 @@
 - spinbutton "Teeth": "24"
 - text: Pitch Diameter 38.197
 - combobox: in
-- text: Smaller Belt Belt Teeth 0 Center Distance 0.000
-- combobox: in
-- text: P1 Teeth in Mesh 0 P2 Teeth in Mesh 0 Pulley Clearance 0.000
-- combobox: in
-- text: Error 0.000
-- combobox: in
+- text: Smaller Belt
+- paragraph: These pulleys overlap at this center distance. They need at least 31.831 in.
 - text: Larger Belt
-- img
-- text: Suggested Belt Teeth 0 Center Distance 0.000
-- combobox: in
-- text: P1 Teeth in Mesh 0 P2 Teeth in Mesh 0 Pulley Clearance 0.000
-- combobox: in
-- text: Error 0.000
-- combobox: in
+- paragraph: These pulleys overlap at this center distance. They need at least 31.831 in.
 - table:
   - rowgroup:
     - row "Matching COTS Pulleys0 In stock only":
