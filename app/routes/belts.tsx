@@ -14,6 +14,7 @@ import NumberInput, {
   NumberDisplayOutput,
 } from '~/components/recalc/io/number';
 import { PulleyTable } from '~/components/recalc/pulleyTable';
+import { Results, StaleResultsNotice } from '~/components/recalc/results';
 import { Button } from '~/components/ui/button';
 import { ButtonGroup } from '~/components/ui/button-group';
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
@@ -452,11 +453,13 @@ export default function Belts() {
                   {...fieldProps(beltsCalculator, 'p1Teeth')}
                   labelAbove
                 />
-                <MeasurementDisplayOutput
-                  state={p1PitchDiameter}
-                  {...outputProps(beltsCalculator, 'pitchDiameter')}
-                  testId="p1PitchDiameter"
-                />
+                <Results>
+                  <MeasurementDisplayOutput
+                    state={p1PitchDiameter}
+                    {...outputProps(beltsCalculator, 'pitchDiameter')}
+                    testId="p1PitchDiameter"
+                  />
+                </Results>
               </CardContent>
             </Card>
 
@@ -472,65 +475,72 @@ export default function Belts() {
                   {...fieldProps(beltsCalculator, 'p2Teeth')}
                   labelAbove
                 />
-                <MeasurementDisplayOutput
-                  state={p2PitchDiameter}
-                  {...outputProps(beltsCalculator, 'pitchDiameter')}
-                  testId="p2PitchDiameter"
-                />
+                <Results>
+                  <MeasurementDisplayOutput
+                    state={p2PitchDiameter}
+                    {...outputProps(beltsCalculator, 'pitchDiameter')}
+                    testId="p2PitchDiameter"
+                  />
+                </Results>
               </CardContent>
             </Card>
           </div>
 
           {/* Result cards */}
-          {useCustomBelt ? (
-            <BeltResultCard
-              title="Custom Belt"
-              beltTeeth={customResult.belt.teeth}
-              centerDistance={customResult.distance}
-              p1TeethInMesh={customResult.p1TeethInMesh}
-              p2TeethInMesh={customResult.p2TeethInMesh}
-              gapBetweenPulleys={customResult.gapBetweenPulleys}
-              onshapeExpression={onshapeExpression(customResult.belt.teeth)}
-              testPrefix="custom"
-            />
-          ) : (
-            <>
+          <StaleResultsNotice />
+          <Results className="flex flex-col gap-y-4">
+            {useCustomBelt ? (
               <BeltResultCard
-                title="Smaller Belt"
-                isSuggested={smallerBeltSuggested}
-                beltTeeth={results.smaller.belt.teeth}
-                centerDistance={results.smaller.distance}
-                p1TeethInMesh={results.smaller.p1TeethInMesh}
-                p2TeethInMesh={results.smaller.p2TeethInMesh}
-                gapBetweenPulleys={results.smaller.gapBetweenPulleys}
-                differenceFromTarget={results.smaller.differenceFromTarget}
-                onshapeExpression={onshapeExpression(
-                  results.smaller.belt.teeth,
-                )}
-                testPrefix="smaller"
+                title="Custom Belt"
+                beltTeeth={customResult.belt.teeth}
+                centerDistance={customResult.distance}
+                p1TeethInMesh={customResult.p1TeethInMesh}
+                p2TeethInMesh={customResult.p2TeethInMesh}
+                gapBetweenPulleys={customResult.gapBetweenPulleys}
+                onshapeExpression={onshapeExpression(customResult.belt.teeth)}
+                testPrefix="custom"
               />
+            ) : (
+              <>
+                <BeltResultCard
+                  title="Smaller Belt"
+                  isSuggested={smallerBeltSuggested}
+                  beltTeeth={results.smaller.belt.teeth}
+                  centerDistance={results.smaller.distance}
+                  p1TeethInMesh={results.smaller.p1TeethInMesh}
+                  p2TeethInMesh={results.smaller.p2TeethInMesh}
+                  gapBetweenPulleys={results.smaller.gapBetweenPulleys}
+                  differenceFromTarget={results.smaller.differenceFromTarget}
+                  onshapeExpression={onshapeExpression(
+                    results.smaller.belt.teeth,
+                  )}
+                  testPrefix="smaller"
+                />
 
-              <BeltResultCard
-                title="Larger Belt"
-                isSuggested={!smallerBeltSuggested}
-                beltTeeth={results.larger.belt.teeth}
-                centerDistance={results.larger.distance}
-                p1TeethInMesh={results.larger.p1TeethInMesh}
-                p2TeethInMesh={results.larger.p2TeethInMesh}
-                gapBetweenPulleys={results.larger.gapBetweenPulleys}
-                differenceFromTarget={results.larger.differenceFromTarget}
-                onshapeExpression={onshapeExpression(results.larger.belt.teeth)}
-                testPrefix="larger"
-              />
-            </>
-          )}
+                <BeltResultCard
+                  title="Larger Belt"
+                  isSuggested={!smallerBeltSuggested}
+                  beltTeeth={results.larger.belt.teeth}
+                  centerDistance={results.larger.distance}
+                  p1TeethInMesh={results.larger.p1TeethInMesh}
+                  p2TeethInMesh={results.larger.p2TeethInMesh}
+                  gapBetweenPulleys={results.larger.gapBetweenPulleys}
+                  differenceFromTarget={results.larger.differenceFromTarget}
+                  onshapeExpression={onshapeExpression(
+                    results.larger.belt.teeth,
+                  )}
+                  testPrefix="larger"
+                />
+              </>
+            )}
+          </Results>
         </div>
 
         {/* Right column: COTS tables */}
-        <div className="flex min-w-0 grow basis-md flex-col gap-y-4">
+        <Results className="flex min-w-0 grow basis-md flex-col gap-y-4">
           <PulleyTable filterFn={pulleyFilter} />
           <BeltTable filterFn={beltFilter} />
-        </div>
+        </Results>
       </div>
     </div>
   );

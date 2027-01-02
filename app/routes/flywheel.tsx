@@ -25,7 +25,7 @@ import NumberInput from '~/components/recalc/io/number';
 import { RatioInput } from '~/components/recalc/io/ratio';
 import { StringSelectInput } from '~/components/recalc/io/stringSelect';
 import { OptimalConfigGrid } from '~/components/recalc/optimalConfigGrid';
-import { Results } from '~/components/recalc/results';
+import { Results, StaleResultsNotice } from '~/components/recalc/results';
 import { SelectedConfig } from '~/components/recalc/selectedConfig';
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert';
 import { ChartContainer } from '~/components/ui/chart';
@@ -1035,6 +1035,7 @@ export default function Flywheel() {
 
           {/* Right column: outputs + chart */}
           <div className="flex min-w-75 flex-1 flex-col gap-4">
+            <StaleResultsNotice />
             <Results
               updating={
                 pending === undefined &&

@@ -9,7 +9,7 @@ import BoreMultiInput from '~/components/recalc/io/boreMulti';
 import CheckboxBooleanInput from '~/components/recalc/io/checkboxBoolean';
 import NumberInput from '~/components/recalc/io/number';
 import { RatioInput } from '~/components/recalc/io/ratio';
-import { Results } from '~/components/recalc/results';
+import { Results, StaleResultsNotice } from '~/components/recalc/results';
 import { Checkbox } from '~/components/ui/checkbox';
 import { Label } from '~/components/ui/label';
 import { Spinner } from '~/components/ui/spinner';
@@ -596,6 +596,7 @@ export default function RatioFinder() {
               </>
             )}
           </Divider>
+          <StaleResultsNotice />
           <Results updating={isStale} className="flex flex-col gap-y-2">
             {autoExpandedToThreeStage && (
               <div

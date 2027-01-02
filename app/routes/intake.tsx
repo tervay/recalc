@@ -9,6 +9,7 @@ import {
 } from '~/components/recalc/io/measurement';
 import { MotorInput } from '~/components/recalc/io/motor';
 import { RatioInput } from '~/components/recalc/io/ratio';
+import { Results, StaleResultsNotice } from '~/components/recalc/results';
 import { SwerveQuickSet } from '~/components/recalc/swerveQuickSet';
 import { WheelTable } from '~/components/recalc/wheelTable';
 import { Button } from '~/components/ui/button';
@@ -204,7 +205,7 @@ export default function Intake() {
                   spin at twice the drivetrain speed.
                 </p>
               </div>
-              <div className="flex flex-col">
+              <Results className="flex flex-col">
                 <div className="flex items-center gap-3 px-2 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                   <span className="flex-1">Motor</span>
                   <span className="w-14 text-right">Ratio</span>
@@ -261,29 +262,32 @@ export default function Intake() {
                       </div>
                     );
                   })}
-              </div>
+              </Results>
             </div>
           </section>
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-y-2">
-          <IOLine>
-            <MeasurementOutput
-              state={surfaceSpeed}
-              {...outputProps(intakeCalculator, 'surfaceSpeed')}
-              roundTo={1}
-            />
-          </IOLine>
+          <StaleResultsNotice />
+          <Results className="flex flex-col gap-y-2">
+            <IOLine>
+              <MeasurementOutput
+                state={surfaceSpeed}
+                {...outputProps(intakeCalculator, 'surfaceSpeed')}
+                roundTo={1}
+              />
+            </IOLine>
 
-          <IOLine>
-            <MeasurementOutput
-              state={timeToGoal}
-              {...outputProps(intakeCalculator, 'timeToGoal')}
-              roundTo={2}
-            />
-          </IOLine>
+            <IOLine>
+              <MeasurementOutput
+                state={timeToGoal}
+                {...outputProps(intakeCalculator, 'timeToGoal')}
+                roundTo={2}
+              />
+            </IOLine>
 
-          <WheelTable filterFn={wheelFilter} />
+            <WheelTable filterFn={wheelFilter} />
+          </Results>
         </div>
       </div>
     </div>

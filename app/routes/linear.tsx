@@ -23,7 +23,7 @@ import NumberInput from '~/components/recalc/io/number';
 import { RatioInput } from '~/components/recalc/io/ratio';
 import { StringSelectInput } from '~/components/recalc/io/stringSelect';
 import { OptimalConfigGrid } from '~/components/recalc/optimalConfigGrid';
-import { Results } from '~/components/recalc/results';
+import { Results, StaleResultsNotice } from '~/components/recalc/results';
 import { SelectedConfig } from '~/components/recalc/selectedConfig';
 import { ChartContainer } from '~/components/ui/chart';
 import {
@@ -859,6 +859,7 @@ export default function Linear() {
 
           {/* Right column: outputs + chart */}
           <div className="flex min-w-72 flex-1 flex-col gap-4">
+            <StaleResultsNotice />
             {/* Results + Chart + Feedforward as one card */}
             <Results
               updating={isStale}

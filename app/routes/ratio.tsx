@@ -10,6 +10,7 @@ import Trash2 from '~icons/lucide/trash-2';
 
 import CalcHeading from '~/components/recalc/calcHeading';
 import NumberInput from '~/components/recalc/io/number';
+import { Results, StaleResultsNotice } from '~/components/recalc/results';
 import { Button } from '~/components/ui/button';
 import { ratioCalculator, validateTeeth } from '~/lib/calculators/ratio';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
@@ -198,45 +199,48 @@ export default function Ratio() {
 
         {/* Right column: results */}
         <div className="flex flex-col gap-4">
-          {/* Net ratio hero card */}
-          <div className="rounded-xl border bg-card p-5 shadow-sm">
-            <div className="mb-3">
-              <SectionLabel>Result</SectionLabel>
-            </div>
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div
-                  className="font-mono text-4xl font-bold tabular-nums"
-                  data-testid="netRatio"
-                >
-                  {netRatioLabel}
-                </div>
-                <div className="mt-1 font-mono text-sm text-muted-foreground tabular-nums">
-                  {netRatioAlt}
-                </div>
+          <StaleResultsNotice />
+          <Results className="flex flex-col gap-4">
+            {/* Net ratio hero card */}
+            <div className="rounded-xl border bg-card p-5 shadow-sm">
+              <div className="mb-3">
+                <SectionLabel>Result</SectionLabel>
               </div>
-              <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-                {isReduction ? 'Reduction' : 'Step-Up'}
-              </span>
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div
+                    className="font-mono text-4xl font-bold tabular-nums"
+                    data-testid="netRatio"
+                  >
+                    {netRatioLabel}
+                  </div>
+                  <div className="mt-1 font-mono text-sm text-muted-foreground tabular-nums">
+                    {netRatioAlt}
+                  </div>
+                </div>
+                <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                  {isReduction ? 'Reduction' : 'Step-Up'}
+                </span>
+              </div>
+              <div className="mt-4 border-t pt-3">
+                <p className="font-mono text-xs text-muted-foreground tabular-nums">
+                  {chainLabel} = {netRatioLabel}
+                </p>
+              </div>
             </div>
-            <div className="mt-4 border-t pt-3">
-              <p className="font-mono text-xs text-muted-foreground tabular-nums">
-                {chainLabel} = {netRatioLabel}
-              </p>
-            </div>
-          </div>
 
-          {/* Motor speeds card */}
-          <div className="rounded-xl border bg-muted/20 p-4 shadow-sm">
-            <div className="mb-3 flex items-center justify-between gap-4">
-              <SectionLabel>Motor Speeds</SectionLabel>
-              <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                at {motorRatioLabel}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
-              {ALL_MOTORS.toSorted((a, b) => a.name.localeCompare(b.name)).map(
-                (motor) => (
+            {/* Motor speeds card */}
+            <div className="rounded-xl border bg-muted/20 p-4 shadow-sm">
+              <div className="mb-3 flex items-center justify-between gap-4">
+                <SectionLabel>Motor Speeds</SectionLabel>
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                  at {motorRatioLabel}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
+                {ALL_MOTORS.toSorted((a, b) =>
+                  a.name.localeCompare(b.name),
+                ).map((motor) => (
                   <div key={motor.name} className="flex justify-between gap-2">
                     <span className="truncate text-muted-foreground">
                       {motor.name}
@@ -248,10 +252,10 @@ export default function Ratio() {
                       rpm
                     </span>
                   </div>
-                ),
-              )}
+                ))}
+              </div>
             </div>
-          </div>
+          </Results>
         </div>
       </div>
     </div>
