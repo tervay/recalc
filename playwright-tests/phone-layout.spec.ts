@@ -14,14 +14,16 @@ for (const path of ['/belts', '/intake']) {
   });
 }
 
-for (const { path, field } of [
-  { path: '/linear', field: 'ratio' },
-  { path: '/ratio-finder', field: 'reduction-magnitude' },
+for (const { path, field, value } of [
+  { path: '/flywheel', field: 'derivedShooterMoi' },
+  { path: '/flywheel', field: 'derivedBallMoi' },
+  { path: '/linear', field: 'ratio', value: '12.75' },
+  { path: '/ratio-finder', field: 'reduction-magnitude', value: '12.75' },
 ]) {
-  test(`${path} shows the whole ratio on a phone`, async ({ page }) => {
+  test(`${path} shows all of ${field} on a phone`, async ({ page }) => {
     await page.goto(path);
     const input = page.getByTestId(field);
-    await input.fill('12.75');
+    if (value !== undefined) await input.fill(value);
     const [text, box] = await input.evaluate((el) => [
       el.scrollWidth,
       el.clientWidth,

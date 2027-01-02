@@ -778,8 +778,8 @@ export default function Flywheel() {
                     labelAbove
                   />
                 </IOLine>
-                <div className="flex flex-row flex-wrap items-end gap-x-4 md:flex-nowrap">
-                  <div className="flex-1">
+                <div className="flex flex-wrap items-end gap-x-4 gap-y-3 *:grow *:basis-48">
+                  <div>
                     {useCustomShooterMoi ? (
                       <MeasurementInput
                         stateHook={[customShooterMoi, setCustomShooterMoi]}
@@ -799,7 +799,7 @@ export default function Flywheel() {
                       />
                     )}
                   </div>
-                  <div className="flex h-9 flex-1 items-center">
+                  <div className="flex h-9 items-center">
                     <BooleanInput
                       stateHook={[useCustomShooterMoi, setUseCustomShooterMoi]}
                       label={F.useCustomShooterMoi.label}
@@ -852,8 +852,8 @@ export default function Flywheel() {
                         labelAbove
                       />
                     </IOLine>
-                    <div className="flex flex-row flex-wrap items-end gap-x-4 md:flex-nowrap">
-                      <div className="flex-1">
+                    <div className="flex flex-wrap items-end gap-x-4 gap-y-3 *:grow *:basis-48">
+                      <div>
                         {useCustomSecondaryShooterMoi ? (
                           <MeasurementInput
                             stateHook={[
@@ -879,7 +879,7 @@ export default function Flywheel() {
                           />
                         )}
                       </div>
-                      <div className="flex h-9 flex-1 items-center">
+                      <div className="flex h-9 items-center">
                         <BooleanInput
                           stateHook={[
                             useCustomSecondaryShooterMoi,
@@ -932,8 +932,8 @@ export default function Flywheel() {
                         labelAbove
                       />
                     </IOLine>
-                    <div className="flex flex-row flex-wrap items-end gap-x-4 md:flex-nowrap">
-                      <div className="flex-1">
+                    <div className="flex flex-wrap items-end gap-x-4 gap-y-3 *:grow *:basis-48">
+                      <div>
                         {useCustomFlywheelMoi ? (
                           <MeasurementInput
                             stateHook={[
@@ -959,7 +959,7 @@ export default function Flywheel() {
                           />
                         )}
                       </div>
-                      <div className="flex h-9 flex-1 items-center">
+                      <div className="flex h-9 items-center">
                         <BooleanInput
                           stateHook={[
                             useCustomFlywheelMoi,
@@ -1004,8 +1004,8 @@ export default function Flywheel() {
                     labelAbove
                   />
                 </IOLine>
-                <div className="flex flex-row flex-wrap items-end gap-x-4 md:flex-nowrap">
-                  <div className="flex-1">
+                <div className="flex flex-wrap items-end gap-x-4 gap-y-3 *:grow *:basis-48">
+                  <div>
                     {useCustomBallMoi ? (
                       <MeasurementInput
                         stateHook={[customBallMoi, setCustomBallMoi]}
@@ -1022,7 +1022,7 @@ export default function Flywheel() {
                       />
                     )}
                   </div>
-                  <div className="flex h-9 flex-1 items-center">
+                  <div className="flex h-9 items-center">
                     <BooleanInput
                       stateHook={[useCustomBallMoi, setUseCustomBallMoi]}
                       label={F.useCustomBallMoi.label}
