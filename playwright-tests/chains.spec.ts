@@ -192,7 +192,7 @@ test.describe('Chain Calculator overlapping smaller chain', () => {
   });
 
   test('offers no smaller chain', async ({ page }) => {
-    await expect(page.getByTestId('smallerCenter')).toHaveText('0');
+    await expect(page.getByTestId('smallerNoFit')).toContainText('too short');
   });
 
   test('suggests the larger chain', async ({ page }) => {

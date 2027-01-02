@@ -27,6 +27,7 @@ import {
 } from '~/lib/math/chains';
 import Measurement from '~/lib/models/Measurement';
 import { sprocketPitchDiameter } from '~/lib/models/Sprocket';
+import { noFitReason } from '~/lib/noFit';
 import { buildMeta, calcTitle, pageUrl } from '~/lib/seo';
 import type { StateHook } from '~/lib/types/common';
 
@@ -129,6 +130,13 @@ export default function Chains() {
     [results],
   );
 
+  const noFit = noFitReason({
+    target: desiredCenter,
+    pitchDiameters: [p1PitchDiameter, p2PitchDiameter],
+    wheels: 'sprockets',
+    loop: 'chain',
+  });
+
   const serializedState = useSerializedState(DEFAULT_PARAMS, {
     pitch,
     p1Teeth,
@@ -224,12 +232,14 @@ export default function Chains() {
               isSuggested={smallerChainSuggested}
               result={results.smaller}
               testPrefix="smaller"
+              noFit={noFit}
             />
             <ChainResultCard
               title="Larger Chain"
-              isSuggested={!smallerChainSuggested}
+              isSuggested={!smallerChainSuggested && results.larger.links > 0}
               result={results.larger}
               testPrefix="larger"
+              noFit={noFit}
             />
           </Results>
         </div>
@@ -291,11 +301,14 @@ function ChainResultCard({
   isSuggested,
   result,
   testPrefix,
+  noFit,
 }: {
   title: string;
   isSuggested: boolean;
   result: ChainResult;
   testPrefix: string;
+  /** Shown in place of the numbers when the chain has no valid center. */
+  noFit: string;
 }) {
   return (
     <Card
@@ -311,27 +324,38 @@ function ChainResultCard({
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 px-4">
-        <div className="grid grid-cols-2 gap-2">
-          <NumberDisplayOutput
-            state={result.links}
-            label="Chain Links"
-            roundTo={0}
-            testId={`${testPrefix}Center`}
-          />
-          <MeasurementDisplayOutput
-            state={result.distance}
-            {...outputProps(chainsCalculator, 'centerDistance')}
-            testId={`${testPrefix}Distance`}
-          />
-        </div>
-        <div className="grid grid-cols-2 items-baseline gap-x-2 gap-y-1 px-3">
-          <MeasurementDisplayOutput
-            state={result.differenceFromTarget}
-            {...outputProps(chainsCalculator, 'error')}
-            testId={`${testPrefix}DiffFromTarget`}
-            compact
-          />
-        </div>
+        {result.links > 0 ? (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              <NumberDisplayOutput
+                state={result.links}
+                label="Chain Links"
+                roundTo={0}
+                testId={`${testPrefix}Center`}
+              />
+              <MeasurementDisplayOutput
+                state={result.distance}
+                {...outputProps(chainsCalculator, 'centerDistance')}
+                testId={`${testPrefix}Distance`}
+              />
+            </div>
+            <div className="grid grid-cols-2 items-baseline gap-x-2 gap-y-1 px-3">
+              <MeasurementDisplayOutput
+                state={result.differenceFromTarget}
+                {...outputProps(chainsCalculator, 'error')}
+                testId={`${testPrefix}DiffFromTarget`}
+                compact
+              />
+            </div>
+          </>
+        ) : (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid={`${testPrefix}NoFit`}
+          >
+            {noFit}
+          </p>
+        )}
       </CardContent>
     </Card>
   );

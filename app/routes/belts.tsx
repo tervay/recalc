@@ -36,6 +36,7 @@ import {
 import { Belt } from '~/lib/models/Belt';
 import Measurement from '~/lib/models/Measurement';
 import Pulley, { SimplePulley } from '~/lib/models/Pulley';
+import { noFitReason } from '~/lib/noFit';
 import {
   formatBeltCtc,
   parseBeltCtc,
@@ -282,6 +283,13 @@ export default function Belts() {
     [results],
   );
 
+  const noFit = noFitReason({
+    target: desiredCenter,
+    pitchDiameters: [p1PitchDiameter, p2PitchDiameter],
+    wheels: 'pulleys',
+    loop: 'belt',
+  });
+
   const pulleyFilter = useCallback(
     (pulley: Pulley) =>
       pulley.pitch.eq(pitch) &&
@@ -499,6 +507,7 @@ export default function Belts() {
                 gapBetweenPulleys={customResult.gapBetweenPulleys}
                 onshapeExpression={onshapeExpression(customResult.belt.teeth)}
                 testPrefix="custom"
+                noFit="This belt is too short to reach around both pulleys."
               />
             ) : (
               <>
@@ -515,11 +524,14 @@ export default function Belts() {
                     results.smaller.belt.teeth,
                   )}
                   testPrefix="smaller"
+                  noFit={noFit}
                 />
 
                 <BeltResultCard
                   title="Larger Belt"
-                  isSuggested={!smallerBeltSuggested}
+                  isSuggested={
+                    !smallerBeltSuggested && results.larger.belt.teeth > 0
+                  }
                   beltTeeth={results.larger.belt.teeth}
                   centerDistance={results.larger.distance}
                   p1TeethInMesh={results.larger.p1TeethInMesh}
@@ -530,6 +542,7 @@ export default function Belts() {
                     results.larger.belt.teeth,
                   )}
                   testPrefix="larger"
+                  noFit={noFit}
                 />
               </>
             )}
@@ -557,6 +570,7 @@ function BeltResultCard({
   differenceFromTarget,
   onshapeExpression,
   testPrefix,
+  noFit,
 }: {
   title: string;
   isSuggested?: boolean;
@@ -568,7 +582,11 @@ function BeltResultCard({
   differenceFromTarget?: Measurement;
   onshapeExpression: string | null;
   testPrefix: string;
+  /** Shown in place of the numbers when the belt has no valid center. */
+  noFit: string;
 }) {
+  const fits = centerDistance.scalar > 0;
+
   return (
     <Card
       className={cn(
@@ -580,7 +598,7 @@ function BeltResultCard({
         <CardTitle className="flex min-h-7 items-center gap-2">
           {title}
           {isSuggested && <SuggestedBadge />}
-          {onshapeExpression !== null && (
+          {fits && onshapeExpression !== null && (
             <CopyOnshapeButton
               expression={onshapeExpression}
               testPrefix={testPrefix}
@@ -589,49 +607,60 @@ function BeltResultCard({
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 px-4">
-        <div className="grid grid-cols-2 gap-2">
-          <NumberDisplayOutput
-            state={beltTeeth}
-            label="Belt Teeth"
-            roundTo={0}
-            testId={`${testPrefix}BeltTeeth`}
-          />
-          <MeasurementDisplayOutput
-            state={centerDistance}
-            {...outputProps(beltsCalculator, 'centerDistance')}
-            testId={`${testPrefix}Center`}
-          />
-        </div>
-        <div className="grid grid-cols-2 items-baseline gap-x-2 gap-y-1 px-3">
-          <NumberDisplayOutput
-            state={p1TeethInMesh}
-            label="P1 Teeth in Mesh"
-            roundTo={0}
-            testId={`${testPrefix}P1TeethInMesh`}
-            compact
-          />
-          <NumberDisplayOutput
-            state={p2TeethInMesh}
-            label="P2 Teeth in Mesh"
-            roundTo={0}
-            testId={`${testPrefix}P2TeethInMesh`}
-            compact
-          />
-          <MeasurementDisplayOutput
-            state={gapBetweenPulleys}
-            {...outputProps(beltsCalculator, 'pulleyGap')}
-            testId={`${testPrefix}PulleyGap`}
-            compact
-          />
-          {differenceFromTarget !== undefined && (
-            <MeasurementDisplayOutput
-              state={differenceFromTarget}
-              {...outputProps(beltsCalculator, 'error')}
-              testId={`${testPrefix}DiffFromTarget`}
-              compact
-            />
-          )}
-        </div>
+        {fits ? (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              <NumberDisplayOutput
+                state={beltTeeth}
+                label="Belt Teeth"
+                roundTo={0}
+                testId={`${testPrefix}BeltTeeth`}
+              />
+              <MeasurementDisplayOutput
+                state={centerDistance}
+                {...outputProps(beltsCalculator, 'centerDistance')}
+                testId={`${testPrefix}Center`}
+              />
+            </div>
+            <div className="grid grid-cols-2 items-baseline gap-x-2 gap-y-1 px-3">
+              <NumberDisplayOutput
+                state={p1TeethInMesh}
+                label="P1 Teeth in Mesh"
+                roundTo={0}
+                testId={`${testPrefix}P1TeethInMesh`}
+                compact
+              />
+              <NumberDisplayOutput
+                state={p2TeethInMesh}
+                label="P2 Teeth in Mesh"
+                roundTo={0}
+                testId={`${testPrefix}P2TeethInMesh`}
+                compact
+              />
+              <MeasurementDisplayOutput
+                state={gapBetweenPulleys}
+                {...outputProps(beltsCalculator, 'pulleyGap')}
+                testId={`${testPrefix}PulleyGap`}
+                compact
+              />
+              {differenceFromTarget !== undefined && (
+                <MeasurementDisplayOutput
+                  state={differenceFromTarget}
+                  {...outputProps(beltsCalculator, 'error')}
+                  testId={`${testPrefix}DiffFromTarget`}
+                  compact
+                />
+              )}
+            </div>
+          </>
+        ) : (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid={`${testPrefix}NoFit`}
+          >
+            {noFit}
+          </p>
+        )}
       </CardContent>
     </Card>
   );
