@@ -11,52 +11,52 @@
 - spinbutton "Ratio": "100"
 - combobox "Ratio type": Reduction
 - heading "Arm Geometry" [level=2]
-- button "Arm Length"
+- text: Arm Length
 - spinbutton "Arm Length": "24"
 - combobox "Arm Length unit": in
-- button "Load"
+- text: Load
 - spinbutton "Load": "5"
 - combobox "Load unit": lbs
-- button "Min Angle"
+- text: Min Angle
 - spinbutton "Min Angle": "0"
 - combobox "Min Angle unit": deg
-- button "Max Angle"
+- text: Max Angle
 - spinbutton "Max Angle": "90"
 - combobox "Max Angle unit": deg
 - heading "Limits" [level=2]
-- button "Stator Limit"
+- text: Stator Limit
 - spinbutton "Stator Limit": "80"
 - combobox "Stator Limit unit": A
-- button "Supply Limit"
+- text: Supply Limit
 - spinbutton "Supply Limit": "60"
 - combobox "Supply Limit unit": A
-- button "Stator Voltage"
+- text: Stator Voltage
 - spinbutton "Stator Voltage": "12"
 - combobox "Stator Voltage unit": V
-- button "Supply Voltage"
+- text: Supply Voltage
 - spinbutton "Supply Voltage": "12"
 - combobox "Supply Voltage unit": V
-- button "Efficiency"
+- text: Efficiency
 - spinbutton "Efficiency": "100"
-- button "Battery Resistance"
+- text: Battery Resistance
 - spinbutton "Battery Resistance": "0.015"
 - combobox "Battery Resistance unit": Ohm
 - button "LQR Tuning" [expanded]:
   - img
   - heading "LQR Tuning" [level=2]
-- button "Q Position"
+- text: Q Position
 - spinbutton "Q Position": "2"
 - combobox "Q Position unit": deg
-- button "Q Velocity"
+- text: Q Velocity
 - spinbutton "Q Velocity": "40"
 - combobox "Q Velocity unit": deg/s
-- button "R (Volts)"
+- text: R (Volts)
 - spinbutton "R (Volts)": "12"
 - combobox "R (Volts) unit": V
-- button "Sensor Delay"
+- text: Sensor Delay
 - spinbutton "Sensor Delay": "1"
 - combobox "Sensor Delay unit": ms
-- button "Control Loop Period"
+- text: Control Loop Period
 - spinbutton "Control Loop Period": "40"
 - combobox "Control Loop Period unit": ms
 - text: Time to Goal (Up) 0.282

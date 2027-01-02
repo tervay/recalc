@@ -1,9 +1,9 @@
 import { cn } from 'cn';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
+import { FieldLabel } from '~/components/recalc/io/fieldLabel';
 import { InputWarning } from '~/components/recalc/io/inputWarning';
 import { Input } from '~/components/ui/input';
-import { Label } from '~/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -96,35 +96,14 @@ export function MeasurementInput({
     }
   }, [meas, kinds]);
 
-  const labelEl =
-    tooltip === undefined ? (
-      <Label
-        htmlFor={inputId}
-        className={
-          labelAbove ? 'mb-1 text-xs text-muted-foreground' : 'mr-2 text-nowrap'
-        }
-      >
-        {label}
-      </Label>
-    ) : (
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger>
-            <Label
-              htmlFor={inputId}
-              className={
-                labelAbove
-                  ? 'mb-1 text-xs text-muted-foreground'
-                  : 'mr-2 text-nowrap'
-              }
-            >
-              {label}
-            </Label>
-          </TooltipTrigger>
-          <TooltipContent>{tooltip}</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    );
+  const labelEl = (
+    <FieldLabel
+      htmlFor={inputId}
+      label={label}
+      tooltip={tooltip}
+      labelAbove={labelAbove}
+    />
+  );
 
   const errorEl =
     shownError === undefined ? null : (
@@ -143,6 +122,7 @@ export function MeasurementInput({
           <Input
             type="number"
             id={inputId}
+            aria-description={tooltip}
             placeholder={label}
             value={proxyValue}
             onChange={(e) => {
@@ -260,35 +240,14 @@ export function MeasurementOutput({
   );
   const stringified = value.scalar.toFixed(roundTo);
 
-  const labelEl =
-    tooltip === undefined ? (
-      <Label
-        htmlFor={inputId}
-        className={
-          labelAbove ? 'mb-1 text-xs text-muted-foreground' : 'mr-2 text-nowrap'
-        }
-      >
-        {label}
-      </Label>
-    ) : (
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger>
-            <Label
-              htmlFor={inputId}
-              className={
-                labelAbove
-                  ? 'mb-1 text-xs text-muted-foreground'
-                  : 'mr-2 text-nowrap'
-              }
-            >
-              {label}
-            </Label>
-          </TooltipTrigger>
-          <TooltipContent>{tooltip}</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    );
+  const labelEl = (
+    <FieldLabel
+      htmlFor={inputId}
+      label={label}
+      tooltip={tooltip}
+      labelAbove={labelAbove}
+    />
+  );
 
   return (
     <div className={labelAbove ? 'flex flex-col' : 'flex flex-row'}>
@@ -297,6 +256,7 @@ export function MeasurementOutput({
         <Input
           type="number"
           id={inputId}
+          aria-description={tooltip}
           disabled
           placeholder={label}
           value={stringified}

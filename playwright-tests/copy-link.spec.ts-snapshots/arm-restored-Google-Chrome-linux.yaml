@@ -11,34 +11,34 @@
 - spinbutton "Ratio": "200"
 - combobox "Ratio type": Reduction
 - heading "Arm Geometry" [level=2]
-- button "Arm Length"
+- text: Arm Length
 - spinbutton "Arm Length": "12"
 - combobox "Arm Length unit": in
-- button "Load"
+- text: Load
 - spinbutton "Load": "8"
 - combobox "Load unit": lbs
-- button "Min Angle"
+- text: Min Angle
 - spinbutton "Min Angle": "10"
 - combobox "Min Angle unit": deg
-- button "Max Angle"
+- text: Max Angle
 - spinbutton "Max Angle": "80"
 - combobox "Max Angle unit": deg
 - heading "Limits" [level=2]
-- button "Stator Limit"
+- text: Stator Limit
 - spinbutton "Stator Limit": "50"
 - combobox "Stator Limit unit": A
-- button "Supply Limit"
+- text: Supply Limit
 - spinbutton "Supply Limit": "70"
 - combobox "Supply Limit unit": A
-- button "Stator Voltage"
+- text: Stator Voltage
 - spinbutton "Stator Voltage": "11"
 - combobox "Stator Voltage unit": V
-- button "Supply Voltage"
+- text: Supply Voltage
 - spinbutton "Supply Voltage": "12.6"
 - combobox "Supply Voltage unit": V
-- button "Efficiency"
+- text: Efficiency
 - spinbutton "Efficiency": "90"
-- button "Battery Resistance"
+- text: Battery Resistance
 - spinbutton "Battery Resistance": "0.03"
 - combobox "Battery Resistance unit": Ohm
 - button "LQR Tuning":

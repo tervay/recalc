@@ -27,16 +27,16 @@
 - button "LQR Tuning" [expanded]:
   - img
   - heading "LQR Tuning" [level=2]
-- button "Q Velocity"
+- text: Q Velocity
 - spinbutton "Q Velocity": "100"
 - combobox "Q Velocity unit": rpm
-- button "R (Volts)"
+- text: R (Volts)
 - spinbutton "R (Volts)": "12"
 - combobox "R (Volts) unit": V
-- button "Sensor Delay"
+- text: Sensor Delay
 - spinbutton "Sensor Delay": "1"
 - combobox "Sensor Delay unit": ms
-- button "Control Loop Period"
+- text: Control Loop Period
 - spinbutton "Control Loop Period": "1"
 - combobox "Control Loop Period unit": ms
 - heading "Shooter Wheel" [level=2]

@@ -1,15 +1,10 @@
 import { cn } from 'cn';
 import { useId, useState } from 'react';
 
+import { FieldLabel } from '~/components/recalc/io/fieldLabel';
 import { InputWarning } from '~/components/recalc/io/inputWarning';
 import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '~/components/ui/tooltip';
 import type { HasStateHook } from '~/lib/types/common';
 
 /**
@@ -73,42 +68,19 @@ export default function NumberInput({
 
   return (
     <div className={labelAbove ? 'flex flex-col' : 'flex flex-row'}>
-      {tooltip === undefined ? (
-        <Label
-          htmlFor={inputId}
-          className={cn(
-            labelAbove
-              ? 'mb-1 text-xs text-muted-foreground'
-              : 'mr-2 text-nowrap',
-            hideLabel && 'sr-only',
-          )}
-        >
-          {label}
-        </Label>
-      ) : (
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger>
-              <Label
-                htmlFor={inputId}
-                className={
-                  labelAbove
-                    ? 'mb-1 text-xs text-muted-foreground'
-                    : 'mr-2 text-nowrap'
-                }
-              >
-                {label}
-              </Label>
-            </TooltipTrigger>
-            <TooltipContent>{tooltip}</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      )}
+      <FieldLabel
+        htmlFor={inputId}
+        label={label}
+        tooltip={tooltip}
+        labelAbove={labelAbove}
+        hideLabel={hideLabel}
+      />
       <div className="flex w-full min-w-0 flex-col gap-1">
         <Input
           type="number"
           min={min}
           id={inputId}
+          aria-description={tooltip}
           value={proxyValue}
           aria-invalid={invalid === undefined ? undefined : true}
           aria-describedby={invalid === undefined ? undefined : warningId}

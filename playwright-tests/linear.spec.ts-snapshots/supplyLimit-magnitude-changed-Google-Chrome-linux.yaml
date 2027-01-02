@@ -8,14 +8,14 @@
 - text: Cascade Motor
 - spinbutton "Motor": "1"
 - combobox "Motor model": Kraken X60 (FOC)
-- button "Efficiency %"
+- text: Efficiency %
 - spinbutton "Efficiency %": "100"
 - text: Ratio
 - spinbutton "Ratio": "2"
 - combobox "Ratio type": Reduction
 - text: Spool
 - combobox "Spool": Custom Diameter
-- button "Spool Diameter"
+- text: Spool Diameter
 - spinbutton "Spool Diameter": "1"
 - combobox "Spool Diameter unit": in
 - heading "Load & Travel" [level=2]
@@ -25,20 +25,20 @@
 - text: Angle
 - spinbutton "Angle": "90"
 - combobox "Angle unit": deg
-- button "Travel Distance"
+- text: Travel Distance
 - spinbutton "Travel Distance": "60"
 - combobox "Travel Distance unit": in
 - heading "Limits" [level=2]
-- button "Stator Limit"
+- text: Stator Limit
 - spinbutton "Stator Limit": "80"
 - combobox "Stator Limit unit": A
-- button "Supply Limit"
+- text: Supply Limit
 - spinbutton "Supply Limit": "30"
 - combobox "Supply Limit unit": A
-- button "Supply Voltage"
+- text: Supply Voltage
 - spinbutton "Supply Voltage": "12"
 - combobox "Supply Voltage unit": V
-- button "Battery Resistance"
+- text: Battery Resistance
 - spinbutton "Battery Resistance": "0.015"
 - combobox "Battery Resistance unit": Ohm
 - text: Max Velocity
