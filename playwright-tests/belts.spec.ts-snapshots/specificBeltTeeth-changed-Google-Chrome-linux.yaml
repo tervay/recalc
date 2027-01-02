@@ -13,30 +13,30 @@
   - button "RT25 (0.25in)"
 - text: Pitch
 - spinbutton "Pitch": "5"
-- combobox: mm
+- combobox "Pitch unit": mm
 - text: Tooth Increment
 - spinbutton "Tooth Increment": "5"
 - text: Custom Belt Teeth
 - spinbutton "Custom Belt Teeth": "100"
 - text: Extra Center
 - spinbutton "Extra Center": "0"
-- combobox: mm
+- combobox "Extra Center unit": mm
 - text: Pulley 1 Teeth
 - spinbutton "Teeth": "16"
 - text: Pitch Diameter 1.003
-- combobox: in
+- combobox "Pitch Diameter unit": in
 - text: Pulley 2 Teeth
 - spinbutton "Teeth": "24"
 - text: Pitch Diameter 1.504
-- combobox: in
+- combobox "Pitch Diameter unit": in
 - text: Custom Belt
 - button "Copy Onshape"
 - button "About Onshape export":
   - img
 - text: Belt Teeth 100 Center Distance 7.870
-- combobox: in
+- combobox "Center Distance unit": in
 - text: P1 Teeth in Mesh 7 P2 Teeth in Mesh 12 Pulley Clearance 6.617
-- combobox: in
+- combobox "Pulley Clearance unit": in
 - table:
   - rowgroup:
     - row "Matching COTS Pulleys22 In stock only":

@@ -7,81 +7,81 @@
 - switch "Cascade"
 - text: Cascade Motor
 - spinbutton "Motor": "1"
-- combobox: Kraken X60 (FOC)
+- combobox "Motor model": Kraken X60 (FOC)
 - button "Efficiency %"
 - spinbutton "Efficiency %": "100"
 - text: Ratio
 - spinbutton "Ratio": "2"
-- combobox: Reduction
+- combobox "Ratio type": Reduction
 - text: Spool
-- combobox: Custom Diameter
+- combobox "Spool": Custom Diameter
 - button "Spool Diameter"
 - spinbutton "Spool Diameter": "1"
-- combobox: in
+- combobox "Spool Diameter unit": in
 - heading "Load & Travel" [level=2]
 - text: Load
 - spinbutton "Load": "5"
-- combobox: lbs
+- combobox "Load unit": lbs
 - text: Angle
 - spinbutton "Angle": "90"
-- combobox: deg
+- combobox "Angle unit": deg
 - button "Travel Distance"
 - spinbutton "Travel Distance": "60"
-- combobox: in
+- combobox "Travel Distance unit": in
 - heading "Limits" [level=2]
 - button "Stator Limit"
 - spinbutton "Stator Limit": "80"
-- combobox: A
+- combobox "Stator Limit unit": A
 - button "Supply Limit"
 - spinbutton "Supply Limit": "60"
-- combobox: A
+- combobox "Supply Limit unit": A
 - button "Supply Voltage"
 - spinbutton "Supply Voltage": "12"
-- combobox: V
+- combobox "Supply Voltage unit": V
 - button "Battery Resistance"
 - spinbutton "Battery Resistance": "0.015"
-- combobox: Ohm
+- combobox "Battery Resistance unit": Ohm
 - text: Max Velocity
 - switch "Custom"
 - text: Custom Guessed 134.226
-- combobox: in/s
+- combobox "Guessed unit": in/s
 - text: Max Acceleration
 - switch "Custom"
 - text: Custom Guessed 3005.522
-- combobox: in/s2
+- combobox "Guessed unit": in/s2
 - button "LQR Tuning" [expanded]:
   - img
   - heading "LQR Tuning" [level=2]
 - button "Q Position"
 - spinbutton "Q Position": "0.02"
-- combobox: m
+- combobox "Q Position unit": m
 - button "Q Velocity"
 - spinbutton "Q Velocity": "0.4"
-- combobox: m/s
+- combobox "Q Velocity unit": m/s
 - button "R (Volts)"
 - spinbutton "R (Volts)": "12"
-- combobox: V
+- combobox "R (Volts) unit": V
 - button "Sensor Delay"
 - spinbutton "Sensor Delay": "1"
-- combobox: ms
+- combobox "Sensor Delay unit": ms
 - button "Control Loop Period"
 - spinbutton "Control Loop Period": "40"
-- combobox: ms
+- combobox "Control Loop Period unit": ms
 - button "Kalman Filter Position Std Dev"
 - spinbutton "Kalman Filter Position Std Dev": "2"
-- combobox: in
+- combobox "Kalman Filter Position Std Dev unit": in
 - button "Kalman Filter Velocity Std Dev"
 - spinbutton "Kalman Filter Velocity Std Dev": "40"
-- combobox: in/s
+- combobox "Kalman Filter Velocity Std Dev unit": in/s
 - button "Kalman Filter Encoder Position Std Dev"
 - spinbutton "Kalman Filter Encoder Position Std Dev": "0.001"
-- combobox: in
+- combobox "Kalman Filter Encoder Position Std Dev unit": in
 - text: Time to Goal 0.524
-- combobox: s
+- combobox "Time to Goal unit": s
 - text: Stall Load 53.653
-- combobox: lbs
+- combobox "Stall Load unit": lbs
 - text: End Error 0.067
-- combobox: in
+- combobox "End Error unit": in
 - heading "Simulation" [level=2]
 - list:
   - listitem:
@@ -101,12 +101,12 @@
     - text: Velocity (in/s)
 - application: Time (s) Velocity (in/s) / Current (A) Position (in) 0.0011 0.0651 0.121 0.171 0.22 0.27 0.321 0.37 0.42 0.47 0.521 0.57 0.624 -140 -70 0 70 140 0 15 30 45 60
 - text: kA 0.018
-- combobox: V*s^2/m
+- combobox "kA unit": V*s^2/m
 - text: kV 3.097
-- combobox: V*s/m
+- combobox "kV unit": V*s/m
 - text: kG 0.181
-- combobox: V
+- combobox "kG unit": V
 - text: Feedback kP 42.062
-- combobox: V/m
+- combobox "Feedback kP unit": V/m
 - text: Feedback kD 0.251
-- combobox: V*s/m
+- combobox "Feedback kD unit": V*s/m

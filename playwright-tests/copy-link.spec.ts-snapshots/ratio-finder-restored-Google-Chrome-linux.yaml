@@ -6,9 +6,9 @@
 - heading "Target Settings" [level=2]
 - text: Ratio
 - spinbutton "Ratio": "20"
-- combobox: Reduction
+- combobox "Ratio type": Reduction
 - text: Starting Bores
-- button "Starting Bores":
+- button "Starting Bores 1/2\" Hex, SplineXS":
   - text: 1/2" Hex, SplineXS
   - img
 - text: Target Error Threshold

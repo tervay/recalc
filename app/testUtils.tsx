@@ -70,9 +70,8 @@ export function numberField(name: string) {
 }
 
 /**
- * The Base UI select trigger. It carries no accessible name -- the io
- * components label the field beside it, not the select -- so the role is the
- * only handle.
+ * The Base UI select trigger. Each io component renders one, so the role alone
+ * finds it.
  */
 export function selectTrigger() {
   return screen.getByRole('combobox');

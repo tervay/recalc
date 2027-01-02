@@ -69,7 +69,11 @@ export function SwerveQuickSet({
               if (value !== null) setModuleName(value);
             }}
           >
-            <SelectTrigger className="w-full" data-testid="selectSwerveModule">
+            <SelectTrigger
+              aria-label="Module"
+              className="w-full"
+              data-testid="selectSwerveModule"
+            >
               <SelectValue placeholder="Swerve module" />
             </SelectTrigger>
             <SelectContent>

@@ -48,6 +48,7 @@ export function StringSelectInput({
         }}
       >
         <SelectTrigger
+          aria-label={label}
           className={resolvedTriggerClassName}
           data-testid={testId}
         >

@@ -13,23 +13,23 @@
   - button "RT25 (0.25in)"
 - text: Pitch
 - spinbutton "Pitch": "5"
-- combobox: in
+- combobox "Pitch unit": in
 - text: Tooth Increment
 - spinbutton "Tooth Increment": "5"
 - text: Target Center
 - spinbutton "Target Center": "5"
-- combobox: in
+- combobox "Target Center unit": in
 - text: Extra Center
 - spinbutton "Extra Center": "0"
-- combobox: mm
+- combobox "Extra Center unit": mm
 - text: Pulley 1 Teeth
 - spinbutton "Teeth": "16"
 - text: Pitch Diameter 25.465
-- combobox: in
+- combobox "Pitch Diameter unit": in
 - text: Pulley 2 Teeth
 - spinbutton "Teeth": "24"
 - text: Pitch Diameter 38.197
-- combobox: in
+- combobox "Pitch Diameter unit": in
 - text: Smaller Belt
 - paragraph: These pulleys overlap at this center distance. They need at least 31.831 in.
 - text: Larger Belt

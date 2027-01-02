@@ -1,4 +1,5 @@
 import { cn } from 'cn';
+import { useId } from 'react';
 import ChevronDownIcon from '~icons/lucide/chevron-down';
 
 import { buttonVariants } from '~/components/ui/button';
@@ -22,6 +23,8 @@ export default function BoreMultiInput({
   labelAbove?: boolean;
 }) {
   const [value, setValue] = stateHook;
+  const labelId = useId();
+  const valueId = useId();
 
   // Functional update so rapid successive toggles compose on the latest
   // selection. At least one bore always stays selected: an empty list would
@@ -36,6 +39,7 @@ export default function BoreMultiInput({
   return (
     <div className={labelAbove ? 'flex flex-col' : 'flex flex-row'}>
       <Label
+        id={labelId}
         className={
           labelAbove ? 'mb-1 text-xs text-muted-foreground' : 'mr-2 text-nowrap'
         }
@@ -44,7 +48,7 @@ export default function BoreMultiInput({
       </Label>
       <DropdownMenu>
         <DropdownMenuTrigger
-          aria-label={label}
+          aria-labelledby={`${labelId} ${valueId}`}
           data-testid={testId}
           className={cn(
             buttonVariants({ variant: 'outline' }),
@@ -52,7 +56,7 @@ export default function BoreMultiInput({
             labelAbove ? 'w-full' : 'w-45',
           )}
         >
-          <span className="truncate">
+          <span id={valueId} className="truncate">
             {zBoreSchema.options.filter((b) => value.includes(b)).join(', ')}
           </span>
           <ChevronDownIcon className="size-4 shrink-0 opacity-50" />

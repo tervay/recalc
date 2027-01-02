@@ -11,7 +11,7 @@
 - text: Gear DP
 - spinbutton "Gear DP": "20"
 - text: Center Distance 33.020
-- combobox: mm
+- combobox "Center Distance unit": mm
 - img
 - paragraph:
   - text: Many smaller gears have a different pitch diameter than their tooth count. This calculator does not account for this. For example,
