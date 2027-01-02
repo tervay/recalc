@@ -73,11 +73,11 @@ test.describe('Flywheel Calculator', () => {
 
   for (const [field, value, exact] of [
     ['maxAchievableShooterRpm', 'rpm', false],
-    ['derivedShooterMoi', 'kg*m2', false],
-    ['kV', 'V*s/rotation', false],
-    ['kA', 'V*s^2/rotation', false],
+    ['derivedShooterMoi', 'kg·m²', false],
+    ['kV', 'V·s/rotation', false],
+    ['kA', 'V·s²/rotation', false],
     ['spinupTime', 's', true],
-    ['effectiveMoi', 'kg*m2', false],
+    ['effectiveMoi', 'kg·m²', false],
   ] satisfies [string, string, boolean][]) {
     test(`should match snapshot with ${field} unit changed`, async ({
       page,
@@ -211,7 +211,7 @@ test.describe('Flywheel Calculator', () => {
   }) => {
     await page.getByTestId('flywheelEnabled').click();
     await page.getByTestId('selectderivedFlywheelMoi').click();
-    await page.getByRole('option', { name: 'kg*m2' }).click();
+    await page.getByRole('option', { name: 'kg·m²' }).click();
     await waitForCalc(page);
     expect(
       await page.getByTestId('flywheel-main').ariaSnapshot(),

@@ -27,6 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from '~/components/ui/table';
+import { formatUnit } from '~/lib/formatUnit';
 import { calculatePowerAtCurrent } from '~/lib/math/motors';
 import Measurement from '~/lib/models/Measurement';
 import {
@@ -155,7 +156,7 @@ export default function MotorTable() {
             <div className="text-right text-sm tabular-nums">
               {torque.to('N m').scalar.toFixed(2)}{' '}
               <span className="text-muted-foreground">
-                {torque.to('N m').units()}
+                {formatUnit(torque.to('N m').units())}
               </span>
             </div>
           );

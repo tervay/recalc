@@ -44,7 +44,7 @@
 - combobox "Max Achievable RPM unit": rpm
 - text: Custom Shooter MOI
 - spinbutton "Custom Shooter MOI": "3"
-- combobox "Custom Shooter MOI unit": in2*lbs
+- combobox "Custom Shooter MOI unit": in²·lbs
 - switch "Use Custom Shooter MOI" [checked]
 - text: Use Custom Shooter MOI
 - heading "Flywheel" [level=2]
@@ -60,7 +60,7 @@
 - combobox "Flywheel to Shooter Ratio type": Reduction
 - text: Custom Flywheel MOI
 - spinbutton "Custom Flywheel MOI": "2"
-- combobox "Custom Flywheel MOI unit": in2*lbs
+- combobox "Custom Flywheel MOI unit": in²·lbs
 - switch "Use Custom Flywheel MOI" [checked]
 - text: Use Custom Flywheel MOI
 - heading "Projectile" [level=2]
@@ -78,7 +78,7 @@
 - combobox "Ball Initial Spin unit": rpm
 - text: Ball MOI
 - spinbutton "Ball MOI" [disabled]: "1.250"
-- combobox "Ball MOI unit": in2*lbs
+- combobox "Ball MOI unit": in²·lbs
 - switch "Use Custom Ball MOI"
 - text: Use Custom Ball MOI Spinup Time 0.066
 - combobox "Spinup Time unit": s
@@ -100,13 +100,13 @@
     - text: Supply Current (A)
 - application: Time (s) Current (A) / Voltage (V) Angular Velocity (RPM) 0 0.02 0.04 0.06 0.066 0 25 50 75 100 0 550 1100 1650 2200
 - text: kV 0.038
-- combobox "kV unit": V*s/rad
+- combobox "kV unit": V·s/rad
 - text: kA 0.001
-- combobox "kA unit": V*s^2/rad
+- combobox "kA unit": V·s²/rad
 - text: Effective MOI 0.875
-- combobox "Effective MOI unit": in2*lbs
+- combobox "Effective MOI unit": in²·lbs
 - text: Feedback kP 0.0827
-- combobox "Feedback kP unit": V*s/rad
+- combobox "Feedback kP unit": V·s/rad
 - heading "Shot Analysis" [level=2]
 - text: Ball Exit Velocity 14.544
 - combobox "Ball Exit Velocity unit": ft/s

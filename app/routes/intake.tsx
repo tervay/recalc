@@ -239,7 +239,7 @@ export default function Intake() {
                           className="w-24 text-right text-muted-foreground tabular-nums"
                           data-testid={`${rts.motor.identifier}-stallTorque`}
                         >
-                          {rts.stallTorque.to('N*m').scalar.toFixed(2)} N*m
+                          {rts.stallTorque.to('N*m').scalar.toFixed(2)} N·m
                         </span>
                         <Button
                           type="button"

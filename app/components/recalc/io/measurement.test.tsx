@@ -9,6 +9,7 @@ import {
   MeasurementInput,
   MeasurementOutput,
 } from '~/components/recalc/io/measurement';
+import { formatUnit } from '~/lib/formatUnit';
 import Measurement from '~/lib/models/Measurement';
 import {
   Stateful,
@@ -413,7 +414,7 @@ describe('MeasurementInput', () => {
         const { user } = renderInput({ value, label: LABEL });
         const opened = await openSelect(user);
         expect(opened.map((option) => option.textContent)).toEqual(
-          Measurement.choices(value),
+          Measurement.choices(value).map(formatUnit),
         );
       },
     );
@@ -425,7 +426,7 @@ describe('MeasurementInput', () => {
         const value = new Measurement(5, unit);
         const { user } = renderInput({ value, label: LABEL });
         await openSelect(user);
-        const option = await findSelectOption(unit);
+        const option = await findSelectOption(formatUnit(unit));
         expect(option.getAttribute('aria-selected')).toBe('true');
       },
     );
@@ -434,7 +435,7 @@ describe('MeasurementInput', () => {
       'shows the unit of a $kind measurement in the trigger',
       ({ unit }) => {
         renderInput({ value: new Measurement(5, unit), label: LABEL });
-        expect(selectTrigger().textContent).toBe(unit);
+        expect(selectTrigger().textContent).toBe(formatUnit(unit));
       },
     );
 
@@ -445,7 +446,7 @@ describe('MeasurementInput', () => {
           value: new Measurement(5, unit),
           label: LABEL,
         });
-        await chooseOption(user, other);
+        await chooseOption(user, formatUnit(other));
         expect(reading(lastWrite(setValue)).unit).toBe(
           new Measurement(5, other).units(),
         );
@@ -829,7 +830,7 @@ describe('MeasurementOutput', () => {
       async ({ unit, other }) => {
         const state = new Measurement(5, unit);
         const { user } = renderOutput({ state, label: LABEL });
-        await chooseOption(user, other);
+        await chooseOption(user, formatUnit(other));
         expect(numberField(LABEL).value).toBe(
           state.to(other).scalar.toFixed(3),
         );
@@ -843,7 +844,7 @@ describe('MeasurementOutput', () => {
         const { user } = renderOutput({ state, label: LABEL });
         const opened = await openSelect(user);
         expect(opened.map((option) => option.textContent)).toEqual(
-          Measurement.choices(state),
+          Measurement.choices(state).map(formatUnit),
         );
       },
     );
@@ -1058,7 +1059,7 @@ describe('MeasurementDisplayOutput', () => {
         units: KV_UNITS,
         conversionFactor: FACTOR,
       });
-      await chooseOption(user, 'V*s/rotation');
+      await chooseOption(user, 'V·s/rotation');
       expect(value().textContent).toBe('0.120');
     });
 
@@ -1071,9 +1072,9 @@ describe('MeasurementDisplayOutput', () => {
         units: KV_UNITS,
         conversionFactor: null,
       });
-      await chooseOption(user, 'V*s/rotation');
+      await chooseOption(user, 'V·s/rotation');
       expect(value().textContent).toBe('3.000');
-      expect(selectTrigger().textContent).toBe('V*s/m');
+      expect(selectTrigger().textContent).toBe('V·s/m');
     });
   });
 

@@ -35,6 +35,7 @@ import { useIsMobile } from '~/hooks/use-mobile';
 import { useWorkerSimulation } from '~/hooks/use-worker-simulation';
 import { fieldProps, outputProps } from '~/lib/calculators';
 import { linearCalculator, zSpoolTypeSchema } from '~/lib/calculators/linear';
+import { formatUnit } from '~/lib/formatUnit';
 import { useQueryParams, useSerializedState } from '~/lib/hooks';
 import { buildCalculatorApp, buildJsonLd, buildWebPage } from '~/lib/jsonld';
 import {
@@ -168,7 +169,7 @@ function formatAchievableLimit(
       ? limit.to(limit.isCompatible(unit) ? unit : limit.units())
       : convertAcrossDomains(limit, unit, conversionFactor);
 
-  return `${display.scalar.toFixed(2)} ${display.units()}`;
+  return `${display.scalar.toFixed(2)} ${formatUnit(display.units())}`;
 }
 
 const optimizerPool = getPool<typeof LinearOptimizerWorker>(optimizerWorkerUrl);
