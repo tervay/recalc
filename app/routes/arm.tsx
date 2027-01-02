@@ -623,6 +623,7 @@ export default function Arm() {
                       wrapperStyle={{ paddingBottom: 20 }}
                     />
                     <Line
+                      isAnimationActive={false}
                       name="Motor RPM"
                       dataKey="motorRpmDisplay"
                       yAxisId="right"
@@ -630,6 +631,7 @@ export default function Arm() {
                       stroke="var(--chart-1)"
                     />
                     <Line
+                      isAnimationActive={false}
                       name="Stator Current (A)"
                       dataKey="statorCurrentDrawAmps"
                       yAxisId="left"
@@ -637,6 +639,7 @@ export default function Arm() {
                       stroke="var(--chart-4)"
                     />
                     <Line
+                      isAnimationActive={false}
                       name="Supply Current (A)"
                       dataKey="supplyCurrentDrawAmps"
                       yAxisId="left"
@@ -644,6 +647,7 @@ export default function Arm() {
                       stroke="var(--chart-5)"
                     />
                     <Line
+                      isAnimationActive={false}
                       name="Battery Voltage (V)"
                       dataKey="batteryVoltageVolts"
                       yAxisId="left"
@@ -731,6 +735,7 @@ export default function Arm() {
                       wrapperStyle={{ paddingBottom: 20 }}
                     />
                     <Line
+                      isAnimationActive={false}
                       name="Motor RPM"
                       dataKey="motorRpmDisplay"
                       yAxisId="right"
@@ -738,6 +743,7 @@ export default function Arm() {
                       stroke="var(--chart-1)"
                     />
                     <Line
+                      isAnimationActive={false}
                       name="Stator Current (A)"
                       dataKey="statorCurrentDrawAmps"
                       yAxisId="left"
@@ -745,6 +751,7 @@ export default function Arm() {
                       stroke="var(--chart-4)"
                     />
                     <Line
+                      isAnimationActive={false}
                       name="Supply Current (A)"
                       dataKey="supplyCurrentDrawAmps"
                       yAxisId="left"
@@ -752,6 +759,7 @@ export default function Arm() {
                       stroke="var(--chart-5)"
                     />
                     <Line
+                      isAnimationActive={false}
                       name="Battery Voltage (V)"
                       dataKey="batteryVoltageVolts"
                       yAxisId="left"

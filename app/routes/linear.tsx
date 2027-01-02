@@ -963,6 +963,7 @@ export default function Linear() {
                       wrapperStyle={{ paddingBottom: 20 }}
                     />
                     <Line
+                      isAnimationActive={false}
                       name={`Position (${travelDistance.units()})`}
                       dataKey="positionConverted"
                       yAxisId="right"
@@ -970,6 +971,7 @@ export default function Linear() {
                       dot={false}
                     />
                     <Line
+                      isAnimationActive={false}
                       name={`Velocity (${travelDistance.units()}/s)`}
                       dataKey="velocityConverted"
                       yAxisId="left"
@@ -977,6 +979,7 @@ export default function Linear() {
                       dot={false}
                     />
                     <Line
+                      isAnimationActive={false}
                       name="Stator Current (A)"
                       dataKey="statorCurrentDrawAmps"
                       yAxisId="left"
@@ -984,6 +987,7 @@ export default function Linear() {
                       dot={false}
                     />
                     <Line
+                      isAnimationActive={false}
                       name="Supply Current (A)"
                       dataKey="supplyCurrentDrawAmps"
                       yAxisId="left"
@@ -991,6 +995,7 @@ export default function Linear() {
                       dot={false}
                     />
                     <Line
+                      isAnimationActive={false}
                       name="Motor Applied Voltage (V)"
                       dataKey="motorAppliedVoltageVolts"
                       yAxisId="left"
